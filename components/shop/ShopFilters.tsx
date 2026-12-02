@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { SORTS, shopQuery, type ShopParams, type TypeFacet } from "@/lib/catalogue";
+import { SORTS, shopQuery, type FabricTypeFacet, type ShopParams, type TypeFacet } from "@/lib/catalogue";
 import { SHOP_SECTIONS } from "@/lib/links";
 
 interface Props {
   params: ShopParams;
   types: TypeFacet[];
+  fabricTypes: FabricTypeFacet[];
   /** Product counts per section from the WooCommerce category tree. */
   sectionCounts: Record<string, number>;
   allCount: number;
@@ -16,7 +17,7 @@ const heading = "label-caps tracking-[0.2em]";
 const block = "flex flex-col gap-2.5 border-b border-line py-5";
 
 /** Filter panel: plain links and a GET form, so it works without JavaScript. */
-export function ShopFilters({ params, types, sectionCounts, allCount, idPrefix }: Props) {
+export function ShopFilters({ params, types, fabricTypes, sectionCounts, allCount, idPrefix }: Props) {
   const link = (active: boolean) =>
     `flex min-h-8 items-center justify-between gap-3 text-[17px] no-underline ${active ? "font-medium text-brown" : "font-light text-ink"}`;
 
@@ -49,7 +50,7 @@ export function ShopFilters({ params, types, sectionCounts, allCount, idPrefix }
       {types.length > 1 ? (
         <div className={block}>
           <span id={`${idPrefix}-type`} className={heading}>
-            Type
+            {params.cat === "fabrics" ? "Collections" : "Type"}
           </span>
           <ul aria-labelledby={`${idPrefix}-type`} className="m-0 flex max-h-72 list-none flex-col overflow-y-auto p-0">
             {types.map((t) => {
@@ -66,6 +67,22 @@ export function ShopFilters({ params, types, sectionCounts, allCount, idPrefix }
                 </li>
               );
             })}
+          </ul>
+        </div>
+      ) : null}
+
+      {params.cat === "fabrics" ? (
+        <div className={block}>
+          <span id={`${idPrefix}-fabric-type`} className={heading}>
+            Types
+          </span>
+          {/* Not linked yet: shown with counts from the CMS product tags. */}
+          <ul aria-labelledby={`${idPrefix}-fabric-type`} className="m-0 flex list-none flex-col p-0">
+            {fabricTypes.map((f) => (
+              <li key={f.key} className="flex min-h-8 items-center justify-between gap-3 text-[17px] font-light text-ink">
+                {f.label} <span className="text-[13px] text-muted">{f.count}</span>
+              </li>
+            ))}
           </ul>
         </div>
       ) : null}

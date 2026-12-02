@@ -65,7 +65,7 @@ export function ShopBanner({ banners }: { banners: Banner[] }) {
               {/* Darkens the left so the text stays readable over any photo. */}
               <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/30 to-transparent md:via-black/15" />
 
-              <div className="relative flex h-full min-h-[340px] flex-col items-start justify-center gap-3 px-6 pb-14 pt-10 md:min-h-[380px] md:max-w-[780px] md:gap-4 md:px-12 md:pb-12">
+              <div className="relative flex h-full min-h-[290px] flex-col items-start justify-center gap-3 px-6 pb-12 pt-8 md:min-h-[310px] md:max-w-[780px] md:gap-3.5 md:px-12 md:pb-9 md:pt-9">
                 {b.badge && <span className="label-caps bg-gold-btn px-3.5 py-2 font-semibold tracking-[0.2em] text-brown">{b.badge}</span>}
                 {b.eyebrow && <span className="label-caps tracking-[0.24em] text-gold-light">{b.eyebrow}</span>}
                 <h2 className="m-0 font-display text-[clamp(34px,4.6vw,62px)] font-normal leading-[0.98] text-white">{b.heading}</h2>

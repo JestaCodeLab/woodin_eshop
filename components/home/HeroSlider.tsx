@@ -90,11 +90,15 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
               </h2>
               <span className="text-xs uppercase tracking-[0.34em] md:text-lg md:tracking-[0.42em]">{s.eyebrow}</span>
               <nav aria-label={`Shop ${s.title}`} className="mt-2 flex flex-wrap justify-center gap-x-8 gap-y-3 md:mt-[18px] md:gap-x-[52px]">
-                {s.links.map((l) => (
+                {s.links.map((l, li) => (
                   <Link
                     key={l.label}
                     href={l.href}
-                    className="border-b border-white pb-1.5 pt-2.5 text-sm uppercase tracking-[0.12em] text-white no-underline md:text-[15px]"
+                    className={`text-sm uppercase tracking-[0.12em] no-underline md:text-[15px] ${
+                      li === 0
+                        ? "bg-gold-btn px-7 py-3.5 font-semibold text-ink hover:brightness-105 hover:saturate-150"
+                        : "border-b border-white pb-1.5 pt-2.5 text-white"
+                    }`}
                   >
                     {l.label}
                   </Link>

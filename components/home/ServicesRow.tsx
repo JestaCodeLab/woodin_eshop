@@ -11,7 +11,7 @@ export function ServicesRow({ services }: { services: readonly { icon: keyof typ
           return (
             <li key={s.title} className="flex flex-col gap-2">
               <span className="flex items-center gap-3 font-display text-[21px]">
-                <Icon size={26} className="shrink-0 text-brown" />
+                <Icon size={26} className="shrink-0 text-gold" />
                 {s.title}
               </span>
               <span className="text-[17px] font-light leading-[1.6] text-muted">{s.body}</span>

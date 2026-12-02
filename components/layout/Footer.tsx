@@ -60,7 +60,7 @@ const PAYMENT_BADGES = [
 
 export function Footer() {
   return (
-    <footer className="w-full bg-brown text-[#e9ded0]">
+    <footer className="w-full border-t-4 border-gold-btn bg-brown text-[#e9ded0]">
       <div className="border-b border-ivory/[0.18]">
         <div className="content-wrap flex flex-wrap items-center justify-between gap-7 py-10 md:py-12">
           <div className="flex min-w-0 flex-1 basis-[420px] flex-col gap-2">
@@ -98,9 +98,9 @@ export function Footer() {
 
         {COLUMNS.map((col) => (
           <nav key={col.title} aria-label={col.title} className="flex flex-[1_1_160px] flex-col gap-3 text-sm font-light">
-            <span className="label-caps mb-1 tracking-[0.18em] text-ivory">{col.title}</span>
+            <span className="label-caps mb-1 tracking-[0.18em] text-gold-light">{col.title}</span>
             {col.links.map((l) => {
-              const cls = "inline-block py-0.5 text-[#e9ded0] no-underline hover:text-white hover:underline";
+              const cls = "inline-block py-0.5 text-[#e9ded0] no-underline hover:text-gold-light hover:underline";
               return isExternal(l.href) ? (
                 <a key={l.label} href={l.href} className={cls}>
                   {l.label}

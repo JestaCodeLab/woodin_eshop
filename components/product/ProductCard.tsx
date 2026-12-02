@@ -43,7 +43,7 @@ export function ProductCard({
           ) : null}
         </Link>
         {badge ? (
-          <span className="absolute left-3 top-3 bg-ivory px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.18em]">
+          <span className="absolute left-3 top-3 bg-gold-btn px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.18em]">
             {badge}
           </span>
         ) : null}

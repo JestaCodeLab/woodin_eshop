@@ -28,7 +28,7 @@ export function FreeDeliveryBar({
       <span className="text-[15px] font-light">{label}</span>
       <span aria-hidden="true" className="block h-[3px] bg-line">
         <span
-          className={`block h-[3px] transition-[width] duration-500 ${reached ? "bg-instock-dot" : "bg-brown"}`}
+          className={`block h-[3px] transition-[width] duration-500 ${reached ? "bg-instock-dot" : "bg-gold-btn"}`}
           style={{ width: `${pct}%` }}
         />
       </span>

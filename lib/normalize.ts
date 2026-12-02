@@ -149,6 +149,7 @@ export function normalizeProduct(raw: WCProduct, categories: Category[]): Produc
     categoryLabel: label,
     audience: /^Women\b/.test(label) ? "women" : /^Men\b/.test(label) ? "men" : "both",
     categories: refs,
+    tags: (raw.tags ?? []).map((t) => t.slug.toLowerCase()),
     leafCategory: leaf,
     price: resolvePrice(raw, kind, leaf, override?.price),
     images: raw.images.map((i) => ({

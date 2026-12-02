@@ -12,9 +12,9 @@
   --color-line-strong: #d8cdbc; /* input borders, outline buttons */
   --color-muted: #5f554c; /* secondary text */
   --color-body: #3d332c; /* long-form copy */
-  --color-gold: #8a6115; /* gold eyebrow on light */
-  --color-gold-light: #e2c57a; /* gold eyebrow on dark */
-  --color-gold-btn: #d9a441; /* gold button */
+  --color-gold: #9a6700; /* gold eyebrow on light */
+  --color-gold-light: #ffcc00; /* gold eyebrow on dark */
+  --color-gold-btn: #ffcc00; /* gold button */
   --color-sky: #174a8b;
   --color-espresso: #2a1e17; /* image placeholder bg */
   --color-instock: #2e5e3a;

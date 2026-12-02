@@ -126,6 +126,23 @@ export interface TypeFacet {
   count: number;
 }
 
+/**
+ * Fabric "Types" shown in the filters. Not clickable yet: the counts come from the product tags in the CMS
+ * (a product tagged "bogolan" counts toward Bogolan). `tags` lists the tag slugs that count for each type.
+ */
+export const FABRIC_TYPES = [
+  { key: "metallic", label: "Metallic", tags: ["metallic"] },
+  { key: "non-metallic", label: "Non-metallic", tags: ["non-metallic", "nonmetallic"] },
+  { key: "bogolan", label: "Bogolan", tags: ["bogolan"] },
+  { key: "basam", label: "Basam", tags: ["basam", "bassam"] },
+] as const;
+
+export interface FabricTypeFacet {
+  key: string;
+  label: string;
+  count: number;
+}
+
 export interface ShopResult {
   items: Product[];
   /** Matches after every filter. */
@@ -137,6 +154,8 @@ export interface ShopResult {
   perPage: number;
   /** Product types in the section (Dresses, Tops…), counted before the type filter. */
   types: TypeFacet[];
+  /** Fabric types (Metallic, Bogolan…) with counts from the CMS tags, before filters. */
+  fabricTypes: FabricTypeFacet[];
 }
 
 const PER_PAGE = 24;
@@ -192,6 +211,11 @@ export function filterShop(all: Product[], params: ShopParams): ShopResult {
     totalPages,
     perPage: PER_PAGE,
     types,
+    fabricTypes: FABRIC_TYPES.map((f) => ({
+      key: f.key,
+      label: f.label,
+      count: all.filter((p) => p.tags.some((t) => (f.tags as readonly string[]).includes(t))).length,
+    })),
   };
 }
 

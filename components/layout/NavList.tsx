@@ -23,7 +23,7 @@ export function NavList({ active, overlay }: { active: NavKey | null; overlay: b
             ? "border-white text-white"
             : "border-transparent text-white"
           : isActive
-            ? "border-brown text-brown"
+            ? "border-gold-btn text-brown"
             : "border-transparent text-ink";
         const cls = `label-caps inline-block border-b pb-3 pt-3.5 tracking-[0.18em] no-underline ${tone}`;
         return (

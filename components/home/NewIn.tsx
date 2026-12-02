@@ -29,7 +29,7 @@ export function NewIn({
           <Eyebrow>{eyebrow}</Eyebrow>
           <h2 className="m-0 font-display text-[clamp(36px,5vw,58px)] font-normal leading-none">{heading}</h2>
         </div>
-        <Link href={linkHref} className="label-caps py-3 text-ink">
+        <Link href={linkHref} className="label-caps bg-gold-btn px-6 py-3.5 font-semibold text-ink transition hover:brightness-105 hover:saturate-150">
           {linkLabel}
         </Link>
       </div>

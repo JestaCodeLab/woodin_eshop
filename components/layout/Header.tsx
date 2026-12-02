@@ -27,7 +27,7 @@ export function Header({ variant = "solid" }: HeaderProps) {
 
   return (
     <header className={overlay ? "w-full text-white" : "w-full bg-ivory text-ink"}>
-      <div className="hidden bg-brown px-6 py-[11px] text-center text-xs uppercase tracking-[0.16em] text-ivory md:block">
+      <div className="hidden border-b-2 border-gold-btn bg-brown px-6 py-[11px] text-center text-xs uppercase tracking-[0.16em] text-ivory md:block">
         {announcement}
       </div>
 
@@ -50,14 +50,14 @@ export function Header({ variant = "solid" }: HeaderProps) {
           </div>
 
           <Link href="/" aria-label="Woodin, Le créateur: shop home" className="block leading-none">
-            {/* The W mark alone at every size (brown, or white over the home page hero). */}
+            {/* "woodin®" wordmark only (white over the home page hero, brown elsewhere). */}
             <Image
-              src={LOGO.mark.src}
-              width={LOGO.mark.width}
-              height={LOGO.mark.height}
+              src={overlay ? LOGO.wordmarkWhite.src : LOGO.wordmarkBrown.src}
+              width={LOGO.wordmarkBrown.width}
+              height={LOGO.wordmarkBrown.height}
               alt="Woodin Le créateur"
               priority
-              className={`h-9 w-auto md:h-12 ${overlay ? "brightness-0 invert" : ""}`}
+              className="h-7 w-auto md:h-9"
             />
           </Link>
 

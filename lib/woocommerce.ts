@@ -66,7 +66,7 @@ async function getJson<T>(url: string): Promise<{ data: T; total: number; totalP
 }
 
 /** Only what the UI reads. Trims the Store API payload by ~40% (descriptions, attributes, links…). */
-const LIST_FIELDS = "id,name,slug,sku,permalink,short_description,prices,images,categories,is_in_stock,low_stock_remaining";
+const LIST_FIELDS = "id,name,slug,sku,permalink,short_description,prices,images,categories,tags,is_in_stock,low_stock_remaining";
 const DETAIL_FIELDS = `${LIST_FIELDS},description`;
 
 const store = (path: string, query?: Query) => buildUrl("/wp-json/wc/store/v1", path, query);

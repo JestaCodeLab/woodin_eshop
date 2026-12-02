@@ -66,7 +66,7 @@ function LookTile({ href, img, alt, pos, eyebrow, title, cta, kind, className = 
           {cta}
         </span>
       ) : (
-        <span className="relative mt-4 border-b border-white pb-[5px] text-[13px] uppercase tracking-[0.16em]">
+        <span className="relative mt-4 bg-gold-btn px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ink">
           {cta}
         </span>
       )}
@@ -83,7 +83,7 @@ export function FeaturedLooks() {
           <Eyebrow className="tracking-[0.28em]">Our styles</Eyebrow>
           <h2 className="m-0 font-display text-[clamp(36px,5vw,58px)] font-normal leading-none">Featured looks</h2>
         </div>
-        <Button href={shopHref()} variant="outline">
+        <Button href={shopHref()} variant="gold">
           View more
         </Button>
       </div>

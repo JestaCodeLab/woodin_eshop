@@ -15,7 +15,7 @@ const variants: Record<ButtonVariant, string> = {
   "outline-brown": "border border-brown text-brown hover:bg-brown hover:text-ivory",
   "outline-light": "border border-ivory text-ivory hover:bg-ivory hover:text-brown",
   ivory: "bg-ivory text-brown hover:bg-white",
-  gold: "bg-gold-btn font-semibold text-ink hover:brightness-95",
+  gold: "bg-gold-btn font-semibold text-ink hover:brightness-105 hover:saturate-150",
 };
 
 const base =

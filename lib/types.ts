@@ -63,6 +63,7 @@ export interface WCProduct {
   prices: WCPrices;
   images: WCImage[];
   categories: WCCategoryRef[];
+  tags?: { id: number; name: string; slug: string }[];
   is_in_stock: boolean;
   is_purchasable: boolean;
   low_stock_remaining: number | null;
@@ -131,6 +132,8 @@ export interface Product {
   /** Who it is for. "both" = unisex or unknown. Decides which of Men / Women lists it. */
   audience: "women" | "men" | "both";
   categories: Category[];
+  /** Product tags from the CMS (slugs, lower case). */
+  tags: string[];
   /** Deepest category, used for related products and breadcrumbs. */
   leafCategory: Category | null;
   price: Price;

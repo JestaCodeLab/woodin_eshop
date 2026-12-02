@@ -19,5 +19,7 @@ export const LOGO = {
   white: { src: "/brand/woodin-logo-white.png", width: 632, height: 200 },
   brown: { src: "/brand/woodin-logo-brown.png", width: 631, height: 200 },
   footer: { src: "/brand/woodin-logo-footer.png", width: 515, height: 600 },
+  wordmarkBrown: { src: "/brand/woodin-wordmark-brown.png", width: 381, height: 95 },
+  wordmarkWhite: { src: "/brand/woodin-wordmark-white.png", width: 381, height: 95 },
   mark: { src: "/brand/woodin-mark.png", width: 300, height: 260 },
 } as const;

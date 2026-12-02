@@ -77,7 +77,7 @@ async function ShopContent({ searchParams }: { searchParams: PageProps<"/shop">[
     categories.find((c) => c.slug === "ready-to-wear")?.count ?? 0,
   );
 
-  const filtersProps = { params, types: result.types, sectionCounts, allCount };
+  const filtersProps = { params, types: result.types, fabricTypes: result.fabricTypes, sectionCounts, allCount };
   const href = (patch: Parameters<typeof shopQuery>[1]) => `/shop${shopQuery(params, patch)}`;
 
   return (

@@ -18,13 +18,13 @@ export function FabricsBand({ fabrics }: { fabrics: FabricTile[] }) {
         <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-5">
           <Eyebrow tone="light">Fabrics</Eyebrow>
           <h2 className="m-0 font-display text-[clamp(36px,5vw,56px)] font-normal leading-none">
-            The print is the <span className="italic">story</span>.
+            The print is the <span className="italic text-gold-light">story</span>.
           </h2>
           <p className="m-0 text-[19px] font-light leading-[1.7] text-[#e9ded0]">
             Shop Woodin prints by the piece and have them tailored your way. Every print online, with stock
             checked at your nearest store.
           </p>
-          <Button href={shopHref("fabrics")} variant="outline-light" className="self-start">
+          <Button href={shopHref("fabrics")} variant="gold" className="self-start">
             Shop fabrics
           </Button>
         </div>
