@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin, Mars, Newspaper, PackageSearch, Scissors, Search, UserRound, Venus, X, type LucideIcon } from "lucide-react";
+import { MapPin, Mars, Newspaper, PackageSearch, Scissors, Search, Shirt, UserRound, Venus, X, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -13,6 +13,7 @@ const LINKS: { key: string; label: string; href: string; Icon: LucideIcon }[] = 
   { key: "men", label: "Men", href: shopHref("men"), Icon: Mars },
   { key: "women", label: "Women", href: shopHref("women"), Icon: Venus },
   { key: "fabrics", label: "Fabrics", href: shopHref("fabrics"), Icon: Scissors },
+  { key: "tshirts", label: "T-Shirts", href: shopHref("tshirts"), Icon: Shirt },
   { key: "insights", label: "Insights", href: "/insights", Icon: Newspaper },
   { key: "stores", label: "Find a store", href: "/stores", Icon: MapPin },
   { key: "track", label: "Track your order", href: "/track", Icon: PackageSearch },

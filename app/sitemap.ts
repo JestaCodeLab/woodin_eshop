@@ -16,6 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl(shopHref("men")), changeFrequency: "daily", priority: 0.8 },
     { url: absoluteUrl(shopHref("women")), changeFrequency: "daily", priority: 0.8 },
     { url: absoluteUrl(shopHref("fabrics")), changeFrequency: "daily", priority: 0.8 },
+    { url: absoluteUrl(shopHref("tshirts")), changeFrequency: "daily", priority: 0.8 },
     { url: absoluteUrl("/insights"), changeFrequency: "weekly", priority: 0.6 },
     { url: absoluteUrl("/stores"), changeFrequency: "monthly", priority: 0.5 },
   ];

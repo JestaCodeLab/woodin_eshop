@@ -12,6 +12,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
       { label: "Men", href: shopHref("men") },
       { label: "Women", href: shopHref("women") },
       { label: "Fabrics", href: shopHref("fabrics") },
+      { label: "T-Shirts", href: shopHref("tshirts") },
       { label: "Insights", href: "/insights" },
     ],
   },

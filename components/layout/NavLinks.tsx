@@ -12,7 +12,7 @@ export function NavLinks({ overlay }: { overlay: boolean }) {
       ? "stores"
       : pathname === "/insights" || pathname.startsWith("/insights/")
         ? "insights"
-        : pathname === "/shop" && (cat === "men" || cat === "women" || cat === "fabrics")
+        : pathname === "/shop" && (cat === "men" || cat === "women" || cat === "fabrics" || cat === "tshirts")
         ? cat
         : null;
   return <NavList active={active} overlay={overlay} />;

@@ -45,7 +45,13 @@ async function getAllInCategory(wcSlug: string): Promise<Product[]> {
 /**
  * Products for a section. With no section: ready-to-wear first, then fabrics (374 of 448 products are fabrics and would otherwise bury the garments).
  */
+/** T-shirts have no WooCommerce category: match the CMS tags (t-shirt, womens-t-shirt…) or "T-Shirt" in the name. */
+export function isTShirt(p: Product): boolean {
+  return p.tags.some((t) => /^(womens-|mens-)?t-?shirts?$/.test(t)) || /\bt-?shirts?\b|\btees?\b/i.test(p.rawName);
+}
+
 export async function getSectionProducts(section?: ShopSectionKey): Promise<Product[]> {
+  if (section === "tshirts") return (await getAllInCategory("ready-to-wear")).filter(isTShirt);
   if (section) {
     const wc = SHOP_SECTIONS.find((s) => s.key === section)!.wcSlug;
     const list = await getAllInCategory(wc);

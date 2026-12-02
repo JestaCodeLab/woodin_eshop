@@ -19,6 +19,7 @@ import { getCategories } from "@/lib/woocommerce";
 const SECTION_SEO = {
   men: { title: "Men's wear", description: "Shop Woodin men's wear: wax-print shirts, polos and tees. Pay with MTN MoMo, Telecel Cash, AT Money or card." },
   women: { title: "Women's wear", description: "Shop Woodin women's wear: wax-print dresses, tops, trousers and skirts. Pay with MoMo or card, collect free in store." },
+  tshirts: { title: "T-Shirts", description: "Shop Woodin wax-print T-shirts. Pay with MTN MoMo, Telecel Cash, AT Money or card." },
   fabrics: { title: "Wax-print fabrics", description: "Shop Woodin wax-print fabrics by the piece. Choose your print online and collect free in a Woodin store." },
 } as const;
 
@@ -54,17 +55,18 @@ export async function generateMetadata({ searchParams }: PageProps<"/shop">): Pr
 
 async function ShopContent({ searchParams }: { searchParams: PageProps<"/shop">["searchParams"] }) {
   const params = parseShopParams(await searchParams);
-  const [all, categories, men, women] = await Promise.all([
+  const [all, categories, men, women, tshirts] = await Promise.all([
     getSectionProducts(params.cat),
     getCategories(),
     getSectionProducts("men"),
     getSectionProducts("women"),
+    getSectionProducts("tshirts"),
   ]);
   const result = filterShop(all, params);
 
   // Banner slides for Men / Women / Fabrics, first page of the plain section view only.
   // A WordPress outage or no banners set up simply means no banner.
-  const banners = params.cat && params.page === 1 && !params.q ? await getShopBanners(params.cat).catch(() => []) : [];
+  const banners = params.cat && params.cat !== "tshirts" && params.page === 1 && !params.q ? await getShopBanners(params.cat).catch(() => []) : [];
 
   // Men / Women counts come from the audience-filtered lists so they match what is listed.
   const sectionCounts: Record<string, number> = Object.fromEntries(
@@ -72,7 +74,8 @@ async function ShopContent({ searchParams }: { searchParams: PageProps<"/shop">[
   );
   sectionCounts["mens-wear"] = men.length;
   sectionCounts["ladies-wear"] = women.length;
-  const allCount = SHOP_SECTIONS.filter((s) => s.key !== "men" && s.key !== "women").reduce(
+  sectionCounts["t-shirts"] = tshirts.length;
+  const allCount = SHOP_SECTIONS.filter((s) => s.key !== "men" && s.key !== "women" && s.key !== "tshirts").reduce(
     (n, s) => n + (sectionCounts[s.wcSlug] ?? 0),
     categories.find((c) => c.slug === "ready-to-wear")?.count ?? 0,
   );
