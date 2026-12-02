@@ -78,11 +78,12 @@ export function Footer() {
       <div className="content-wrap flex flex-wrap gap-x-12 gap-y-10 pb-10 pt-14">
         <div className="flex min-w-0 flex-[1.4_1_260px] flex-col gap-[18px]">
           <Image
-            src={LOGO.footer.src}
-            width={LOGO.footer.width}
-            height={LOGO.footer.height}
-            alt="Woodin Le créateur"
-            className="h-auto w-[76px]"
+            src={LOGO.wordmarkWhite.src}
+            width={LOGO.wordmarkWhite.width}
+            height={LOGO.wordmarkWhite.height}
+            alt="Woodin"
+            unoptimized
+            className="h-auto w-[150px]"
           />
           <p className="m-0 max-w-[300px] text-sm font-light leading-[1.7]">
             Wax prints and ready-to-wear designed for those who wear their identity with confidence.

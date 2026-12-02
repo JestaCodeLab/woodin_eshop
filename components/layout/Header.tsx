@@ -57,6 +57,7 @@ export function Header({ variant = "solid" }: HeaderProps) {
               height={LOGO.wordmarkBrown.height}
               alt="Woodin Le créateur"
               priority
+              unoptimized
               className="h-7 w-auto md:h-9"
             />
           </Link>
