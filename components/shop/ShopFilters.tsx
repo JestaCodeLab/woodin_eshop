@@ -129,7 +129,7 @@ export function ShopFilters({ params, types, fabricTypes, sectionCounts, allCoun
           </label>
         </div>
 
-        <button type="submit" className="label-caps mt-5 h-12 border border-brown bg-transparent tracking-[0.18em] text-brown transition-colors hover:bg-brown hover:text-ivory">
+        <button type="submit" className="label-caps mt-5 h-12 bg-gold-btn font-semibold tracking-[0.18em] text-ink transition hover:brightness-105 hover:saturate-150">
           Apply filters
         </button>
       </form>

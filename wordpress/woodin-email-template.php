@@ -9,7 +9,7 @@
  * SETTINGS (optional, in wp-config.php):
  *   define('WOODIN_SHOP_URL', 'https://www.woodinfashion.store');   // where the eshop lives. The logo, the buttons and the footer link use it.
  *
- * The logo is loaded from {WOODIN_SHOP_URL}/brand/woodin-logo-white.png, so the eshop must be public for it to show.
+ * The logo is loaded from {WOODIN_SHOP_URL}/brand/woodin-wordmark-white.png, so the eshop must be public for it to show.
  * Email clients ignore most modern CSS, so everything here is tables and inline styles on purpose.
  */
 
@@ -111,7 +111,7 @@ function woodin_email_items(array $items)
 function woodin_email_html(array $a)
 {
     $shop    = woodin_email_shop_url();
-    $logo    = esc_url($shop . '/brand/woodin-logo-white.png');
+    $logo    = esc_url($shop . '/brand/woodin-wordmark-white.png');
     $sans    = WOODIN_EMAIL_SANS;
     $serif   = WOODIN_EMAIL_SERIF;
     $pre     = isset($a['preheader']) ? esc_html($a['preheader']) : '';
@@ -151,7 +151,6 @@ function woodin_email_html(array $a)
         . '<tr><td style="padding:24px 36px 30px;border-top:1px solid ' . WOODIN_EMAIL_LINE . ';">'
         . '<p style="margin:0 0 6px;font-family:' . $serif . ';font-size:18px;color:' . WOODIN_EMAIL_BROWN . ';">Woodin</p>'
         . '<p style="margin:0;font-family:' . $sans . ';font-size:12px;line-height:1.7;font-weight:300;color:' . WOODIN_EMAIL_MUTED . ';">'
-        . 'Woodin, Le créateur<br>'
         . '<a href="' . esc_url($shop) . '" style="color:' . WOODIN_EMAIL_MUTED . ';">' . esc_html(preg_replace('#^https?://#', '', $shop)) . '</a>'
         . '</p></td></tr>'
         . '</table></td></tr></table></body></html>';

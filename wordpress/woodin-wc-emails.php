@@ -20,7 +20,7 @@
  *     WooCommerce > Settings > Emails > (the email) as usual.
  *
  * SETTINGS (optional, wp-config.php): define('WOODIN_SHOP_URL', 'https://www.woodinfashion.store');
- *   The logo is loaded from {WOODIN_SHOP_URL}/brand/woodin-logo-brown.png, so the eshop must be public.
+ *   The logo is loaded from {WOODIN_SHOP_URL}/brand/woodin-wordmark-brown.png, so the eshop must be public.
  *
  * NOTE: written against the standard WooCommerce email system (WC_Emails + email-styles.php). Test with a
  * real test order on a copy of the site before relying on it.
@@ -54,13 +54,13 @@ foreach ($woodin_wc_email_options as $option => $value) {
 
 // The logo sits above the brown header band, on the sand background, so it needs the brown version.
 add_filter('pre_option_woocommerce_email_header_image', function () {
-    return woodin_wc_emails_shop_url() . '/brand/woodin-logo-brown.png';
+    return woodin_wc_emails_shop_url() . '/brand/woodin-wordmark-brown.png';
 });
 
 // Replaces the default footer ("{site_title} - Built with WooCommerce").
 add_filter('woocommerce_email_footer_text', function () {
     $shop = woodin_wc_emails_shop_url();
-    return 'Woodin, Le créateur &middot; <a href="' . esc_url($shop) . '">' . esc_html(preg_replace('#^https?://#', '', $shop)) . '</a>';
+    return 'Woodin &middot; <a href="' . esc_url($shop) . '">' . esc_html(preg_replace('#^https?://#', '', $shop)) . '</a>';
 });
 
 /** 2. Extra CSS. WooCommerce inlines it into the email for you, so it works in Gmail and Outlook. */
