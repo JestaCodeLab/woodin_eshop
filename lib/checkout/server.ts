@@ -8,7 +8,7 @@ import { cartBackend, CartError, type Cart } from "@/lib/cart";
 import { freeDeliveryThreshold } from "@/lib/config";
 import { getDeliveryOptions, type DeliveryOption } from "@/lib/delivery";
 import { PICKUP_ZONE_LABEL } from "@/lib/checkout-config";
-import { addOrderNote, createOrder, getOrder, updateOrder, type NewOrder } from "@/lib/orders";
+import { addOrderNote, createOrder, getOrder, orderMeta, updateOrder, type NewOrder } from "@/lib/orders";
 import { notifyOrder } from "@/lib/sms/orders";
 import { initializeTransaction, verifyTransaction } from "@/lib/paystack";
 import { isLivePaystackKey, paystackChannels, paystackFeeBearer, paystackSubaccount } from "@/lib/payments-config";
@@ -209,6 +209,12 @@ export interface FinalizeResult {
   delivery?: string;
 }
 
+/** Already paid, including the fulfilment statuses added by wordpress/woodin-order-tracking.php. */
+const PAID_STATUSES = new Set(["processing", "shipped", "ready-collection", "completed"]);
+
+/** Order meta set when money arrives for a cancelled or failed order, so it is only flagged once. */
+const LATE_PAYMENT_KEY = "woodin_late_payment";
+
 export async function finalizeByReference(reference: string): Promise<FinalizeResult> {
   const m = REFERENCE_PATTERN.exec(reference);
   if (!m) throw new CheckoutError(400, "bad_reference", "Unknown payment reference.");
@@ -219,8 +225,23 @@ export async function finalizeByReference(reference: string): Promise<FinalizeRe
   if (!order || nonce !== m[2]) throw new CheckoutError(404, "order_not_found", "We could not find that order.");
 
   const summary = { orderNumber: order.number, total: order.total, delivery: order.shipping_lines[0]?.method_title };
-  if (order.status === "processing" || order.status === "completed") return { status: "paid", ...summary };
-  if (order.status === "cancelled" || order.status === "failed") return { status: "failed", ...summary };
+  if (PAID_STATUSES.has(order.status)) return { status: "paid", ...summary };
+  if (order.status === "cancelled" || order.status === "failed") {
+    // Paid before it was cancelled, or already flagged below: staff have it, so leave their decision alone.
+    if (order.date_paid_gmt || orderMeta(order, LATE_PAYMENT_KEY)) return { status: "review", ...summary };
+    // A Mobile Money prompt can be approved after the order was cancelled (e.g. checkout was started again),
+    // so ask Paystack before telling anyone they were not charged.
+    const late = await verifyTransaction(reference);
+    if (late.status === "failed" || late.status === "reversed" || late.status === "abandoned") return { status: "failed", ...summary };
+    if (late.status !== "success") return { status: "pending", ...summary };
+    // Not caught: if this fails the webhook answers 500 and Paystack retries.
+    await updateOrder(orderId, { status: "on-hold", transaction_id: String(late.id), meta_data: [{ key: LATE_PAYMENT_KEY, value: String(late.id) }] });
+    await addOrderNote(orderId, `Paystack payment ${reference} (transaction ${late.id}, ${late.amount / 100} ${late.currency}) succeeded after this order was ${order.status}. The customer has been charged: fulfil the order or refund them.`).catch(() => undefined);
+    return { status: "review", ...summary };
+  }
+  // Only a pending order may be changed here. Anything else (on-hold, refunded…) was set by staff or an earlier
+  // check, and Paystack still reports the old payment as successful, so carrying on would overwrite it.
+  if (order.status !== "pending") return { status: "review", ...summary };
 
   // Never trust the browser or the webhook body: ask Paystack.
   const tx = await verifyTransaction(reference);
