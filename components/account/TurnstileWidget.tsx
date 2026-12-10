@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 
 interface TurnstileApi {
   render: (el: HTMLElement, opts: Record<string, unknown>) => string;
@@ -37,6 +38,7 @@ function loadScript(): Promise<void> {
  */
 export function TurnstileWidget({ siteKey, onToken, resetKey = 0 }: { siteKey: string; onToken: (token: string | null) => void; resetKey?: number }) {
   const box = useRef<HTMLDivElement>(null);
+  const { t, locale } = useI18n();
   const latest = useRef(onToken);
   useEffect(() => {
     latest.current = onToken;
@@ -51,7 +53,8 @@ export function TurnstileWidget({ siteKey, onToken, resetKey = 0 }: { siteKey: s
         id = window.turnstile.render(box.current, {
           sitekey: siteKey,
           theme: "light",
-          callback: (t: string) => latest.current(t),
+          language: locale,
+          callback: (token: string) => latest.current(token),
           "expired-callback": () => latest.current(null),
           "error-callback": () => latest.current(null),
         });
@@ -61,7 +64,7 @@ export function TurnstileWidget({ siteKey, onToken, resetKey = 0 }: { siteKey: s
       cancelled = true;
       if (id) window.turnstile?.remove(id);
     };
-  }, [siteKey, resetKey]);
+  }, [siteKey, resetKey, locale]);
 
-  return <div ref={box} className="min-h-[65px]" aria-label="Security check" />;
+  return <div ref={box} className="min-h-[65px]" aria-label={t("Security check")} />;
 }

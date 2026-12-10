@@ -1,7 +1,8 @@
-import Link from "next/link";
+import Link from "@/components/i18n/Link";
 import { Button } from "@/components/ui/Button";
 import { CoverImage } from "@/components/ui/CoverImage";
 import { Eyebrow } from "@/components/ui/Eyebrow";
+import { getI18n } from "@/lib/i18n/server";
 import { IMG } from "@/lib/images";
 import { shopHref } from "@/lib/links";
 
@@ -75,16 +76,17 @@ function LookTile({ href, img, alt, pos, eyebrow, title, cta, kind, className = 
 }
 
 /** Full-width (8px gutters) editorial grid: one tall tile, one wide, two small. */
-export function FeaturedLooks() {
+export async function FeaturedLooks() {
+  const { t } = await getI18n();
   return (
-    <section aria-label="Featured looks" className="pb-16 md:pb-28">
+    <section aria-label={t("Featured looks")} className="pb-16 md:pb-28">
       <div className="content-wrap flex flex-wrap items-end justify-between gap-5 pb-9">
         <div className="flex flex-col gap-2.5">
-          <Eyebrow className="tracking-[0.28em]">Our styles</Eyebrow>
-          <h2 className="m-0 font-display text-[clamp(36px,5vw,58px)] font-normal leading-none">Featured looks</h2>
+          <Eyebrow className="tracking-[0.28em]">{t("Our styles")}</Eyebrow>
+          <h2 className="m-0 font-display text-[clamp(36px,5vw,58px)] font-normal leading-none">{t("Featured looks")}</h2>
         </div>
         <Button href={shopHref()} variant="gold">
-          View more
+          {t("View more")}
         </Button>
       </div>
 
@@ -93,11 +95,11 @@ export function FeaturedLooks() {
           kind="feature"
           href={shopHref()}
           img={IMG.womanBoxyShirt}
-          alt="Woman in a yellow and red patchwork boxy shirt with a black fringe skirt"
+          alt={t("Woman in a yellow and red patchwork boxy shirt with a black fringe skirt")}
           pos="50% 30%"
-          eyebrow="Ready to wear"
-          title="Bold Fusion"
-          cta="Discover more"
+          eyebrow={t("Ready to wear")}
+          title={t("Bold Fusion")}
+          cta={t("Discover more")}
           sizes="(min-width: 1024px) 50vw, 100vw"
           className="h-[520px] md:h-[720px] lg:h-[900px]"
         />
@@ -106,11 +108,11 @@ export function FeaturedLooks() {
             kind="wide"
             href={shopHref("men")}
             img={IMG.menHeritage}
-            alt="Three men in heritage print shirts against a sky gradient"
+            alt={t("Three men in heritage print shirts against a sky gradient")}
             pos="50% 28%"
-            eyebrow="Men"
-            title="Heritage"
-            cta="Shop now"
+            eyebrow={t("Men")}
+            title={t("Heritage")}
+            cta={t("Shop now")}
             sizes="(min-width: 1024px) 50vw, 100vw"
             className="h-[380px] md:h-[446px]"
           />
@@ -119,11 +121,11 @@ export function FeaturedLooks() {
               kind="small"
               href={shopHref("men")}
               img={IMG.menPatchworkHat}
-              alt="Two men in terracotta and green patchwork shirts, one in a straw hat"
+              alt={t("Two men in terracotta and green patchwork shirts, one in a straw hat")}
               pos="50% 30%"
-              eyebrow="Shirts"
-              title="The weekend shirt"
-              cta="Shop now"
+              eyebrow={t("Shirts")}
+              title={t("The weekend shirt")}
+              cta={t("Shop now")}
               sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
               className="h-[380px] md:h-[446px]"
             />
@@ -131,11 +133,11 @@ export function FeaturedLooks() {
               kind="small"
               href={shopHref("women")}
               img={IMG.womanShorts}
-              alt="Woman in a white tee and yellow patchwork paperbag shorts"
+              alt={t("Woman in a white tee and yellow patchwork paperbag shorts")}
               pos="50% 30%"
-              eyebrow="Women"
-              title="Elegance"
-              cta="Shop now"
+              eyebrow={t("Women")}
+              title={t("Elegance")}
+              cta={t("Shop now")}
               sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
               className="h-[380px] md:h-[446px]"
             />

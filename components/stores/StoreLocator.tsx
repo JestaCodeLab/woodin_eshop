@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useSyncExternalStore } from "react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/Button";
 import type { Store } from "@/lib/stores";
 
@@ -44,6 +45,7 @@ const subscribeToUrl = (notify: () => void) => {
 const readStoreParam = () => new URLSearchParams(window.location.search).get("store");
 
 export function StoreLocator({ stores }: { stores: Store[] }) {
+  const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [region, setRegion] = useState<string | null>(null);
   const urlStore = useSyncExternalStore(subscribeToUrl, readStoreParam, () => null);
@@ -83,28 +85,28 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
   }
 
   const geoMessage =
-    geo === "locating" ? "Finding your location…" : geo === "denied" ? "We could not get your location. Allow location access in your browser and try again." : geo === "unsupported" ? "Your browser can't share its location." : here ? "Showing the route from your location." : "";
+    geo === "locating" ? t("Finding your location…") : geo === "denied" ? t("We could not get your location. Allow location access in your browser and try again.") : geo === "unsupported" ? t("Your browser can't share its location.") : here ? t("Showing the route from your location.") : "";
 
   return (
     <>
       <section className="content-wrap flex flex-wrap items-end justify-between gap-6 pb-8 pt-10 md:pt-14">
         <div className="flex flex-col gap-3.5">
-          <span className="label-caps tracking-[0.28em] text-gold">Visit us</span>
-          <h1 className="m-0 font-display text-[clamp(34px,4.5vw,60px)] font-normal leading-none text-brown">Find a store</h1>
+          <span className="label-caps tracking-[0.28em] text-gold">{t("Visit us")}</span>
+          <h1 className="m-0 font-display text-[clamp(34px,4.5vw,60px)] font-normal leading-none text-brown">{t("Find a store")}</h1>
         </div>
 
         <div className="flex flex-col gap-2 md:max-w-[520px] md:flex-[0_1_520px]">
           {filtersOn ? (
             <>
               <label htmlFor="store-search" className="label-caps tracking-[0.16em]">
-                City or area
+                {t("City or area")}
               </label>
               <input
                 id="store-search"
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="e.g. Osu, Accra"
+                placeholder={t("e.g. Osu, Accra")}
                 className="h-[54px] border border-line-strong bg-white px-4 text-[15px]"
               />
             </>
@@ -114,9 +116,9 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
 
       {filtersOn && regions.length > 1 ? (
         <section className="content-wrap pb-6">
-          <div role="group" aria-label="Region" className="flex flex-wrap gap-2">
+          <div role="group" aria-label={t("Region")} className="flex flex-wrap gap-2">
             <button type="button" aria-pressed={region === null} onClick={() => setRegion(null)} className={chip(region === null)}>
-              All regions
+              {t("All regions")}
             </button>
             {regions.map((r) => (
               <button key={r} type="button" aria-pressed={region === r} onClick={() => setRegion(r)} className={chip(region === r)}>
@@ -130,13 +132,13 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
       <section className="content-wrap flex flex-wrap items-stretch gap-6 pb-20 md:pb-[88px]">
         <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-2.5">
           <span className="text-[13px] text-muted">
-            {visible.length} {visible.length === 1 ? "store" : "stores"}
+            {t(visible.length === 1 ? "{n} store" : "{n} stores", { n: visible.length })}
           </span>
           {visible.length === 0 ? (
             <div className="border border-line bg-white p-6 text-[15px] font-light">
-              No stores match that search.{" "}
+              {t("No stores match that search.")}{" "}
               <button type="button" className="border-0 bg-transparent p-0 underline" onClick={() => { setQuery(""); setRegion(null); }}>
-                Clear search
+                {t("Clear search")}
               </button>
             </div>
           ) : (
@@ -158,7 +160,7 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
                       <span className="text-sm font-light text-body">{store.address}</span>
                       {store.hours?.[0] ? (
                         <span className="text-[13px] text-instock">
-                          {store.hours[0].label} · {store.hours[0].hours}
+                          {t(store.hours[0].label)} · {t(store.hours[0].hours)}
                         </span>
                       ) : null}
                     </button>
@@ -175,7 +177,7 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
               {/* Above the map so it is always visible. */}
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line px-4 py-3 md:px-7">
                 <p role="status" className="m-0 min-w-0 flex-1 basis-48 text-[13px] text-muted">
-                  {geoMessage || "Find the nearest way to get to this store."}
+                  {geoMessage || t("Find the nearest way to get to this store.")}
                 </p>
                 <button
                   type="button"
@@ -183,7 +185,7 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
                   disabled={geo === "locating"}
                   className="label-caps h-11 shrink-0 border border-brown bg-transparent px-5 tracking-[0.14em] text-brown transition-colors hover:bg-brown hover:text-ivory disabled:opacity-60"
                 >
-                  {geo === "locating" ? "Locating…" : "Use my location"}
+                  {t(geo === "locating" ? "Locating…" : "Use my location")}
                 </button>
               </div>
               <StoreMap store={selected} origin={here} />
@@ -193,7 +195,7 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
           {selected ? (
             <div className="flex flex-wrap gap-7 p-6 md:p-7">
               <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-2.5">
-                <span className="label-caps tracking-[0.2em] text-gold">Selected store</span>
+                <span className="label-caps tracking-[0.2em] text-gold">{t("Selected store")}</span>
                 <h2 className="m-0 font-display text-[clamp(26px,3vw,32px)] font-normal leading-[1.05]">{selected.name}</h2>
                 <span className="text-[15px] font-light text-body">{selected.address}</span>
                 {selected.phone || selected.gps ? (
@@ -201,23 +203,23 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
                 ) : null}
                 <div className="mt-1.5 flex flex-wrap gap-2">
                   <Button href={directionsUrl(selected)} variant="primary" className="px-[22px] py-[15px] tracking-[0.18em]" target="_blank" rel="noopener noreferrer">
-                    Get directions
+                    {t("Get directions")}
                   </Button>
                   {selected.phone ? (
                     <Button href={telHref(selected.phone)} variant="outline-brown" className="px-[22px] py-3.5 tracking-[0.18em]">
-                      Call store
+                      {t("Call store")}
                     </Button>
                   ) : null}
                 </div>
               </div>
 
               <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-2 text-sm">
-                <h3 className="label-caps m-0 tracking-[0.2em]">Opening hours</h3>
+                <h3 className="label-caps m-0 tracking-[0.2em]">{t("Opening hours")}</h3>
                 {selected.hours && selected.hours.length > 0 ? (
                   selected.hours.map((h) => (
                     <span key={h.label} className="flex justify-between gap-3">
-                      <span>{h.label}</span>
-                      <span>{h.hours}</span>
+                      <span>{t(h.label)}</span>
+                      <span>{t(h.hours)}</span>
                     </span>
                   ))
                 ) : (
@@ -226,9 +228,9 @@ export function StoreLocator({ stores }: { stores: Store[] }) {
               </div>
 
               <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-2 text-sm font-light">
-                <h3 className="label-caps m-0 font-medium tracking-[0.2em]">In this store</h3>
+                <h3 className="label-caps m-0 font-medium tracking-[0.2em]">{t("In this store")}</h3>
                 {(selected.services ?? []).map((svc) => (
-                  <span key={svc}>✓ {svc}</span>
+                  <span key={svc}>✓ {t(svc)}</span>
                 ))}
               </div>
             </div>

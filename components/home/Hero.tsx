@@ -1,4 +1,5 @@
 import { Header } from "@/components/layout/Header";
+import { getI18n } from "@/lib/i18n/server";
 import { IMG } from "@/lib/images";
 import { shopHref } from "@/lib/links";
 import { HeroSlider, type HeroSlide } from "./HeroSlider";
@@ -58,11 +59,13 @@ const SLIDES: HeroSlide[] = [
 ];
 
 /** Home banner: a slider with the overlay Header layered on top. */
-export function Hero() {
+export async function Hero() {
+  const { t } = await getI18n();
+  const slides = SLIDES.map((s) => ({ ...s, title: t(s.title), eyebrow: t(s.eyebrow), alt: t(s.alt), links: s.links.map((l) => ({ ...l, label: t(l.label) })) }));
   return (
-    <section aria-label="Featured collections" className="relative h-[680px] overflow-hidden bg-espresso md:h-[960px]">
-      <h1 className="sr-only">Woodin shop: wax-print ready-to-wear and fabrics</h1>
-      <HeroSlider slides={SLIDES} />
+    <section aria-label={t("Featured collections")} className="relative h-[680px] overflow-hidden bg-espresso md:h-[960px]">
+      <h1 className="sr-only">{t("Woodin shop: wax-print ready-to-wear and fabrics")}</h1>
+      <HeroSlider slides={slides} />
       <div className="absolute inset-x-0 top-0 z-20">
         <Header variant="overlay" />
       </div>

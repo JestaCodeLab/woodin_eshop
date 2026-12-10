@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 
 interface FavoritesValue {
   /** Product ids the signed-in customer has saved. */
@@ -34,6 +35,7 @@ async function post(productId: number, saved: boolean): Promise<number[] | "sign
 /** Mirrors the customer's saved products so every heart on the page knows its state. */
 export function FavoritesProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const { href } = useI18n();
   const [ids, setIds] = useState<ReadonlySet<number>>(new Set());
   const [signedIn, setSignedIn] = useState(false);
 
@@ -55,7 +57,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   const toggle = useCallback(
     async (productId: number) => {
       if (!signedIn) {
-        router.push(signInHref());
+        router.push(href(signInHref()));
         return;
       }
       const before = ids;
@@ -70,14 +72,14 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
       if (result === "signed_out") {
         setSignedIn(false);
         setIds(new Set());
-        router.push(signInHref());
+        router.push(href(signInHref()));
       } else if (result === null) {
         setIds(before); // could not save: put the heart back
       } else {
         setIds(new Set(result));
       }
     },
-    [ids, signedIn, router],
+    [ids, signedIn, router, href],
   );
 
   const value = useMemo(() => ({ ids, signedIn, toggle }), [ids, signedIn, toggle]);

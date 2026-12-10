@@ -73,10 +73,10 @@ export async function createCustomer(email: string, p: { name: string; phone: st
 export const getCustomer = cache((id: number) => wc<WCCustomer>("GET", `/customers/${id}`));
 
 /** "March 2026" from the customer's creation date, or null. */
-export function memberSince(c: WCCustomer): string | null {
+export function memberSince(c: WCCustomer, dateLocale = "en-GB"): string | null {
   if (!c.date_created_gmt) return null;
   const d = new Date(`${c.date_created_gmt}Z`);
-  return Number.isNaN(d.getTime()) ? null : new Intl.DateTimeFormat("en-GH", { month: "long", year: "numeric", timeZone: "Africa/Accra" }).format(d);
+  return Number.isNaN(d.getTime()) ? null : new Intl.DateTimeFormat(dateLocale, { month: "long", year: "numeric", timeZone: "Africa/Accra" }).format(d);
 }
 
 export const customerNames = (c: WCCustomer) => ({

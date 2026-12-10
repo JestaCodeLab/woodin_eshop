@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { useCart } from "@/components/cart/CartProvider";
 import { BagPlusIcon, CheckIcon } from "@/components/ui/icons";
 import type { SizeOption } from "@/lib/types";
@@ -20,6 +21,7 @@ interface QuickAddProps {
  */
 export function QuickAdd({ productId, title, inStock, sizes }: QuickAddProps) {
   const { add } = useCart();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState<"idle" | "added" | "error">("idle");
@@ -41,8 +43,8 @@ export function QuickAdd({ productId, title, inStock, sizes }: QuickAddProps) {
 
   useEffect(() => {
     if (status === "idle") return;
-    const t = setTimeout(() => setStatus("idle"), 1800);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setStatus("idle"), 1800);
+    return () => clearTimeout(timer);
   }, [status]);
 
   async function addToBag(size?: string) {
@@ -67,10 +69,10 @@ export function QuickAdd({ productId, title, inStock, sizes }: QuickAddProps) {
       {open ? (
         <div
           role="group"
-          aria-label={`Choose a size for ${title}`}
+          aria-label={t("Choose a size for {name}", { name: title })}
           className="pointer-events-auto absolute inset-x-2 bottom-[72px] bg-ivory p-3 shadow-[0_2px_14px_rgba(26,18,14,0.18)]"
         >
-          <span className="label-caps mb-2 block text-[11px] tracking-[0.16em]">Select a size</span>
+          <span className="label-caps mb-2 block text-[11px] tracking-[0.16em]">{t("Select a size")}</span>
           <div className="grid grid-cols-5 gap-1.5">
             {sizes.map((s) => {
               const out = s.state === "out";
@@ -79,7 +81,7 @@ export function QuickAdd({ productId, title, inStock, sizes }: QuickAddProps) {
                   key={s.label}
                   type="button"
                   disabled={out}
-                  aria-label={out ? `${s.label}, sold out` : s.state === "low" ? `${s.label}, low stock` : s.label}
+                  aria-label={out ? t("{size}, sold out", { size: s.label }) : s.state === "low" ? t("{size}, low stock", { size: s.label }) : s.label}
                   onClick={() => void addToBag(s.label)}
                   className={`h-10 text-[13px] font-medium ${
                     out
@@ -100,7 +102,7 @@ export function QuickAdd({ productId, title, inStock, sizes }: QuickAddProps) {
         onClick={onClick}
         disabled={!inStock}
         aria-busy={pending}
-        aria-label={inStock ? `Add ${title} to bag` : `${title} is sold out`}
+        aria-label={t(inStock ? "Add {name} to bag" : "{name} is sold out", { name: title })}
         aria-expanded={sizes.length > 0 ? open : undefined}
         className={`pointer-events-auto absolute bottom-2 right-2 flex h-14 w-14 items-center justify-center transition-opacity duration-300 disabled:opacity-50 ${
           // Pointer devices: revealed on card hover (or keyboard focus). Touch devices can't hover, so it stays visible there.
@@ -119,7 +121,7 @@ export function QuickAdd({ productId, title, inStock, sizes }: QuickAddProps) {
       </button>
 
       <span role="status" aria-live="polite" className="sr-only">
-        {pending ? `Adding ${title}` : status === "added" ? `${title} added to your bag` : status === "error" ? `Could not add ${title}` : ""}
+        {pending ? t("Adding {name}", { name: title }) : status === "added" ? t("{name} added to your bag", { name: title }) : status === "error" ? t("Could not add {name}", { name: title }) : ""}
       </span>
     </div>
   );

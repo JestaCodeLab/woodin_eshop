@@ -1,5 +1,9 @@
-import Link from "next/link";
+"use client";
+
+import { useI18n } from "@/components/i18n/I18nProvider";
+import Link from "@/components/i18n/Link";
 import { CoverImage } from "@/components/ui/CoverImage";
+import { translateLabel } from "@/lib/i18n/translate";
 import { PRICE_PLACEHOLDER } from "@/lib/placeholder";
 import type { ProductCardData } from "@/lib/types";
 import { QuickAdd } from "./QuickAdd";
@@ -19,6 +23,7 @@ export function ProductCard({
   sizes = "(min-width: 1024px) 25vw, 50vw",
   priority,
 }: ProductCardProps) {
+  const { t } = useI18n();
   const href = `/product/${product.slug}`;
   const { title, cat, badge, swatches } = product;
 
@@ -44,7 +49,7 @@ export function ProductCard({
         </Link>
         {badge ? (
           <span className="absolute left-3 top-3 bg-gold-btn px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.18em]">
-            {badge}
+            {t(badge)}
           </span>
         ) : null}
         <WishlistButton productId={product.id} title={title} />
@@ -52,13 +57,13 @@ export function ProductCard({
       </div>
 
       <Link href={href} className="flex flex-col gap-1 text-ink no-underline">
-        <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted">{cat}</span>
+        <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted">{translateLabel(t, cat)}</span>
         <span className="font-display text-[18px] leading-[1.2] md:text-[21px]">{title}</span>
         <span className="text-[15px]">{product.price ?? PRICE_PLACEHOLDER}</span>
       </Link>
 
       {swatches.length > 0 ? (
-        <div role="img" aria-label={`Available in ${swatches.length} colours`} className="flex gap-1.5">
+        <div role="img" aria-label={t("Available in {n} colours", { n: swatches.length })} className="flex gap-1.5">
           {swatches.map((hex) => (
             <span
               key={hex}

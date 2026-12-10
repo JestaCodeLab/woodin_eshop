@@ -1,3 +1,6 @@
+"use client";
+
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { formatMoney } from "@/lib/format";
 
 /**
@@ -13,15 +16,16 @@ export function FreeDeliveryBar({
   threshold: number | null;
   currency?: string;
 }) {
+  const { t } = useI18n();
   const known = threshold !== null && subtotal !== null;
   const reached = known && subtotal >= threshold;
   const pct = known ? Math.min(100, Math.round((subtotal / threshold) * 100)) : 0;
 
   const label = reached
-    ? "You have unlocked free Accra delivery."
+    ? t("You have unlocked free Accra delivery.")
     : known
-      ? `You are ${formatMoney(threshold - subtotal, currency)} away from free Accra delivery.`
-      : "You are GH₵ [X] away from free Accra delivery.";
+      ? t("You are {amount} away from free Accra delivery.", { amount: formatMoney(threshold - subtotal, currency) })
+      : t("You are GH₵ [X] away from free Accra delivery.");
 
   return (
     <div role="status" className="flex flex-col gap-2.5 border border-line bg-white px-5 py-[18px]">

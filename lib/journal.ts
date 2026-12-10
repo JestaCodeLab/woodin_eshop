@@ -127,10 +127,11 @@ async function fetchPostRaw(slug: string): Promise<WPPost | null> {
 
 // ---------------------------------------------------------------------------
 
-function dateLabel(iso: string): string {
+/** "5 Mar 2026" in the given Intl locale. */
+export function formatPostDate(iso: string, dateLocale = "en-GB"): string {
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
   if (!y || !m || !d) return "";
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(dateLocale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
 function imageOf(p: WPPost): PostImage | null {
@@ -169,7 +170,7 @@ function toCard(p: WPPost): PostDetail {
     slug: p.slug,
     title: decodeEntities(stripTags(p.title.rendered)),
     date: p.date.slice(0, 10),
-    dateLabel: dateLabel(p.date),
+    dateLabel: formatPostDate(p.date),
     dek: dekOf(p, html),
     topic: topic ? decodeEntities(topic.name) : null,
     topicSlug: topic?.slug ?? null,

@@ -1,8 +1,10 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/Link";
 import { Suspense } from "react";
 import { BagLink } from "@/components/cart/BagLink";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { accountsEnabled } from "@/lib/auth";
+import { getI18n } from "@/lib/i18n/server";
 import { freeDeliveryLabel } from "@/lib/config";
 import { LOGO } from "@/lib/images";
 import { MenuIcon } from "@/components/ui/icons";
@@ -20,10 +22,11 @@ interface HeaderProps {
 
 const iconBtn = "flex h-11 w-11 items-center justify-center";
 
-export function Header({ variant = "solid" }: HeaderProps) {
+export async function Header({ variant = "solid" }: HeaderProps) {
   const overlay = variant === "overlay";
   const accounts = accountsEnabled();
-  const announcement = `Free Accra delivery over ${freeDeliveryLabel()} · Pay with Mobile Money`;
+  const { t } = await getI18n();
+  const announcement = t("Free Accra delivery over {amount} · Pay with Mobile Money", { amount: freeDeliveryLabel() });
 
   return (
     <header className={overlay ? "w-full text-white" : "w-full bg-ivory text-ink"}>
@@ -44,12 +47,14 @@ export function Header({ variant = "solid" }: HeaderProps) {
             >
               <MobileMenu note={announcement} accounts={accounts} />
             </Suspense>
+            {/* Far left on desktop, beside "Track your order". Phones have it in the menu drawer. */}
+            <LanguageSwitcher className="mr-3 max-md:hidden" />
             <Link href="/track" className="hidden items-center px-2 py-3 text-xs uppercase tracking-[0.14em] md:flex">
-              Track your order
+              {t("Track your order")}
             </Link>
           </div>
 
-          <Link href="/" aria-label="Woodin, Le créateur: shop home" className="block leading-none">
+          <Link href="/" aria-label={t("Woodin, Le créateur: shop home")} className="block leading-none">
             {/* "woodin®" wordmark only (white over the home page hero, brown elsewhere). */}
             <Image
               src={overlay ? LOGO.wordmarkWhite.src : LOGO.wordmarkBrown.src}
@@ -77,7 +82,7 @@ export function Header({ variant = "solid" }: HeaderProps) {
           </div>
         </div>
 
-        <nav aria-label="Main" className="content-wrap hidden md:block">
+        <nav aria-label={t("Main")} className="content-wrap hidden md:block">
           <Suspense fallback={<NavList active={null} overlay={overlay} />}>
             <NavLinks overlay={overlay} />
           </Suspense>

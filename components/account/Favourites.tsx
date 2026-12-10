@@ -1,5 +1,6 @@
-import Link from "next/link";
+import Link from "@/components/i18n/Link";
 import { ProductCard } from "@/components/product/ProductCard";
+import { getI18n } from "@/lib/i18n/server";
 import { getSectionProducts } from "@/lib/catalogue";
 import { toCardData } from "@/lib/normalize";
 import type { ProductCardData } from "@/lib/types";
@@ -27,9 +28,12 @@ export function CardGrid({ cards }: { cards: ProductCardData[] }) {
   );
 }
 
-export const EmptyHint = () => (
-  <p className="m-0 -mt-2 text-[15px] font-light text-body">
-    Tap the <span aria-hidden="true">♡</span> on any piece to save it here. A few pieces to start with:{" "}
-    <Link href="/shop" className="text-brown underline">Browse everything</Link>
-  </p>
-);
+export async function EmptyHint() {
+  const { t } = await getI18n();
+  return (
+    <p className="m-0 -mt-2 text-[15px] font-light text-body">
+      {t("Tap the heart on any piece to save it here. A few pieces to start with:")}{" "}
+      <Link href="/shop" className="text-brown underline">{t("Browse everything")}</Link>
+    </p>
+  );
+}

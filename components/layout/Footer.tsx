@@ -1,6 +1,8 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/Link";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { LOGO } from "@/lib/images";
+import { getI18n } from "@/lib/i18n/server";
 import { isExternal, shopHref } from "@/lib/links";
 import { SOCIAL_LINKS, type SocialKey } from "@/lib/social";
 import { NewsletterForm } from "./NewsletterForm";
@@ -59,17 +61,18 @@ const PAYMENT_BADGES = [
   { name: "Visa", logo: "/payments/visa.png", wide: true },
 ];
 
-export function Footer() {
+export async function Footer() {
+  const { t } = await getI18n();
   return (
     <footer className="w-full border-t-4 border-gold-btn bg-brown text-[#e9ded0]">
       <div className="border-b border-ivory/[0.18]">
         <div className="content-wrap flex flex-wrap items-center justify-between gap-7 py-10 md:py-12">
           <div className="flex min-w-0 flex-1 basis-[420px] flex-col gap-2">
             <span className="font-display text-[clamp(30px,4vw,40px)] leading-[1.05] text-ivory">
-              Join the Woodin Nation
+              {t("Join the Woodin Nation")}
             </span>
             <label htmlFor="ft-email" className="text-[15px] font-light leading-normal">
-              New drops first, styling notes from the studio.
+              {t("New drops first, styling notes from the studio.")}
             </label>
           </div>
           <NewsletterForm />
@@ -87,11 +90,11 @@ export function Footer() {
             className="h-auto w-[150px]"
           />
           <p className="m-0 max-w-[300px] text-sm font-light leading-[1.7]">
-            Wax prints and ready-to-wear designed for those who wear their identity with confidence.
+            {t("Wax prints and ready-to-wear designed for those who wear their identity with confidence.")}
           </p>
           <div className="flex gap-1">
             {SOCIAL_LINKS.map((l) => (
-              <SocialLink key={l.key} label={l.label} href={l.href}>
+              <SocialLink key={l.key} label={t("{name} (opens in a new tab)", { name: l.label })} href={l.href}>
                 {ICONS[l.key]}
               </SocialLink>
             ))}
@@ -99,17 +102,17 @@ export function Footer() {
         </div>
 
         {COLUMNS.map((col) => (
-          <nav key={col.title} aria-label={col.title} className="flex flex-[1_1_160px] flex-col gap-3 text-sm font-light">
-            <span className="label-caps mb-1 tracking-[0.18em] text-gold-light">{col.title}</span>
+          <nav key={col.title} aria-label={t(col.title)} className="flex flex-[1_1_160px] flex-col gap-3 text-sm font-light">
+            <span className="label-caps mb-1 tracking-[0.18em] text-gold-light">{t(col.title)}</span>
             {col.links.map((l) => {
               const cls = "inline-block py-0.5 text-[#e9ded0] no-underline hover:text-gold-light hover:underline";
               return isExternal(l.href) ? (
                 <a key={l.label} href={l.href} className={cls}>
-                  {l.label}
+                  {t(l.label)}
                 </a>
               ) : (
                 <Link key={l.label} href={l.href} className={cls}>
-                  {l.label}
+                  {t(l.label)}
                 </Link>
               );
             })}
@@ -119,8 +122,8 @@ export function Footer() {
 
       <div className="border-t border-ivory/[0.18]">
         <div className="content-wrap flex flex-wrap items-center justify-between gap-3.5 pb-7 pt-[22px] text-xs tracking-[0.06em]">
-          <span>© 2026 Woodin. All rights reserved.</span>
-          <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Accepted payment methods">
+          <span>{t("© 2026 Woodin. All rights reserved.")}</span>
+          <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label={t("Accepted payment methods")}>
             {PAYMENT_BADGES.map((p) => (
               <li key={p.name} className={`h-9 overflow-hidden bg-white ${"wide" in p ? "w-[104px] px-2.5" : "w-9"}`}>
                 <Image src={p.logo} alt={p.name} width={80} height={56} unoptimized className={`h-full w-full ${"wide" in p ? "object-contain" : "object-cover"}`} />
@@ -128,9 +131,9 @@ export function Footer() {
             ))}
           </ul>
           <div className="flex flex-wrap gap-5">
-            <Link href="#" className="text-[#e9ded0] underline-offset-4 hover:underline">Terms &amp; Conditions</Link>
-            <Link href="#" className="text-[#e9ded0] underline-offset-4 hover:underline">Privacy Policy</Link>
-            <Link href="#" className="text-[#e9ded0] underline-offset-4 hover:underline">English / Français</Link>
+            <Link href="#" className="text-[#e9ded0] underline-offset-4 hover:underline">{t("Terms & Conditions")}</Link>
+            <Link href="#" className="text-[#e9ded0] underline-offset-4 hover:underline">{t("Privacy Policy")}</Link>
+            <LanguageSwitcher className="-my-3" />
           </div>
         </div>
       </div>
@@ -144,7 +147,7 @@ function SocialLink({ label, href, children }: { label: string; href: string; ch
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${label} (opens in a new tab)`}
+      aria-label={label}
       className="flex h-11 w-11 items-center justify-center border border-ivory/35 text-ivory"
     >
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">

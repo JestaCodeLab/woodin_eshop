@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import { SafeImage } from "@/components/ui/SafeImage";
-import Link from "next/link";
+import Link from "@/components/i18n/Link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/Button";
 import { formatMoney } from "@/lib/format";
 import { IMG, LOGO } from "@/lib/images";
@@ -113,6 +114,7 @@ export function CheckoutFlow({
   savedAddresses?: SavedAddress[];
 }) {
   const router = useRouter();
+  const { t, href } = useI18n();
   const { cart, status, clear } = useCart();
   const search = useSearchParams();
   const formRef = useRef<HTMLFormElement>(null);
@@ -142,30 +144,30 @@ export function CheckoutFlow({
   const feeFor = (z: DeliveryChoice) => (z.freeEligible && freeDeliveryThreshold !== null && subtotal >= freeDeliveryThreshold ? 0 : z.fee);
   const fee = feeFor(zone);
   const total = subtotal + (fee ?? 0);
-  const feeLabel = fee === null ? "GH₵ [FEE]" : fee === 0 ? "Free" : money(fee);
+  const feeLabel = fee === null ? "GH₵ [FEE]" : fee === 0 ? t("Free") : money(fee);
   const isCard = methodId === "card";
 
-  const steps = ["Bag", "Details", "Payment", "Confirmation"];
+  const steps = [t("Bag"), t("Details"), t("Payment"), t("Confirmation")];
   const stepIdx = step === "done" ? 3 : 2;
 
   function validate(data: FormData): Errors {
     const e: Errors = {};
     const get = (k: string) => String(data.get(k) ?? "").trim();
-    if (get("name").length < 2) e.name = "Enter your full name.";
-    if (!/^(\+?233|0)\d{9}$/.test(get("phone").replace(/[\s-]/g, ""))) e.phone = "Enter a Ghana mobile number, for example 024 000 0000.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(get("email"))) e.email = "Enter an email address for your receipt.";
-    if (zoneId !== "store" && get("address").length < 3) e.address = "Enter your address or GhanaPostGPS code.";
-    if (zoneId === "store" && !get("store")) e.store = "Choose a store to collect from.";
+    if (get("name").length < 2) e.name = t("Enter your full name.");
+    if (!/^(\+?233|0)\d{9}$/.test(get("phone").replace(/[\s-]/g, ""))) e.phone = t("Enter a Ghana mobile number, for example 024 000 0000.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(get("email"))) e.email = t("Enter an email address for your receipt.");
+    if (zoneId !== "store" && get("address").length < 3) e.address = t("Enter your address or GhanaPostGPS code.");
+    if (zoneId === "store" && !get("store")) e.store = t("Choose a store to collect from.");
     if (zoneId !== "store" && !sameAsBilling) {
-      if (ship.name.trim().length < 2) e.shipName = "Enter the recipient's full name.";
-      if (!GH_PHONE.test(ship.phone.replace(/[\s-]/g, ""))) e.shipPhone = "Enter a Ghana mobile number for the courier.";
-      if (ship.address.trim().length < 3) e.shipAddress = "Enter the delivery address or GhanaPostGPS code.";
+      if (ship.name.trim().length < 2) e.shipName = t("Enter the recipient's full name.");
+      if (!GH_PHONE.test(ship.phone.replace(/[\s-]/g, ""))) e.shipPhone = t("Enter a Ghana mobile number for the courier.");
+      if (ship.address.trim().length < 3) e.shipAddress = t("Enter the delivery address or GhanaPostGPS code.");
     }
     return e;
   }
 
   async function finish() {
-    setReceipt({ total: money(total), zone: zone.name, method: method.short });
+    setReceipt({ total: money(total), zone: t(zone.name), method: t(method.short) });
     setStep("done");
     await clear();
   }
@@ -176,7 +178,7 @@ export function CheckoutFlow({
       await loadInlineScript();
       if (!window.PaystackPop) throw new Error("no popup");
       new window.PaystackPop().resumeTransaction(a.accessCode, {
-        onSuccess: () => router.push(`/checkout/confirmation?reference=${a.reference}`),
+        onSuccess: () => router.push(href(`/checkout/confirmation?reference=${a.reference}`)),
         onCancel: () => undefined, // stays on the "complete your payment" screen; polling continues
       });
     } catch {
@@ -206,7 +208,7 @@ export function CheckoutFlow({
       });
       const body = await res.json().catch(() => null);
       if (!res.ok) {
-        setPayError(body?.message ?? "We could not start your payment. Please try again.");
+        setPayError(t(body?.message ?? "We could not start your payment. Please try again."));
         return;
       }
       const a: Attempt = { reference: body.reference, accessCode: body.accessCode, authorizationUrl: body.authorizationUrl };
@@ -214,7 +216,7 @@ export function CheckoutFlow({
       setStep("paying");
       void openPaystack(a);
     } catch {
-      setPayError("We could not reach the shop. Check your connection and try again.");
+      setPayError(t("We could not reach the shop. Check your connection and try again."));
     } finally {
       setSubmitting(false);
     }
@@ -233,8 +235,8 @@ export function CheckoutFlow({
         });
         const body = await res.json().catch(() => null);
         if (stop) return;
-        if (body?.status === "paid" || body?.status === "review") router.push(`/checkout/confirmation?reference=${attempt.reference}`);
-        else if (body?.status === "failed") setPayError("That payment did not go through. You have not been charged. Please try again.");
+        if (body?.status === "paid" || body?.status === "review") router.push(href(`/checkout/confirmation?reference=${attempt.reference}`));
+        else if (body?.status === "failed") setPayError(t("That payment did not go through. You have not been charged. Please try again."));
       } catch {
         /* transient: try again on the next tick */
       }
@@ -244,7 +246,7 @@ export function CheckoutFlow({
       stop = true;
       clearInterval(id);
     };
-  }, [payments, step, attempt, router]);
+  }, [payments, step, attempt, router, t, href]);
 
   function onSubmit(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
@@ -263,7 +265,7 @@ export function CheckoutFlow({
   }
 
   const stepNav = (
-    <nav aria-label="Checkout steps" className="content-wrap pb-2 pt-10">
+    <nav aria-label={t("Checkout steps")} className="content-wrap pb-2 pt-10">
       <ol className="m-0 flex list-none flex-wrap gap-x-7 gap-y-2 p-0 label-caps tracking-[0.18em]">
         {steps.map((label, i) => (
           <li
@@ -294,8 +296,8 @@ export function CheckoutFlow({
         <>
           {stepNav}
           <div className="content-wrap flex flex-col items-center gap-4 py-20 text-center">
-            <h1 className="m-0 font-display text-[40px] font-normal text-brown">Your bag is empty</h1>
-            <Button href="/shop" variant="primary">Shop new in</Button>
+            <h1 className="m-0 font-display text-[40px] font-normal text-brown">{t("Your bag is empty")}</h1>
+            <Button href="/shop" variant="primary">{t("Shop new in")}</Button>
           </div>
         </>
       );
@@ -312,12 +314,12 @@ export function CheckoutFlow({
               <rect x="3" y="6" width="18" height="12" rx="2" /><path d="M3 10h18M7 15h3" />
             </svg>
           </span>
-          <h1 className="m-0 font-display text-[clamp(34px,6vw,52px)] font-normal leading-none">Complete your payment</h1>
+          <h1 className="m-0 font-display text-[clamp(34px,6vw,52px)] font-normal leading-none">{t("Complete your payment")}</h1>
           <p className="m-0 text-[19px] font-light leading-[1.7] text-body" role="status">
-            {payError ?? "Pay in the secure Paystack window. For Mobile Money, approve the prompt on your phone. This page updates by itself."}
+            {payError ?? t("Pay in the secure Paystack window. For Mobile Money, approve the prompt on your phone. This page updates by itself.")}
           </p>
           <Button onClick={() => void openPaystack(attempt)} variant="primary" size="lg" className="px-[34px]">
-            Open the payment window
+            {t("Open the payment window")}
           </Button>
           <button
             type="button"
@@ -328,7 +330,7 @@ export function CheckoutFlow({
             }}
             className="h-11 border-0 bg-transparent px-3 text-sm text-ink underline"
           >
-            Change my details
+            {t("Change my details")}
           </button>
         </section>
       </>
@@ -345,15 +347,15 @@ export function CheckoutFlow({
               <rect x="6" y="2" width="12" height="20" rx="2" /><path d="M11 18h2" />
             </svg>
           </span>
-          <h1 className="m-0 font-display text-[clamp(38px,6vw,58px)] font-normal leading-none">Check your phone</h1>
+          <h1 className="m-0 font-display text-[clamp(38px,6vw,58px)] font-normal leading-none">{t("Check your phone")}</h1>
           <p className="m-0 text-[19px] font-light leading-[1.7] text-body" role="status">
-            We sent a {method.short} prompt to {phone}. Enter your PIN to pay {money(total)} to Woodin.
+            {t("We sent a {method} prompt to {phone}. Enter your PIN to pay {total} to Woodin.", { method: t(method.short), phone, total: money(total) })}
           </p>
           <Button onClick={() => void finish()} variant="primary" size="lg" className="px-[34px]">
-            Simulate approval (test mode)
+            {t("Simulate approval (test mode)")}
           </Button>
           <button type="button" onClick={() => setStep("form")} className="h-11 border-0 bg-transparent px-3 text-sm text-ink underline">
-            No prompt? Change payment method
+            {t("No prompt? Change payment method")}
           </button>
         </section>
       </>
@@ -366,26 +368,26 @@ export function CheckoutFlow({
         {stepNav}
         <section className="content-wrap flex flex-wrap items-stretch pb-24 pt-6">
           <div className="relative min-h-[340px] min-w-0 flex-[1_1_520px] overflow-hidden bg-espresso md:min-h-[620px]">
-            <Image src={IMG.modelsSmiling} alt="Three models smiling in Woodin prints" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" style={{ objectPosition: "50% 30%" }} />
+            <Image src={IMG.modelsSmiling} alt={t("Three models smiling in Woodin prints")} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" style={{ objectPosition: "50% 30%" }} />
           </div>
           <div className="flex min-w-0 flex-[1_1_460px] flex-col justify-center gap-5 border border-line bg-white p-8 md:p-14">
             <Image src={LOGO.mark.src} width={LOGO.mark.width} height={LOGO.mark.height} alt="" className="h-auto w-12" />
             <h1 className="m-0 font-display text-[clamp(40px,5vw,62px)] font-normal leading-none text-brown">
-              Merci. <span className="italic">Thank you.</span>
+              <span className="italic">{t("Merci. Thank you.")}</span>
             </h1>
             <p className="m-0 text-[19px] font-light leading-[1.7] text-body" role="status">
-              Your order #WD-[NUMBER] is confirmed. We will send your receipt by SMS and email once payments go live. This is a demo order, so nothing was charged.
+              {t("Your order #WD-[NUMBER] is confirmed. We will send your receipt by SMS and email once payments go live. This is a demo order, so nothing was charged.")}
             </p>
             <dl className="m-0 flex flex-col gap-2.5 border-y border-line py-4 text-[15px] font-light">
-              <div className="flex justify-between"><dt>Paid with</dt><dd className="m-0 font-medium">{receipt.method}</dd></div>
-              <div className="flex justify-between"><dt>Delivery</dt><dd className="m-0 font-medium">{receipt.zone}</dd></div>
-              <div className="flex justify-between"><dt>Total</dt><dd className="m-0 font-medium">{receipt.total}</dd></div>
+              <div className="flex justify-between"><dt>{t("Paid with")}</dt><dd className="m-0 font-medium">{receipt.method}</dd></div>
+              <div className="flex justify-between"><dt>{t("Delivery")}</dt><dd className="m-0 font-medium">{receipt.zone}</dd></div>
+              <div className="flex justify-between"><dt>{t("Total")}</dt><dd className="m-0 font-medium">{receipt.total}</dd></div>
             </dl>
             <div className="flex flex-wrap gap-2.5">
-              <Button href="/shop" variant="primary" className="px-[30px] py-[18px]">Continue shopping</Button>
-              <Button href={MAIN_LINKS.home} variant="outline-brown" className="px-[30px] py-[17px]">Back to woodinfashion.com</Button>
+              <Button href="/shop" variant="primary" className="px-[30px] py-[18px]">{t("Continue shopping")}</Button>
+              <Button href={MAIN_LINKS.home} variant="outline-brown" className="px-[30px] py-[17px]">{t("Back to woodinfashion.com")}</Button>
             </div>
-            <p className="m-0 font-display text-xl italic">Wear it, tag it — #WearWoodin</p>
+            <p className="m-0 font-display text-xl italic">{t("Wear it, tag it — #WearWoodin")}</p>
           </div>
         </section>
       </>
@@ -397,46 +399,46 @@ export function CheckoutFlow({
       {stepNav}
       <section className="content-wrap flex flex-wrap items-start gap-12 pb-24 pt-6">
         <form ref={formRef} onSubmit={onSubmit} noValidate className="flex min-w-0 flex-[999_1_600px] flex-col gap-10">
-          <h1 className="m-0 font-display text-[clamp(44px,6vw,64px)] font-normal leading-none text-brown">Checkout</h1>
+          <h1 className="m-0 font-display text-[clamp(44px,6vw,64px)] font-normal leading-none text-brown">{t("Checkout")}</h1>
 
           {Object.keys(errors).length > 0 ? (
             <p role="alert" className="m-0 border border-lowstock bg-white px-4 py-3 text-sm text-lowstock">
-              Please fix the highlighted fields to continue.
+              {t("Please fix the highlighted fields to continue.")}
             </p>
           ) : null}
 
           <fieldset className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
-            <legend className="mb-4 p-0 font-display text-[30px]">1. Contact</legend>
+            <legend className="mb-4 p-0 font-display text-[30px]">1. {t("Contact")}</legend>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field id="co-name" label="Full name" error={errors.name}>
+              <Field id="co-name" label={t("Full name")} error={errors.name}>
                 <input id="co-name" name="name" defaultValue={prefill?.name} type="text" autoComplete="name" placeholder="Ama Mensah" aria-invalid={!!errors.name} aria-describedby={errors.name ? "co-name-err" : undefined} className={inputCls} />
               </Field>
-              <Field id="co-phone" label="Phone number" error={errors.phone}>
+              <Field id="co-phone" label={t("Phone number")} error={errors.phone}>
                 <input id="co-phone" name="phone" defaultValue={prefill?.phone} type="tel" autoComplete="tel" placeholder="024 000 0000" aria-invalid={!!errors.phone} aria-describedby={errors.phone ? "co-phone-err" : undefined} className={inputCls} />
               </Field>
             </div>
-            <Field id="co-email" label="Email for your receipt" error={errors.email}>
-              <input id="co-email" name="email" defaultValue={prefill?.email} type="email" autoComplete="email" placeholder="you@example.com" aria-invalid={!!errors.email} aria-describedby={errors.email ? "co-email-err" : undefined} className={inputCls} />
+            <Field id="co-email" label={t("Email for your receipt")} error={errors.email}>
+              <input id="co-email" name="email" defaultValue={prefill?.email} type="email" autoComplete="email" placeholder={t("you@example.com")} aria-invalid={!!errors.email} aria-describedby={errors.email ? "co-email-err" : undefined} className={inputCls} />
             </Field>
           </fieldset>
 
           {zoneId !== "store" ? (
             <fieldset className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
-              <legend className="mb-4 p-0 font-display text-[30px]">2. Billing address</legend>
+              <legend className="mb-4 p-0 font-display text-[30px]">2. {t("Billing address")}</legend>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field id="co-addr" label="Address or GhanaPostGPS" error={errors.address}>
-                  <input id="co-addr" name="address" defaultValue={prefill?.address} type="text" autoComplete="street-address" placeholder="e.g. GA-123-4567" aria-invalid={!!errors.address} aria-describedby={errors.address ? "co-addr-err" : undefined} className={inputCls} />
+                <Field id="co-addr" label={t("Address or GhanaPostGPS")} error={errors.address}>
+                  <input id="co-addr" name="address" defaultValue={prefill?.address} type="text" autoComplete="street-address" placeholder={t("e.g. GA-123-4567")} aria-invalid={!!errors.address} aria-describedby={errors.address ? "co-addr-err" : undefined} className={inputCls} />
                 </Field>
-                <Field id="co-area" label="Area / landmark">
-                  <input id="co-area" name="area" defaultValue={prefill?.area} type="text" placeholder="e.g. Near Osu Castle" className={inputCls} />
+                <Field id="co-area" label={t("Area / landmark")}>
+                  <input id="co-area" name="area" defaultValue={prefill?.area} type="text" placeholder={t("e.g. Near Osu Castle")} className={inputCls} />
                 </Field>
               </div>
             </fieldset>
           ) : null}
 
           <fieldset className="m-0 flex min-w-0 flex-col gap-3.5 border-0 p-0">
-            <legend className="mb-4 p-0 font-display text-[30px]">{zoneId !== "store" ? "3" : "2"}. Delivery</legend>
-            <div role="radiogroup" aria-label="Delivery option" className="grid gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
+            <legend className="mb-4 p-0 font-display text-[30px]">{zoneId !== "store" ? "3" : "2"}. {t("Delivery")}</legend>
+            <div role="radiogroup" aria-label={t("Delivery option")} className="grid gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
               {deliveryOptions.map((z) => (
                 <button
                   key={z.id}
@@ -446,9 +448,9 @@ export function CheckoutFlow({
                   onClick={() => setZoneId(z.id)}
                   className={`flex min-h-[110px] flex-col items-start gap-1 bg-white p-[18px] text-left ${zoneId === z.id ? radioOn : radioOff}`}
                 >
-                  <span className="font-display text-xl">{z.name}</span>
-                  {z.eta ? <span className="text-[13px] text-muted">{z.eta}</span> : null}
-                  <span className="mt-1.5 text-[15px]">{feeFor(z) === null ? "GH₵ [FEE]" : feeFor(z) === 0 ? "Free" : money(feeFor(z))}</span>
+                  <span className="font-display text-xl">{t(z.name)}</span>
+                  {z.eta ? <span className="text-[13px] text-muted">{t(z.eta)}</span> : null}
+                  <span className="mt-1.5 text-[15px]">{feeFor(z) === null ? "GH₵ [FEE]" : feeFor(z) === 0 ? t("Free") : money(feeFor(z))}</span>
                 </button>
               ))}
             </div>
@@ -456,13 +458,13 @@ export function CheckoutFlow({
               <>
                 <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px]">
                   <input type="checkbox" checked={sameAsBilling} onChange={(e) => setSameAsBilling(e.target.checked)} className="h-[18px] w-[18px] accent-brown" />
-                  Ship to my billing address
+                  {t("Ship to my billing address")}
                 </label>
                 {!sameAsBilling ? (
-                  <div className="flex flex-col gap-4 border border-line bg-white p-5" role="group" aria-label="Shipping address">
-                    <span className="label-caps tracking-[0.14em]">Shipping address</span>
+                  <div className="flex flex-col gap-4 border border-line bg-white p-5" role="group" aria-label={t("Shipping address")}>
+                    <span className="label-caps tracking-[0.14em]">{t("Shipping address")}</span>
                     {savedAddresses.length > 0 ? (
-                      <Field id="co-saved" label="Use a saved address">
+                      <Field id="co-saved" label={t("Use a saved address")}>
                         <select
                           id="co-saved"
                           defaultValue=""
@@ -472,7 +474,7 @@ export function CheckoutFlow({
                           }}
                           className={`${inputCls} px-3.5`}
                         >
-                          <option value="">Choose a saved address…</option>
+                          <option value="">{t("Choose a saved address…")}</option>
                           {savedAddresses.map((a) => (
                             <option key={a.id} value={a.id}>{a.label}: {a.address}</option>
                           ))}
@@ -480,24 +482,24 @@ export function CheckoutFlow({
                       </Field>
                     ) : null}
                     <div className="grid gap-4 sm:grid-cols-2">
-                      <Field id="co-ship-name" label="Recipient's full name" error={errors.shipName}>
+                      <Field id="co-ship-name" label={t("Recipient's full name")} error={errors.shipName}>
                         <input id="co-ship-name" value={ship.name} onChange={setShipField("name")} type="text" autoComplete="shipping name" aria-invalid={!!errors.shipName} aria-describedby={errors.shipName ? "co-ship-name-err" : undefined} className={inputCls} />
                       </Field>
-                      <Field id="co-ship-phone" label="Recipient's phone (for the courier)" error={errors.shipPhone}>
+                      <Field id="co-ship-phone" label={t("Recipient's phone (for the courier)")} error={errors.shipPhone}>
                         <input id="co-ship-phone" value={ship.phone} onChange={setShipField("phone")} type="tel" autoComplete="shipping tel" placeholder="024 000 0000" aria-invalid={!!errors.shipPhone} aria-describedby={errors.shipPhone ? "co-ship-phone-err" : undefined} className={inputCls} />
                       </Field>
-                      <Field id="co-ship-addr" label="Address or GhanaPostGPS" error={errors.shipAddress}>
-                        <input id="co-ship-addr" value={ship.address} onChange={setShipField("address")} type="text" autoComplete="shipping street-address" placeholder="e.g. GA-123-4567" aria-invalid={!!errors.shipAddress} aria-describedby={errors.shipAddress ? "co-ship-addr-err" : undefined} className={inputCls} />
+                      <Field id="co-ship-addr" label={t("Address or GhanaPostGPS")} error={errors.shipAddress}>
+                        <input id="co-ship-addr" value={ship.address} onChange={setShipField("address")} type="text" autoComplete="shipping street-address" placeholder={t("e.g. GA-123-4567")} aria-invalid={!!errors.shipAddress} aria-describedby={errors.shipAddress ? "co-ship-addr-err" : undefined} className={inputCls} />
                       </Field>
-                      <Field id="co-ship-area" label="Area / landmark">
-                        <input id="co-ship-area" value={ship.area} onChange={setShipField("area")} type="text" placeholder="e.g. Near Osu Castle" className={inputCls} />
+                      <Field id="co-ship-area" label={t("Area / landmark")}>
+                        <input id="co-ship-area" value={ship.area} onChange={setShipField("area")} type="text" placeholder={t("e.g. Near Osu Castle")} className={inputCls} />
                       </Field>
                     </div>
                   </div>
                 ) : null}
               </>
             ) : (
-              <Field id="co-store" label="Collect from" error={errors.store}>
+              <Field id="co-store" label={t("Collect from")} error={errors.store}>
                 <select id="co-store" name="store" defaultValue={pickupStores[0]?.id} className={`${inputCls} px-3.5`}>
                   {pickupStores.map((s) => (
                     <option key={s.id} value={s.id}>{s.name}</option>
@@ -508,15 +510,15 @@ export function CheckoutFlow({
           </fieldset>
 
           <fieldset className="m-0 flex min-w-0 flex-col gap-3.5 border-0 p-0">
-            <legend className="mb-4 p-0 font-display text-[30px]">{zoneId !== "store" ? "4" : "3"}. Payment</legend>
+            <legend className="mb-4 p-0 font-display text-[30px]">{zoneId !== "store" ? "4" : "3"}. {t("Payment")}</legend>
             {payments ? (
               <p className="m-0 border border-line bg-white p-4 text-sm font-light leading-[1.6] text-body">
-                You will choose <strong className="font-medium">MTN MoMo, Telecel Cash, AT Money or card</strong> in the secure
-                Paystack window on this page. For Mobile Money, approve the prompt on your phone.
+                {t("You will choose")} <strong className="font-medium">{t("MTN MoMo, Telecel Cash, AT Money or card")}</strong>{" "}
+                {t("in the secure Paystack window on this page. For Mobile Money, approve the prompt on your phone.")}
               </p>
             ) : (
               <>
-            <div role="radiogroup" aria-label="Payment method" className="grid gap-2.5 sm:grid-cols-2">
+            <div role="radiogroup" aria-label={t("Payment method")} className="grid gap-2.5 sm:grid-cols-2">
                 {METHODS.map((m) => (
                   <button
                     key={m.id}
@@ -527,15 +529,15 @@ export function CheckoutFlow({
                     className={`flex min-h-[60px] items-center gap-3 bg-white px-[18px] text-[15px] ${methodId === m.id ? radioOn : radioOff}`}
                   >
                     <Image src={m.logo} alt="" width={80} height={56} unoptimized className="h-7 w-10 shrink-0 object-contain" />
-                    <span className="flex-1 text-left">{m.name}</span>
-                    {m.note ? <span className="text-[11px] uppercase tracking-[0.12em] text-muted">{m.note}</span> : null}
+                    <span className="flex-1 text-left">{t(m.name)}</span>
+                    {m.note ? <span className="text-[11px] uppercase tracking-[0.12em] text-muted">{t(m.note)}</span> : null}
                   </button>
                 ))}
               </div>
               <p className="m-0 text-sm font-light leading-[1.6] text-body">
-                {isCard
+                {t(isCard
                   ? "Enter your card details in the secure Paystack window. 3-D Secure supported."
-                  : "You will get a prompt on the phone number above. Approve it with your Mobile Money PIN."}
+                  : "You will get a prompt on the phone number above. Approve it with your Mobile Money PIN.")}
               </p>
               </>
             )}
@@ -549,16 +551,16 @@ export function CheckoutFlow({
               disabled={submitting}
               className="label-caps h-16 border-0 bg-brown tracking-[0.2em] text-ivory transition-colors hover:bg-[#3a1307] disabled:bg-[#a99e90]"
             >
-              {submitting ? "Preparing your order…" : payments ? `Pay ${money(total)}` : `Pay ${money(total)} with ${method.short}`}
+              {submitting ? t("Preparing your order…") : payments ? t("Pay {total}", { total: money(total) }) : t("Pay {total} with {method}", { total: money(total), method: t(method.short) })}
             </button>
             <p className="m-0 text-center text-xs text-muted">
-              Secured by Paystack{payments ? "" : " · This demo runs in test mode"}{fee === null ? " · Delivery fee to be confirmed" : ""}
+              {t("Secured by Paystack")}{payments ? "" : ` · ${t("This demo runs in test mode")}`}{fee === null ? ` · ${t("Delivery fee to be confirmed")}` : ""}
             </p>
           </fieldset>
         </form>
 
-        <aside aria-label="Order summary" className="flex min-w-0 flex-[1_1_380px] flex-col gap-[18px] border border-line bg-white p-6 md:p-[30px]">
-          <h2 className="m-0 font-display text-[28px] font-normal">Your order</h2>
+        <aside aria-label={t("Order summary")} className="flex min-w-0 flex-[1_1_380px] flex-col gap-[18px] border border-line bg-white p-6 md:p-[30px]">
+          <h2 className="m-0 font-display text-[28px] font-normal">{t("Your order")}</h2>
           <ul className="m-0 flex list-none flex-col gap-4 p-0">
             {cart?.items.map((i) => (
               <li key={i.key} className="flex items-center gap-3.5">
@@ -568,21 +570,21 @@ export function CheckoutFlow({
                 </span>
                 <span className="flex flex-1 flex-col gap-0.5">
                   <span className="font-display text-[17px]">{i.name}</span>
-                  <span className="text-[13px] text-muted">{i.variation.map((v) => `${v.attribute} ${v.value}`).join(" · ")}</span>
+                  <span className="text-[13px] text-muted">{i.variation.map((v) => `${t(v.attribute)} ${v.value}`).join(" · ")}</span>
                 </span>
                 <span className="text-[15px] font-light">{money(i.lineTotal)}</span>
               </li>
             ))}
           </ul>
           <dl className="m-0 flex flex-col gap-2.5 border-t border-line pt-4 text-[15px] font-light">
-            <div className="flex justify-between"><dt>Subtotal</dt><dd className="m-0">{money(subtotal)}</dd></div>
-            <div className="flex justify-between"><dt>Delivery · {zone.short}</dt><dd className="m-0">{feeLabel}</dd></div>
+            <div className="flex justify-between"><dt>{t("Subtotal")}</dt><dd className="m-0">{money(subtotal)}</dd></div>
+            <div className="flex justify-between"><dt>{t("Delivery")} · {t(zone.short)}</dt><dd className="m-0">{feeLabel}</dd></div>
           </dl>
           <div className="flex items-baseline justify-between border-t border-line pt-4">
-            <span className="label-caps tracking-[0.18em]">Total</span>
+            <span className="label-caps tracking-[0.18em]">{t("Total")}</span>
             <span className="font-display text-[32px]">{money(total)}</span>
           </div>
-          <Button href="/cart" variant="outline" size="lg" className="w-full">Edit bag</Button>
+          <Button href="/cart" variant="outline" size="lg" className="w-full">{t("Edit bag")}</Button>
         </aside>
       </section>
     </>

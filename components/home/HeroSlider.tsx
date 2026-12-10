@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { useI18n } from "@/components/i18n/I18nProvider";
+import Link from "@/components/i18n/Link";
 import { useEffect, useRef, useState } from "react";
 import { CoverImage } from "@/components/ui/CoverImage";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
@@ -27,6 +28,7 @@ const INTERVAL_MS = 6500;
  */
 export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   const [index, setIndex] = useState(0);
+  const { t } = useI18n();
   const [reduced, setReduced] = useState(false);
   const touchStart = useRef<number | null>(null);
   const count = slides.length;
@@ -42,8 +44,8 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   useEffect(() => {
     if (reduced) return;
     // Restarts after every change (manual or automatic) so a click never gets cut short.
-    const t = setTimeout(() => setIndex((i) => (i + 1) % count), INTERVAL_MS);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setIndex((i) => (i + 1) % count), INTERVAL_MS);
+    return () => clearTimeout(timer);
   }, [reduced, index, count]);
 
   const go = (next: number) => setIndex((next + count) % count);
@@ -55,7 +57,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
     <div
       role="group"
       aria-roledescription="carousel"
-      aria-label="Featured collections"
+      aria-label={t("Featured collections")}
       className="absolute inset-0"
       onTouchStart={(e) => {
         touchStart.current = e.touches[0].clientX;
@@ -74,7 +76,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
             key={s.id}
             role="group"
             aria-roledescription="slide"
-            aria-label={`${i + 1} of ${count}`}
+            aria-label={t("{n} of {total}", { n: i + 1, total: count })}
             aria-hidden={!active}
             inert={!active}
             className={`absolute inset-0 transition-opacity duration-[900ms] ease-in-out ${active ? "opacity-100" : "pointer-events-none opacity-0"}`}
@@ -89,10 +91,10 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
                 {s.title}
               </h2>
               <span className="text-xs uppercase tracking-[0.34em] md:text-lg md:tracking-[0.42em]">{s.eyebrow}</span>
-              <nav aria-label={`Shop ${s.title}`} className="mt-2 flex flex-wrap justify-center gap-x-8 gap-y-3 md:mt-[18px] md:gap-x-[52px]">
+              <nav aria-label={t("Shop {name}", { name: s.title })} className="mt-2 flex flex-wrap justify-center gap-x-8 gap-y-3 md:mt-[18px] md:gap-x-[52px]">
                 {s.links.map((l, li) => (
                   <Link
-                    key={l.label}
+                    key={l.href + l.label}
                     href={l.href}
                     className={`text-sm uppercase tracking-[0.12em] no-underline md:text-[15px] ${
                       li === 0
@@ -110,10 +112,10 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
       })}
 
       {/* Arrows (desktop) */}
-      <button type="button" aria-label="Previous slide" onClick={() => go(index - 1)} className={`${ctl} absolute left-2 top-1/2 hidden -translate-y-1/2 md:flex`}>
+      <button type="button" aria-label={t("Previous slide")} onClick={() => go(index - 1)} className={`${ctl} absolute left-2 top-1/2 hidden -translate-y-1/2 md:flex`}>
         <ChevronLeftIcon size={28} />
       </button>
-      <button type="button" aria-label="Next slide" onClick={() => go(index + 1)} className={`${ctl} absolute right-2 top-1/2 hidden -translate-y-1/2 md:flex`}>
+      <button type="button" aria-label={t("Next slide")} onClick={() => go(index + 1)} className={`${ctl} absolute right-2 top-1/2 hidden -translate-y-1/2 md:flex`}>
         <ChevronRightIcon size={28} />
       </button>
     </div>

@@ -1,3 +1,6 @@
+"use client";
+
+import { useI18n } from "@/components/i18n/I18nProvider";
 import type { Store } from "@/lib/stores";
 
 /**
@@ -35,11 +38,12 @@ function embedUrl(store: Store, origin: LatLng | null): string {
 }
 
 export function StoreMap({ store, origin = null }: { store: Store; origin?: LatLng | null }) {
+  const { t } = useI18n();
   return (
     <iframe
       // A new key per store forces a clean reload when the selection changes.
       key={`${store.id}-${origin ? "route" : "place"}`}
-      title={`Map showing ${store.name}`}
+      title={t("Map showing {name}", { name: store.name })}
       src={embedUrl(store, origin)}
       loading="lazy"
       referrerPolicy="no-referrer-when-downgrade"

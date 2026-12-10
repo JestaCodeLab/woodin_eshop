@@ -1,4 +1,7 @@
-import Link from "next/link";
+"use client";
+
+import Link from "@/components/i18n/Link";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { isExternal, shopHref } from "@/lib/links";
 
 export type NavKey = "men" | "women" | "fabrics" | "tshirts" | "insights" | "stores";
@@ -13,8 +16,9 @@ export const NAV_ITEMS: { key: NavKey; label: string; href: string }[] = [
   { key: "stores", label: "Stores", href: "/stores" },
 ];
 
-/** Presentational nav row. Pure (no hooks), so it also serves as the Suspense fallback. */
+/** Presentational nav row. Reads no URL data, so it also serves as the Suspense fallback. */
 export function NavList({ active, overlay }: { active: NavKey | null; overlay: boolean }) {
+  const { t } = useI18n();
   return (
     <ul className="m-0 flex list-none items-center justify-center gap-x-8 p-0 md:gap-x-[44px]">
       {NAV_ITEMS.map((item) => {
@@ -31,11 +35,11 @@ export function NavList({ active, overlay }: { active: NavKey | null; overlay: b
           <li key={item.key}>
             {isExternal(item.href) ? (
               <a href={item.href} className={cls}>
-                {item.label}
+                {t(item.label)}
               </a>
             ) : (
               <Link href={item.href} aria-current={isActive ? "page" : undefined} className={cls}>
-                {item.label}
+                {t(item.label)}
               </Link>
             )}
           </li>

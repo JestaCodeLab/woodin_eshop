@@ -3,6 +3,7 @@ import { NewIn } from "@/components/home/NewIn";
 import { NewInTabs, type NewInTab } from "@/components/home/NewInTabs";
 import { ShopTheLook } from "@/components/home/ShopTheLook";
 import { SHOP_THE_LOOK_IDS } from "@/data/home";
+import { getI18n } from "@/lib/i18n/server";
 import { shopHref } from "@/lib/links";
 import { toCardData } from "@/lib/normalize";
 import { safely } from "@/lib/safely";
@@ -14,6 +15,7 @@ import { getProductById, getProducts } from "@/lib/woocommerce";
  */
 
 export async function NewInSection() {
+  const { t } = await getI18n();
   const [fabrics, rtw] = await Promise.all([
     safely(() => getProducts({ category: "fabrics", perPage: 4 })),
     safely(() => getProducts({ category: "ready-to-wear", perPage: 4 })),
@@ -22,21 +24,22 @@ export async function NewInSection() {
   const tabs = [
     fabrics?.items.length && {
       id: "fabrics",
-      label: "Fabrics",
+      label: t("Fabrics"),
       products: fabrics.items.map(toCardData),
     },
     rtw?.items.length && {
       id: "rtw",
-      label: "Ready to wear",
+      label: t("Ready to wear"),
       products: rtw.items.map(toCardData),
     },
-  ].filter((t): t is NewInTab => !!t);
+  ].filter((tab): tab is NewInTab => !!tab);
   if (tabs.length === 0) return null;
   return <NewInTabs tabs={tabs} />;
 }
 
 /** Women's wear, without repeating the pieces already shown in "New in" above it. */
 export async function WomenSection() {
+  const { t } = await getI18n();
   const [newIn, women] = await Promise.all([
     safely(() => getProducts({ category: "ready-to-wear", perPage: 4 })),
     safely(() => getProducts({ category: "ladies-wear", perPage: 16 })),
@@ -48,9 +51,9 @@ export async function WomenSection() {
   return (
     <NewIn
       products={items.map(toCardData)}
-      eyebrow="Women"
-      heading="Women's wear"
-      linkLabel="Shop women"
+      eyebrow={t("Women")}
+      heading={t("Women's wear")}
+      linkLabel={t("Shop women")}
       linkHref={shopHref("women")}
       eager={false}
     />

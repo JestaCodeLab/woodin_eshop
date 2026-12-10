@@ -1,9 +1,17 @@
 import type { MetadataRoute } from "next";
 import { getSectionProducts } from "@/lib/catalogue";
+import { localizeHref } from "@/lib/i18n/config";
 import { getAllPostSlugs } from "@/lib/journal";
 import { shopHref } from "@/lib/links";
 import { safely } from "@/lib/safely";
-import { absoluteUrl } from "@/lib/site";
+import { SITE_URL, absoluteUrl } from "@/lib/site";
+
+/** Tells search engines about the French version of each page. */
+const withFrench = (entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap =>
+  entries.map((e) => {
+    const path = e.url.slice(SITE_URL.length);
+    return { ...e, alternates: { languages: { en: e.url, fr: absoluteUrl(localizeHref(path, "fr")) } } };
+  });
 
 /**
  * Home, shop sections, the store locator and every product. If the store is unreachable the
@@ -23,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const products = (await safely(() => getSectionProducts())) ?? [];
   const posts = (await safely(() => getAllPostSlugs())) ?? [];
-  return [
+  return withFrench([
     ...pages,
     ...posts.map((p) => ({
       url: absoluteUrl(`/insights/${p.slug}`),
@@ -36,5 +44,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.6,
     })),
-  ];
+  ]);
 }

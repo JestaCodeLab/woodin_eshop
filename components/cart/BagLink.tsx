@@ -1,7 +1,8 @@
 "use client";
 
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { SafeImage } from "@/components/ui/SafeImage";
-import Link from "next/link";
+import Link from "@/components/i18n/Link";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { BagIcon } from "@/components/ui/icons";
@@ -17,6 +18,7 @@ import { useCart } from "./CartProvider";
 export function BagLink() {
   const { cart, status } = useCart();
   const [open, setOpen] = useState(false);
+  const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
   const count = cart?.itemCount ?? 0;
   const close = () => setOpen(false);
@@ -40,7 +42,7 @@ export function BagLink() {
     <div ref={root} className="relative">
       <button
         type="button"
-        aria-label={`Bag, ${count} ${count === 1 ? "item" : "items"}`}
+        aria-label={t(count === 1 ? "Bag, {n} item" : "Bag, {n} items", { n: count })}
         aria-haspopup="true"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
@@ -50,7 +52,7 @@ export function BagLink() {
       </button>
 
       {open ? (
-        <div role="region" aria-label="Your bag" className="absolute right-0 top-full z-40 mt-1 w-[min(92vw,380px)] border border-line bg-ivory text-ink shadow-[0_12px_32px_rgba(26,18,14,0.14)]">
+        <div role="region" aria-label={t("Your bag")} className="absolute right-0 top-full z-40 mt-1 w-[min(92vw,380px)] border border-line bg-ivory text-ink shadow-[0_12px_32px_rgba(26,18,14,0.14)]">
           {status === "loading" && !cart ? (
             <div aria-busy="true" className="flex flex-col gap-3 p-5">
               <div className="h-16 animate-pulse bg-sand" />
@@ -58,9 +60,9 @@ export function BagLink() {
             </div>
           ) : !cart || cart.items.length === 0 ? (
             <div className="flex flex-col items-start gap-4 p-6">
-              <span className="font-display text-[22px]">Your bag is empty</span>
-              <p className="m-0 text-[14px] font-light text-body">{status === "error" ? "We could not load your bag right now." : "Add a piece you love and it will show up here."}</p>
-              <Button href="/shop" onClick={close} variant="outline-brown" className="w-full">Continue shopping</Button>
+              <span className="font-display text-[22px]">{t("Your bag is empty")}</span>
+              <p className="m-0 text-[14px] font-light text-body">{t(status === "error" ? "We could not load your bag right now." : "Add a piece you love and it will show up here.")}</p>
+              <Button href="/shop" onClick={close} variant="outline-brown" className="w-full">{t("Continue shopping")}</Button>
             </div>
           ) : (
             <>
@@ -75,7 +77,7 @@ export function BagLink() {
                         {item.name}
                       </Link>
                       {item.variation.length > 0 ? (
-                        <span className="text-[12px] font-light text-muted">{item.variation.map((v) => `${v.attribute} ${v.value}`).join(" · ")}</span>
+                        <span className="text-[12px] font-light text-muted">{item.variation.map((v) => `${t(v.attribute)} ${v.value}`).join(" · ")}</span>
                       ) : null}
                       <span className="mt-auto text-[13px] font-light text-body">
                         {item.quantity} × {money(item.unitPrice)}
@@ -87,11 +89,11 @@ export function BagLink() {
               </ul>
               <div className="flex flex-col gap-4 p-5">
                 <div className="flex items-baseline justify-between">
-                  <span className="label-caps tracking-[0.16em]">Subtotal</span>
+                  <span className="label-caps tracking-[0.16em]">{t("Subtotal")}</span>
                   <span className="font-display text-[22px]">{money(cart.subtotal)}</span>
                 </div>
-                <Button href="/cart" onClick={close} className="w-full">View bag</Button>
-                <span className="text-center text-[12px] font-light text-muted">Delivery is added at checkout.</span>
+                <Button href="/cart" onClick={close} className="w-full">{t("View bag")}</Button>
+                <span className="text-center text-[12px] font-light text-muted">{t("Delivery is added at checkout.")}</span>
               </div>
             </>
           )}

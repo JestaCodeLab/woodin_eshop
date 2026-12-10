@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { useFavorites } from "@/components/account/FavoritesProvider";
 import { HeartIcon } from "@/components/ui/icons";
 
@@ -7,10 +8,11 @@ import { HeartIcon } from "@/components/ui/icons";
 export function WishlistButton({ productId, title }: { productId: number; title: string }) {
   const { ids, toggle } = useFavorites();
   const saved = ids.has(productId);
+  const { t } = useI18n();
   return (
     <button
       type="button"
-      aria-label={saved ? `Remove ${title} from favorites` : `Save ${title} to favorites`}
+      aria-label={t(saved ? "Remove {name} from favorites" : "Save {name} to favorites", { name: title })}
       aria-pressed={saved}
       onClick={() => void toggle(productId)}
       className="absolute right-1.5 top-1.5 flex h-11 w-11 items-center justify-center"

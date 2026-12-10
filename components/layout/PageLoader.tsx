@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { LogoLoader } from "@/components/ui/LogoLoader";
 
 /** Shortest time the loader stays up, so it reads as a brand moment, not a flicker. */
@@ -17,6 +18,7 @@ const FADE_MS = 450;
  */
 export function PageLoader() {
   const [phase, setPhase] = useState<"show" | "fade" | "gone">("show");
+  const { t } = useI18n();
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
@@ -46,7 +48,7 @@ export function PageLoader() {
       } animate-[woodin-autohide_0.3s_ease_4s_forwards]`}
       style={{ transitionDuration: `${FADE_MS}ms` }}
     >
-      <LogoLoader label="Loading Woodin" size="lg" />
+      <LogoLoader label={t("Loading Woodin")} size="lg" />
     </div>
   );
 }

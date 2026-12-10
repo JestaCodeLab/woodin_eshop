@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Notice } from "@/components/account/Notice";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { TurnstileWidget } from "@/components/account/TurnstileWidget";
 import { Button } from "@/components/ui/Button";
 import { Eyebrow } from "@/components/ui/Eyebrow";
@@ -48,6 +49,7 @@ const PERKS = ["Follow every order, with Ghana Post tracking", "Keep favorites o
 /** Sign in or create an account: details, then the 6-digit code that was emailed. No password. */
 export function LoginForm({ enabled, siteKey }: { enabled: boolean; siteKey: string | null }) {
   const params = useSearchParams();
+  const { t, href } = useI18n();
   const nextParam = params.get("next");
   const [mode, setMode] = useState<Mode>(params.get("mode") === "register" ? "register" : "login");
   const [step, setStep] = useState<"details" | "code">("details");
@@ -77,7 +79,7 @@ export function LoginForm({ enabled, siteKey }: { enabled: boolean; siteKey: str
   }, [cooldown]);
 
   if (!enabled) {
-    return <p className="m-0 text-[17px] font-light text-body">Accounts are not available yet. You can still check out as a guest.</p>;
+    return <p className="m-0 text-[17px] font-light text-body">{t("Accounts are not available yet. You can still check out as a guest.")}</p>;
   }
 
   const needsCaptcha = siteKey !== null;
@@ -125,7 +127,7 @@ export function LoginForm({ enabled, siteKey }: { enabled: boolean; siteKey: str
     }
     setDone(true);
     // A full load, so the bag and favorites reload for the signed-in customer.
-    window.location.assign(safeNext(nextParam));
+    window.location.assign(href(safeNext(nextParam)));
   }
 
   /** Writes digits starting at box `from` (typing one, or pasting many) and submits once all six are in. */
@@ -155,10 +157,10 @@ export function LoginForm({ enabled, siteKey }: { enabled: boolean; siteKey: str
 
   const heading = (
     <div className="flex flex-col gap-4">
-      <Eyebrow>My account</Eyebrow>
-      <h1 className="m-0 font-display text-[clamp(32px,4vw,48px)] font-normal leading-none text-brown">{register ? "Create your account" : "Sign in"}</h1>
+      <Eyebrow>{t("My account")}</Eyebrow>
+      <h1 className="m-0 font-display text-[clamp(32px,4vw,48px)] font-normal leading-none text-brown">{t(register ? "Create your account" : "Sign in")}</h1>
       <p className="m-0 text-[17px] font-light leading-relaxed text-body">
-        {register ? "A few details, then we email you a code to confirm your address. No password to remember." : "We email you a code, so there is no password to remember."}
+        {t(register ? "A few details, then we email you a code to confirm your address. No password to remember." : "We email you a code, so there is no password to remember.")}
       </p>
     </div>
   );
@@ -170,33 +172,33 @@ export function LoginForm({ enabled, siteKey }: { enabled: boolean; siteKey: str
         <form onSubmit={submitDetails} className="flex flex-col gap-4">
           {register ? (
             <div className="flex flex-col gap-2">
-              <label htmlFor="reg-name" className={label}>Full name</label>
+              <label htmlFor="reg-name" className={label}>{t("Full name")}</label>
               <input id="reg-name" name="name" required minLength={2} maxLength={120} autoComplete="name" placeholder="Ama Mensah" value={name} onChange={(e) => setName(e.target.value)} className={field} />
             </div>
           ) : null}
           <div className="flex flex-col gap-2">
-            <label htmlFor="login-email" className={label}>Email address</label>
-            <input id="login-email" type="email" name="email" required autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+            <label htmlFor="login-email" className={label}>{t("Email address")}</label>
+            <input id="login-email" type="email" name="email" required autoComplete="email" inputMode="email" placeholder={t("you@example.com")} value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
           </div>
           {register ? (
             <div className="flex flex-col gap-2">
-              <label htmlFor="reg-phone" className={label}>Phone number</label>
+              <label htmlFor="reg-phone" className={label}>{t("Phone number")}</label>
               <input id="reg-phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" placeholder="024 000 0000" value={phone} onChange={(e) => setPhone(e.target.value)} className={field} />
-              <span className="text-[13px] font-light text-muted">For delivery and order updates by SMS.</span>
+              <span className="text-[13px] font-light text-muted">{t("For delivery and order updates by SMS.")}</span>
             </div>
           ) : null}
 
           {needsCaptcha ? <TurnstileWidget siteKey={siteKey} onToken={setToken} resetKey={captchaKey} /> : null}
 
           <Button type="submit" size="lg" disabled={busy || !email || (needsCaptcha && !token)}>
-            {busy ? "Sending your code…" : register ? "Create account" : "Email me a code"}
+            {t(busy ? "Sending your code…" : register ? "Create account" : "Email me a code")}
           </Button>
-          {error ? <Notice>{error}</Notice> : null}
+          {error ? <Notice>{t(error)}</Notice> : null}
 
           <p className="m-0 text-center text-[15px] font-light text-body">
-            {register ? "Already have an account? " : "New to Woodin? "}
+            {t(register ? "Already have an account?" : "New to Woodin?")}{" "}
             <button type="button" onClick={() => switchMode(register ? "login" : "register")} className="border-0 bg-transparent p-0 text-brown underline">
-              {register ? "Sign in" : "Create an account"}
+              {t(register ? "Sign in" : "Create an account")}
             </button>
           </p>
         </form>
@@ -208,7 +210,7 @@ export function LoginForm({ enabled, siteKey }: { enabled: boolean; siteKey: str
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sand text-brown">
                   <CheckIcon size={12} />
                 </span>
-                {p}
+                {t(p)}
               </li>
             ))}
           </ul>
@@ -222,13 +224,14 @@ export function LoginForm({ enabled, siteKey }: { enabled: boolean; siteKey: str
       {heading}
       <div className="flex flex-col gap-6">
         <p role="status" className="m-0 text-[16px] font-light leading-relaxed text-body">
-          {register ? "We emailed a 6-digit code to " : "If there is an account for "}
+          {t(register ? "We emailed a 6-digit code to" : "If there is an account for")}{" "}
           <strong className="font-medium text-ink">{email}</strong>
-          {register ? ". It expires in 10 minutes." : ", we have emailed it a 6-digit code. It expires in 10 minutes."}
+          {register ? ". " : ", "}
+          {t(register ? "It expires in 10 minutes." : "we have emailed it a 6-digit code. It expires in 10 minutes.")}
         </p>
 
         <fieldset className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0" disabled={busy}>
-          <legend className={`${label} mb-3 p-0`}>Enter your code</legend>
+          <legend className={`${label} mb-3 p-0`}>{t("Enter your code")}</legend>
           <div className="flex gap-2 sm:gap-3">
             {digits.map((d, i) => (
               <input
@@ -247,7 +250,7 @@ export function LoginForm({ enabled, siteKey }: { enabled: boolean; siteKey: str
                 inputMode="numeric"
                 pattern="[0-9]*"
                 autoComplete={i === 0 ? "one-time-code" : "off"}
-                aria-label={`Digit ${i + 1} of ${CODE_LENGTH}`}
+                aria-label={t("Digit {n} of {total}", { n: i + 1, total: CODE_LENGTH })}
                 aria-invalid={!!error}
                 className="h-[60px] w-0 min-w-0 flex-1 border border-line-strong bg-white p-0 text-center font-display text-[28px] text-brown transition-colors focus:border-brown aria-[invalid=true]:border-lowstock"
               />
@@ -255,11 +258,11 @@ export function LoginForm({ enabled, siteKey }: { enabled: boolean; siteKey: str
           </div>
         </fieldset>
 
-        {error ? <Notice>{error}</Notice> : done ? <Notice tone="info">Signing you in…</Notice> : busy ? <Notice tone="info">Checking your code…</Notice> : null}
+        {error ? <Notice>{t(error)}</Notice> : done ? <Notice tone="info">{t("Signing you in…")}</Notice> : busy ? <Notice tone="info">{t("Checking your code…")}</Notice> : null}
 
         {askCaptcha && needsCaptcha ? (
           <div className="flex flex-col gap-3">
-            <span className="text-[14px] font-light text-body">Quick check, then we send a new code:</span>
+            <span className="text-[14px] font-light text-body">{t("Quick check, then we send a new code:")}</span>
             <TurnstileWidget siteKey={siteKey} resetKey={captchaKey} onToken={(t) => t && void sendCode(t)} />
           </div>
         ) : null}
@@ -271,7 +274,7 @@ export function LoginForm({ enabled, siteKey }: { enabled: boolean; siteKey: str
             disabled={busy || cooldown > 0 || askCaptcha}
             className="border-0 bg-transparent p-0 text-body underline disabled:text-muted disabled:no-underline"
           >
-            {cooldown > 0 ? `Send a new code in ${cooldown}s` : "Send a new code"}
+            {cooldown > 0 ? t("Send a new code in {n}s", { n: cooldown }) : t("Send a new code")}
           </button>
           <button
             type="button"
@@ -283,10 +286,10 @@ export function LoginForm({ enabled, siteKey }: { enabled: boolean; siteKey: str
             disabled={busy}
             className="border-0 bg-transparent p-0 text-body underline"
           >
-            Use a different email
+            {t("Use a different email")}
           </button>
         </div>
-        <p className="m-0 text-[13px] font-light text-muted">Cannot find it? Check your spam folder. Never share this code: Woodin will never ask you for it.</p>
+        <p className="m-0 text-[13px] font-light text-muted">{t("Cannot find it? Check your spam folder. Never share this code: Woodin will never ask you for it.")}</p>
       </div>
     </div>
   );

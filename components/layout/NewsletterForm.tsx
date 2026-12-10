@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/Button";
 
 /**
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/Button";
  */
 export function NewsletterForm() {
   const [joined, setJoined] = useState(false);
+  const { t } = useI18n();
 
   if (joined) {
     return (
@@ -16,7 +18,7 @@ export function NewsletterForm() {
         role="status"
         className="m-0 flex-1 basis-[420px] font-display text-2xl italic text-ivory"
       >
-        Welcome to the Woodin Nation. Check your inbox for your code.
+        {t("Welcome to the Woodin Nation. Check your inbox for your code.")}
       </p>
     );
   }
@@ -34,11 +36,11 @@ export function NewsletterForm() {
         type="email"
         required
         autoComplete="email"
-        placeholder="Email address"
+        placeholder={t("Email address")}
         className="h-[54px] flex-1 basis-60 border border-ivory/45 bg-transparent px-[18px] text-[15px] text-ivory placeholder:text-ivory/70"
       />
       <Button type="submit" variant="ivory" className="h-[54px] px-[30px] text-[13px] tracking-[0.16em]">
-        Subscribe
+        {t("Subscribe")}
       </Button>
     </form>
   );

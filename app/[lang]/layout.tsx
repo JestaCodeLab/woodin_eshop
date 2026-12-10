@@ -1,0 +1,111 @@
+import type { Metadata, Viewport } from "next";
+import { DM_Serif_Display, Jost } from "next/font/google";
+import { notFound } from "next/navigation";
+import Script from "next/script";
+import { FavoritesProvider } from "@/components/account/FavoritesProvider";
+import { CartProvider } from "@/components/cart/CartProvider";
+import { I18nProvider } from "@/components/i18n/I18nProvider";
+import { WelcomeModal } from "@/components/i18n/WelcomeModal";
+import { Footer } from "@/components/layout/Footer";
+import { PageLoader } from "@/components/layout/PageLoader";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { LOCALES, OG_LOCALE } from "@/lib/i18n/config";
+import { dictFor, getI18n } from "@/lib/i18n/server";
+import { MAIN_LINKS } from "@/lib/links";
+import { SOCIAL_LINKS } from "@/lib/social";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
+import "../globals.css";
+
+// Display face: DM Serif Display (single weight, regular + italic). Swap for the licensed
+// Le Jeune Deck with next/font/local and keep the --font-dm-serif variable name
+// (or update --font-display in globals.css).
+const displayFont = DM_Serif_Display({
+  variable: "--font-dm-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const jost = Jost({
+  variable: "--font-jost",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  display: "swap",
+});
+
+export function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }));
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getI18n();
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: t(DEFAULT_TITLE), template: "%s · Woodin" },
+    description: t(DEFAULT_DESCRIPTION),
+    applicationName: "Woodin Shop",
+    // Pages set their own canonical URL. Title/description for link previews flow in from each page.
+    openGraph: { type: "website", siteName: SITE_NAME, locale: OG_LOCALE[locale] },
+    twitter: { card: "summary_large_image" },
+    formatDetection: { telephone: false },
+    verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
+  };
+}
+
+export const viewport: Viewport = {
+  themeColor: "#521B0A",
+};
+
+export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!(LOCALES as readonly string[]).includes(lang)) notFound();
+  const { locale, dict, settings, overrides } = await getI18n();
+  return (
+    <html lang={locale} className={`${displayFont.variable} ${jost.variable}`}>
+      <body className="flex min-h-dvh flex-col bg-ivory font-text text-ink">
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "Organization",
+                "@id": absoluteUrl("/#organization"),
+                name: SITE_NAME,
+                alternateName: "Woodin Le créateur",
+                url: MAIN_LINKS.home,
+                logo: absoluteUrl("/icon-512.png"),
+                sameAs: SOCIAL_LINKS.map((l) => l.href),
+              },
+              {
+                "@type": "WebSite",
+                "@id": absoluteUrl("/#website"),
+                name: "Woodin Shop",
+                url: SITE_URL,
+                inLanguage: locale === "fr" ? "fr" : "en-GH",
+                publisher: { "@id": absoluteUrl("/#organization") },
+                potentialAction: {
+                  "@type": "SearchAction",
+                  target: { "@type": "EntryPoint", urlTemplate: absoluteUrl("/shop?q={search_term_string}") },
+                  "query-input": "required name=search_term_string",
+                },
+              },
+            ],
+          }}
+        />
+        {/* SiteRadar analytics. Loaded after the page is interactive so it never delays rendering. */}
+        <Script src="https://www.siterada.com/t.js" data-site="woodin-fashion-online-shop" strategy="afterInteractive" />
+        <I18nProvider locale={locale} dict={dict} french={settings.french}>
+          <PageLoader />
+          <CartProvider>
+            <FavoritesProvider>
+              <div className="flex-1">{children}</div>
+              <Footer />
+            </FavoritesProvider>
+          </CartProvider>
+          {settings.french && settings.welcome ? <WelcomeModal dicts={{ en: dictFor("en", overrides), fr: dictFor("fr", overrides) }} /> : null}
+        </I18nProvider>
+      </body>
+    </html>
+  );
+}

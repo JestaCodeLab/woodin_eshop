@@ -1,7 +1,8 @@
 "use client";
 
 import { getImageProps } from "next/image";
-import Link from "next/link";
+import { useI18n } from "@/components/i18n/I18nProvider";
+import Link from "@/components/i18n/Link";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import type { ShopBanner as Banner } from "@/lib/banners";
@@ -15,6 +16,7 @@ const SLIDE_MS = 6500;
  */
 export function ShopBanner({ banners }: { banners: Banner[] }) {
   const [index, setIndex] = useState(0);
+  const { t } = useI18n();
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false); // hover or keyboard focus inside
   const [reduced, setReduced] = useState(true); // assume reduced until we know, so nothing moves on first paint
@@ -32,8 +34,8 @@ export function ShopBanner({ banners }: { banners: Banner[] }) {
 
   useEffect(() => {
     if (!running) return;
-    const t = setTimeout(() => setIndex((i) => (i + 1) % banners.length), SLIDE_MS);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setIndex((i) => (i + 1) % banners.length), SLIDE_MS);
+    return () => clearTimeout(timer);
   }, [running, index, banners.length]);
 
   if (banners.length === 0) return null;
@@ -41,7 +43,7 @@ export function ShopBanner({ banners }: { banners: Banner[] }) {
   return (
     <section
       aria-roledescription="carousel"
-      aria-label="New arrivals"
+      aria-label={t("New arrivals")}
       className="content-wrap pt-2"
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
@@ -56,7 +58,7 @@ export function ShopBanner({ banners }: { banners: Banner[] }) {
               key={b.id}
               role="group"
               aria-roledescription="slide"
-              aria-label={`${i + 1} of ${banners.length}`}
+              aria-label={t("{n} of {total}", { n: i + 1, total: banners.length })}
               aria-hidden={!active}
               inert={!active}
               className={`relative col-start-1 row-start-1 transition-opacity duration-700 motion-reduce:transition-none ${active ? "opacity-100" : "pointer-events-none opacity-0"}`}
@@ -94,7 +96,7 @@ export function ShopBanner({ banners }: { banners: Banner[] }) {
             <button
               type="button"
               onClick={() => setPaused((p) => !p)}
-              aria-label={paused ? "Play slideshow" : "Pause slideshow"}
+              aria-label={t(paused ? "Play slideshow" : "Pause slideshow")}
               className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center bg-black/40 text-white backdrop-blur-sm transition-colors hover:bg-black/60 md:right-5 md:top-5"
             >
               {paused ? (
@@ -103,13 +105,13 @@ export function ShopBanner({ banners }: { banners: Banner[] }) {
                 <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5h3v11H3zm5 0h3v11H8z" fill="currentColor" /></svg>
               )}
             </button>
-            <div className="absolute bottom-5 left-6 z-10 flex gap-2 md:bottom-7 md:left-12" role="group" aria-label="Choose slide">
+            <div className="absolute bottom-5 left-6 z-10 flex gap-2 md:bottom-7 md:left-12" role="group" aria-label={t("Choose slide")}>
               {banners.map((b, i) => (
                 <button
                   key={b.id}
                   type="button"
                   onClick={() => setIndex(i)}
-                  aria-label={`Show slide ${i + 1}`}
+                  aria-label={t("Show slide {n}", { n: i + 1 })}
                   aria-current={i === index}
                   className="flex h-6 w-9 items-center"
                 >

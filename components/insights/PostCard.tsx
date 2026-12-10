@@ -1,9 +1,12 @@
-import Link from "next/link";
+import Link from "@/components/i18n/Link";
 import { CoverImage } from "@/components/ui/CoverImage";
-import type { PostCardData } from "@/lib/journal";
+import { DATE_LOCALE } from "@/lib/i18n/config";
+import { getI18n } from "@/lib/i18n/server";
+import { formatPostDate, type PostCardData } from "@/lib/journal";
 
 /** Journal grid card: image, topic and date, title, standfirst. */
-export function PostCard({ post, priority }: { post: PostCardData; priority?: boolean }) {
+export async function PostCard({ post, priority }: { post: PostCardData; priority?: boolean }) {
+  const { locale } = await getI18n();
   const href = `/insights/${post.slug}`;
   return (
     <article className="group flex flex-col gap-3.5 text-ink">
@@ -22,7 +25,7 @@ export function PostCard({ post, priority }: { post: PostCardData; priority?: bo
           ) : null}
         </Link>
       </div>
-      <span className="label-caps text-[11px] text-gold">{[post.topic, post.dateLabel].filter(Boolean).join(" · ")}</span>
+      <span className="label-caps text-[11px] text-gold">{[post.topic, formatPostDate(post.date, DATE_LOCALE[locale])].filter(Boolean).join(" · ")}</span>
       <h3 className="m-0 font-display text-[24px] font-normal leading-[1.2] md:text-[26px]">
         <Link href={href} className="text-ink no-underline hover:text-brown">
           {post.title}

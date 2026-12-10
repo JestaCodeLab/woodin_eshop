@@ -1,12 +1,14 @@
 "use client";
 
-import Link from "next/link";
+import { useI18n } from "@/components/i18n/I18nProvider";
+import Link from "@/components/i18n/Link";
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { CoverImage } from "@/components/ui/CoverImage";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { formatMoney } from "@/lib/format";
 import { IMG } from "@/lib/images";
+import { translateLabel } from "@/lib/i18n/translate";
 
 export interface LookProduct {
   id: number;
@@ -22,6 +24,7 @@ export interface LookProduct {
 export function ShopTheLook({ items }: { items: LookProduct[] }) {
   const { add, busy } = useCart();
   const [added, setAdded] = useState(false);
+  const { t } = useI18n();
   const total = items.every((i) => i.price !== null) ? items.reduce((n, i) => n + (i.price ?? 0), 0) : null;
 
   async function addAll() {
@@ -39,16 +42,16 @@ export function ShopTheLook({ items }: { items: LookProduct[] }) {
         <div className="relative h-[420px] overflow-hidden md:h-[640px]">
           <CoverImage
             src={IMG.modelsSmiling}
-            alt="Three models smiling in Woodin print shirts"
+            alt={t("Three models smiling in Woodin print shirts")}
             pos="50% 30%"
             sizes="(min-width: 1024px) 56vw, 100vw"
           />
         </div>
 
         <div className="flex min-w-0 flex-col gap-[22px]">
-          <Eyebrow>Shop the look</Eyebrow>
+          <Eyebrow>{t("Shop the look")}</Eyebrow>
           <h2 className="m-0 font-display text-[clamp(34px,4.5vw,52px)] font-normal leading-[1.02]">
-            Sky-blue days, <span className="italic">printed</span>.
+            {t("Sky-blue days,")} <span className="italic">{t("printed")}</span>.
           </h2>
           <ul className="m-0 flex list-none flex-col border-t border-line-strong p-0">
             {items.map((item) => (
@@ -62,7 +65,7 @@ export function ShopTheLook({ items }: { items: LookProduct[] }) {
                   </span>
                   <span className="flex flex-1 flex-col gap-1">
                     <span className="font-display text-[19px]">{item.title}</span>
-                    <span className="text-[13px] text-muted">{item.category}</span>
+                    <span className="text-[13px] text-muted">{translateLabel(t, item.category)}</span>
                   </span>
                   <span className="text-[15px]">{item.priceLabel}</span>
                 </Link>
@@ -76,15 +79,15 @@ export function ShopTheLook({ items }: { items: LookProduct[] }) {
             className="label-caps h-[58px] border-0 bg-brown text-ivory transition-colors hover:bg-[#3a1307] disabled:bg-brown/80"
           >
             {added
-              ? `Added — ${items.length} pieces in your bag`
+              ? t("Added — {n} pieces in your bag", { n: items.length })
               : busy
-                ? "Adding…"
-                : `Add the full look · ${total === null ? "GH₵ [TOTAL]" : formatMoney(total, "GHS")}`}
+                ? t("Adding…")
+                : t("Add the full look · {total}", { total: total === null ? "GH₵ [TOTAL]" : formatMoney(total, "GHS") })}
           </button>
           <p role="status" className="m-0 min-h-5 text-[13px] text-muted">
             {added ? (
               <>
-                Size M added. <Link href="/cart">View bag</Link>
+                {t("Size M added.")} <Link href="/cart">{t("View bag")}</Link>
               </>
             ) : null}
           </p>

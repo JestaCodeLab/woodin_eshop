@@ -1,6 +1,8 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { getSession } from "./auth";
+import { localizeHref } from "./i18n/config";
+import { getLocale } from "./i18n/server";
 import { customerNames, getAddresses, getCustomer, type Address } from "./customers";
 
 /** Details to prefill at checkout for the signed-in customer: their default address. Null for guests. */
@@ -25,6 +27,9 @@ export async function getCheckoutPrefill(): Promise<{ name: string; phone: strin
 /** The signed-in session, or a redirect to sign in. For account pages (call behind <Suspense>). */
 export async function requireSession() {
   const session = await getSession();
-  if (!session) redirect("/login?next=/account");
+  if (!session) {
+    const locale = await getLocale();
+    redirect(localizeHref(`/login?next=${localizeHref("/account", locale)}`, locale));
+  }
   return session;
 }
