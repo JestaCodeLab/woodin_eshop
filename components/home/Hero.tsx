@@ -1,12 +1,16 @@
 import { Header } from "@/components/layout/Header";
+import { getHomeSlides } from "@/lib/home-banners";
 import { IMG } from "@/lib/images";
 import { shopHref } from "@/lib/links";
-import { HeroSlider, type HeroSlide } from "./HeroSlider";
+import { safely } from "@/lib/safely";
+import type { HeroSlide } from "./hero-types";
+import { HeroSlider } from "./HeroSlider";
 
-/** Landscape campaign shots only: the banner is full-bleed and these crop cleanly. */
+/** Built-in slides, shown when no home banner is published in WordPress. Landscape campaign shots only: the banner is full-bleed. */
 const SLIDES: HeroSlide[] = [
   {
     id: "simulation",
+    layout: "centered",
     image: IMG.heroSail,
     alt: "Two men and a woman in Woodin prints in front of a white sail shape under a sunset sky",
     pos: "50% 30%",
@@ -21,6 +25,7 @@ const SLIDES: HeroSlide[] = [
   },
   {
     id: "elegance",
+    layout: "centered",
     image: IMG.womenPinkGreen,
     alt: "Two women in a pink print dress and a green print blouse against a golden sky",
     pos: "46% 30%",
@@ -33,6 +38,7 @@ const SLIDES: HeroSlide[] = [
   },
   {
     id: "heritage",
+    layout: "centered",
     image: IMG.menHeritage,
     alt: "Three men in heritage print shirts against a sky gradient",
     pos: "50% 30%",
@@ -45,6 +51,7 @@ const SLIDES: HeroSlide[] = [
   },
   {
     id: "weekend",
+    layout: "centered",
     image: IMG.menPatchworkHat,
     alt: "Two men in terracotta and green patchwork shirts, one in a straw hat",
     pos: "50% 30%",
@@ -57,12 +64,14 @@ const SLIDES: HeroSlide[] = [
   },
 ];
 
-/** Home banner: a slider with the overlay Header layered on top. */
-export function Hero() {
+/** Home banner: a slider with the overlay Header layered on top. Slides come from WordPress, else the built-in ones. */
+export async function Hero() {
+  const custom = await safely(() => getHomeSlides());
+  const slides = custom && custom.length > 0 ? custom : SLIDES;
   return (
-    <section aria-label="Featured collections" className="relative h-[680px] overflow-hidden bg-espresso md:h-[960px]">
+    <section aria-label="Featured collections" className="relative h-[680px] overflow-hidden bg-espresso md:h-[min(960px,100dvh)] md:min-h-[640px]">
       <h1 className="sr-only">Woodin shop: wax-print ready-to-wear and fabrics</h1>
-      <HeroSlider slides={SLIDES} />
+      <HeroSlider slides={slides} />
       <div className="absolute inset-x-0 top-0 z-20">
         <Header variant="overlay" />
       </div>
