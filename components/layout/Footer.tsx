@@ -2,18 +2,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { LOGO } from "@/lib/images";
 import { isExternal, shopHref } from "@/lib/links";
+import { getHiddenMenu, type MenuKey } from "@/lib/shop-menu";
 import { SOCIAL_LINKS, type SocialKey } from "@/lib/social";
 import { NewsletterForm } from "./NewsletterForm";
 
-const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
+const COLUMNS: { title: string; links: { label: string; href: string; key?: MenuKey }[] }[] = [
   {
     title: "Shop",
     links: [
-      { label: "Men", href: shopHref("men") },
-      { label: "Women", href: shopHref("women") },
-      { label: "Fabrics", href: shopHref("fabrics") },
-      { label: "T-Shirts", href: shopHref("tshirts") },
-      { label: "Insights", href: "/insights" },
+      { label: "Men", href: shopHref("men"), key: "men" },
+      { label: "Women", href: shopHref("women"), key: "women" },
+      { label: "Fabrics", href: shopHref("fabrics"), key: "fabrics" },
+      { label: "T-Shirts", href: shopHref("tshirts"), key: "tshirts" },
+      { label: "Insights", href: "/insights", key: "insights" },
     ],
   },
   {
@@ -28,7 +29,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
     title: "Stores",
     links: [
-      { label: "Store locator", href: "/stores" },
+      { label: "Store locator", href: "/stores", key: "stores" },
       { label: "Wholesale enquiries", href: "#" },
     ],
   },
@@ -59,7 +60,9 @@ const PAYMENT_BADGES = [
   { name: "Visa", logo: "/payments/visa.png", wide: true },
 ];
 
-export function Footer() {
+export async function Footer() {
+  const hidden = await getHiddenMenu();
+  const columns = COLUMNS.map((c) => ({ ...c, links: c.links.filter((l) => !l.key || !hidden.includes(l.key)) })).filter((c) => c.links.length > 0);
   return (
     <footer className="w-full border-t-4 border-gold-btn bg-brown text-[#e9ded0]">
       <div className="border-b border-ivory/[0.18]">
@@ -98,7 +101,7 @@ export function Footer() {
           </div>
         </div>
 
-        {COLUMNS.map((col) => (
+        {columns.map((col) => (
           <nav key={col.title} aria-label={col.title} className="flex flex-[1_1_160px] flex-col gap-3 text-sm font-light">
             <span className="label-caps mb-1 tracking-[0.18em] text-gold-light">{col.title}</span>
             {col.links.map((l) => {

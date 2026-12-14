@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SORTS, shopQuery, type FabricTypeFacet, type ShopParams, type TypeFacet } from "@/lib/catalogue";
 import { SHOP_SECTIONS } from "@/lib/links";
+import type { MenuKey } from "@/lib/shop-menu";
 
 interface Props {
   params: ShopParams;
@@ -9,6 +10,8 @@ interface Props {
   /** Product counts per section from the WooCommerce category tree. */
   sectionCounts: Record<string, number>;
   allCount: number;
+  /** Sections staff hid in WordPress (Shop menu). */
+  hidden?: MenuKey[];
   /** Unique prefix so the filter panel can be rendered twice (desktop + mobile) without duplicate ids. */
   idPrefix: string;
 }
@@ -17,7 +20,7 @@ const heading = "label-caps tracking-[0.2em]";
 const block = "flex flex-col gap-2.5 border-b border-line py-5";
 
 /** Filter panel: plain links and a GET form, so it works without JavaScript. */
-export function ShopFilters({ params, types, fabricTypes, sectionCounts, allCount, idPrefix }: Props) {
+export function ShopFilters({ params, types, fabricTypes, sectionCounts, allCount, idPrefix, hidden = [] }: Props) {
   const link = (active: boolean) =>
     `flex min-h-8 items-center justify-between gap-3 text-[17px] no-underline ${active ? "font-medium text-brown" : "font-light text-ink"}`;
 
@@ -33,7 +36,7 @@ export function ShopFilters({ params, types, fabricTypes, sectionCounts, allCoun
               All <span className="text-[13px] text-muted">{allCount}</span>
             </Link>
           </li>
-          {SHOP_SECTIONS.map((s) => (
+          {SHOP_SECTIONS.filter((s) => !hidden.includes(s.key)).map((s) => (
             <li key={s.key}>
               <Link
                 href={`/shop${shopQuery({ ...params, cat: s.key }, { type: undefined, page: 1 })}`}

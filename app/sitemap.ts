@@ -3,6 +3,7 @@ import { getSectionProducts } from "@/lib/catalogue";
 import { getAllPostSlugs } from "@/lib/journal";
 import { shopHref } from "@/lib/links";
 import { safely } from "@/lib/safely";
+import { getHiddenMenu } from "@/lib/shop-menu";
 import { absoluteUrl } from "@/lib/site";
 
 /**
@@ -10,15 +11,15 @@ import { absoluteUrl } from "@/lib/site";
  * sitemap still lists the static pages rather than failing. Cart, checkout and the API are left out.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const hidden = await getHiddenMenu();
   const pages: MetadataRoute.Sitemap = [
     { url: absoluteUrl("/"), changeFrequency: "daily", priority: 1 },
     { url: absoluteUrl("/shop"), changeFrequency: "daily", priority: 0.9 },
-    { url: absoluteUrl(shopHref("men")), changeFrequency: "daily", priority: 0.8 },
-    { url: absoluteUrl(shopHref("women")), changeFrequency: "daily", priority: 0.8 },
-    { url: absoluteUrl(shopHref("fabrics")), changeFrequency: "daily", priority: 0.8 },
-    { url: absoluteUrl(shopHref("tshirts")), changeFrequency: "daily", priority: 0.8 },
-    { url: absoluteUrl("/insights"), changeFrequency: "weekly", priority: 0.6 },
-    { url: absoluteUrl("/stores"), changeFrequency: "monthly", priority: 0.5 },
+    ...(["men", "women", "fabrics", "tshirts"] as const)
+      .filter((k) => !hidden.includes(k))
+      .map((k) => ({ url: absoluteUrl(shopHref(k)), changeFrequency: "daily" as const, priority: 0.8 })),
+    ...(hidden.includes("insights") ? [] : [{ url: absoluteUrl("/insights"), changeFrequency: "weekly" as const, priority: 0.6 }]),
+    ...(hidden.includes("stores") ? [] : [{ url: absoluteUrl("/stores"), changeFrequency: "monthly" as const, priority: 0.5 }]),
   ];
 
   const products = (await safely(() => getSectionProducts())) ?? [];

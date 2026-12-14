@@ -6,6 +6,7 @@ import { SHOP_THE_LOOK_IDS } from "@/data/home";
 import { shopHref } from "@/lib/links";
 import { toCardData } from "@/lib/normalize";
 import { safely } from "@/lib/safely";
+import { getHiddenMenu } from "@/lib/shop-menu";
 import { getProductById, getProducts } from "@/lib/woocommerce";
 
 /**
@@ -14,8 +15,9 @@ import { getProductById, getProducts } from "@/lib/woocommerce";
  */
 
 export async function NewInSection() {
+  const hidden = await getHiddenMenu();
   const [fabrics, rtw] = await Promise.all([
-    safely(() => getProducts({ category: "fabrics", perPage: 4 })),
+    hidden.includes("fabrics") ? null : safely(() => getProducts({ category: "fabrics", perPage: 4 })),
     safely(() => getProducts({ category: "ready-to-wear", perPage: 4 })),
   ]);
   // Fabrics is the default (first) tab. If one list fails to load, show the other alone.
@@ -37,6 +39,7 @@ export async function NewInSection() {
 
 /** Women's wear, without repeating the pieces already shown in "New in" above it. */
 export async function WomenSection() {
+  if ((await getHiddenMenu()).includes("women")) return null;
   const [newIn, women] = await Promise.all([
     safely(() => getProducts({ category: "ready-to-wear", perPage: 4 })),
     safely(() => getProducts({ category: "ladies-wear", perPage: 16 })),
@@ -58,6 +61,7 @@ export async function WomenSection() {
 }
 
 export async function ShopTheLookSection() {
+  if ((await getHiddenMenu()).includes("men")) return null; // the look is men's polos
   const found = await safely(() => Promise.all(SHOP_THE_LOOK_IDS.map((id) => getProductById(id))));
   const items = (found ?? []).filter((p) => p !== null).map((p) => ({
     id: p.id,
@@ -73,6 +77,7 @@ export async function ShopTheLookSection() {
 }
 
 export async function FabricsSection() {
+  if ((await getHiddenMenu()).includes("fabrics")) return null;
   const page = await safely(() => getProducts({ category: "fabrics", perPage: 3 }));
   if (!page || page.items.length === 0) return null;
   return (

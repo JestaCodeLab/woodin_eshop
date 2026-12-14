@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Header } from "@/components/layout/Header";
@@ -14,6 +15,7 @@ import { SORTS, filterShop, getSectionProducts, parseShopParams, sectionLabel, s
 import { SHOP_SECTIONS } from "@/lib/links";
 import { SITE_NAME } from "@/lib/site";
 import { toCardData } from "@/lib/normalize";
+import { getHiddenMenu } from "@/lib/shop-menu";
 import { getCategories } from "@/lib/woocommerce";
 
 const SECTION_SEO = {
@@ -55,6 +57,9 @@ export async function generateMetadata({ searchParams }: PageProps<"/shop">): Pr
 
 async function ShopContent({ searchParams }: { searchParams: PageProps<"/shop">["searchParams"] }) {
   const params = parseShopParams(await searchParams);
+  const hidden = await getHiddenMenu();
+  // A link to a section staff have hidden (an old bookmark, a banner) lands on the whole shop instead.
+  if (params.cat && hidden.includes(params.cat)) redirect(`/shop${shopQuery(params, { cat: undefined, type: undefined, page: 1 })}`);
   const [all, categories, men, women, tshirts] = await Promise.all([
     getSectionProducts(params.cat),
     getCategories(),
@@ -80,7 +85,7 @@ async function ShopContent({ searchParams }: { searchParams: PageProps<"/shop">[
     categories.find((c) => c.slug === "ready-to-wear")?.count ?? 0,
   );
 
-  const filtersProps = { params, types: result.types, fabricTypes: result.fabricTypes, sectionCounts, allCount };
+  const filtersProps = { params, types: result.types, fabricTypes: result.fabricTypes, sectionCounts, allCount, hidden };
   const href = (patch: Parameters<typeof shopQuery>[1]) => `/shop${shopQuery(params, patch)}`;
 
   return (

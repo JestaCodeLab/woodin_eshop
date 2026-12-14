@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { MenuIcon } from "@/components/ui/icons";
 import { LOGO } from "@/lib/images";
 import { shopHref } from "@/lib/links";
+import type { MenuKey } from "@/lib/shop-menu";
 
 const LINKS: { key: string; label: string; href: string; Icon: LucideIcon }[] = [
   { key: "men", label: "Men", href: shopHref("men"), Icon: Mars },
@@ -25,7 +26,7 @@ const ACCOUNT_LINK = { key: "account", label: "My account / Sign in", href: "/ac
  * "Find a store". Built on the native <dialog> element, so the browser provides the focus trap,
  * Esc to close, and makes the page behind inert. Hidden from md up (the desktop nav takes over).
  */
-export function MobileMenu({ note, accounts = false }: { note: string; accounts?: boolean }) {
+export function MobileMenu({ note, accounts = false, hidden = [] }: { note: string; accounts?: boolean; hidden?: MenuKey[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -91,7 +92,7 @@ export function MobileMenu({ note, accounts = false }: { note: string; accounts?
           </form>
 
           <nav aria-label="Menu" className="mt-4 flex flex-col border-t border-line">
-            {(accounts ? [...LINKS, ACCOUNT_LINK] : LINKS).map(({ key, label, href, Icon }) => {
+            {(accounts ? [...LINKS, ACCOUNT_LINK] : LINKS).filter((l) => !hidden.includes(l.key as MenuKey)).map(({ key, label, href, Icon }) => {
               const on = active === key;
               return (
                 <Link

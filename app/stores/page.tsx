@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/Button";
 import { IMG } from "@/lib/images";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { absoluteUrl } from "@/lib/site";
+import { redirect } from "next/navigation";
+import { getHiddenMenu } from "@/lib/shop-menu";
 import { getStores } from "@/lib/stores";
 
 export const metadata: Metadata = {
@@ -14,7 +16,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/stores" },
 };
 
-export default function StoresPage() {
+export default async function StoresPage() {
+  if ((await getHiddenMenu()).includes("stores")) redirect("/");
   const stores = getStores();
   // Structured data only for real stores (the placeholder list uses "[Store name]").
   const real = stores.filter((s) => !s.name.includes("["));

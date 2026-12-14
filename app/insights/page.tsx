@@ -8,7 +8,9 @@ import { Button } from "@/components/ui/Button";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { LogoLoader } from "@/components/ui/LogoLoader";
 import { Pagination } from "@/components/ui/Pagination";
+import { redirect } from "next/navigation";
 import { getPosts, getTopics } from "@/lib/journal";
+import { getHiddenMenu } from "@/lib/shop-menu";
 import { safely } from "@/lib/safely";
 import { SITE_NAME } from "@/lib/site";
 
@@ -49,6 +51,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 }
 
 async function InsightsContent({ searchParams }: { searchParams: SearchParams }) {
+  if ((await getHiddenMenu()).includes("insights")) redirect("/");
   const { topic, page } = parse(await searchParams);
   const [topics, data] = await Promise.all([safely(() => getTopics()), safely(() => getPosts({ topic, page }))]);
 

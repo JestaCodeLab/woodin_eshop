@@ -1,8 +1,9 @@
 import { Header } from "@/components/layout/Header";
 import { getHomeSlides } from "@/lib/home-banners";
 import { IMG } from "@/lib/images";
-import { shopHref } from "@/lib/links";
+import { SHOP_SECTIONS, shopHref } from "@/lib/links";
 import { safely } from "@/lib/safely";
+import { getHiddenMenu } from "@/lib/shop-menu";
 import type { HeroSlide } from "./hero-types";
 import { HeroSlider } from "./HeroSlider";
 
@@ -67,7 +68,11 @@ const SLIDES: HeroSlide[] = [
 /** Home banner: a slider with the overlay Header layered on top. Slides come from WordPress, else the built-in ones. */
 export async function Hero() {
   const custom = await safely(() => getHomeSlides());
-  const slides = custom && custom.length > 0 ? custom : SLIDES;
+  const hidden = await getHiddenMenu();
+  // Built-in slides link to Men, Women and Fabrics: leave out the ones staff have hidden. (Slides made in WordPress are
+  // left as written; a link to a hidden section still lands on the whole shop.)
+  const builtIn = SLIDES.map((s) => (s.layout === "centered" ? { ...s, links: s.links.filter((l) => !SHOP_SECTIONS.some((sec) => hidden.includes(sec.key) && l.href === shopHref(sec.key))) } : s));
+  const slides = custom && custom.length > 0 ? custom : builtIn;
   return (
     <section aria-label="Featured collections" className="relative h-[680px] overflow-hidden bg-espresso md:h-[min(960px,100dvh)] md:min-h-[640px]">
       <h1 className="sr-only">Woodin shop: wax-print ready-to-wear and fabrics</h1>

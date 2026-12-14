@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { BagLink } from "@/components/cart/BagLink";
 import { accountsEnabled } from "@/lib/auth";
 import { freeDeliveryLabel } from "@/lib/config";
+import { getHiddenMenu } from "@/lib/shop-menu";
 import { LOGO } from "@/lib/images";
 import { MenuIcon } from "@/components/ui/icons";
 import { HeaderSearch } from "./HeaderSearch";
@@ -20,9 +21,10 @@ interface HeaderProps {
 
 const iconBtn = "flex h-11 w-11 items-center justify-center";
 
-export function Header({ variant = "solid" }: HeaderProps) {
+export async function Header({ variant = "solid" }: HeaderProps) {
   const overlay = variant === "overlay";
   const accounts = accountsEnabled();
+  const hidden = await getHiddenMenu();
   const announcement = `Free Accra delivery over ${freeDeliveryLabel()} · Pay with Mobile Money`;
 
   return (
@@ -42,7 +44,7 @@ export function Header({ variant = "solid" }: HeaderProps) {
                 </span>
               }
             >
-              <MobileMenu note={announcement} accounts={accounts} />
+              <MobileMenu note={announcement} accounts={accounts} hidden={hidden} />
             </Suspense>
             <Link href="/track" className="hidden items-center px-2 py-3 text-xs uppercase tracking-[0.14em] md:flex">
               Track your order
@@ -78,8 +80,8 @@ export function Header({ variant = "solid" }: HeaderProps) {
         </div>
 
         <nav aria-label="Main" className="content-wrap hidden md:block">
-          <Suspense fallback={<NavList active={null} overlay={overlay} />}>
-            <NavLinks overlay={overlay} />
+          <Suspense fallback={<NavList active={null} overlay={overlay} hidden={hidden} />}>
+            <NavLinks overlay={overlay} hidden={hidden} />
           </Suspense>
         </nav>
       </div>

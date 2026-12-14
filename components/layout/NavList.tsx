@@ -14,10 +14,10 @@ export const NAV_ITEMS: { key: NavKey; label: string; href: string }[] = [
 ];
 
 /** Presentational nav row. Pure (no hooks), so it also serves as the Suspense fallback. */
-export function NavList({ active, overlay }: { active: NavKey | null; overlay: boolean }) {
+export function NavList({ active, overlay, hidden = [] }: { active: NavKey | null; overlay: boolean; hidden?: NavKey[] }) {
   return (
     <ul className="m-0 flex list-none items-center justify-center gap-x-8 p-0 md:gap-x-[44px]">
-      {NAV_ITEMS.map((item) => {
+      {NAV_ITEMS.filter((item) => !hidden.includes(item.key)).map((item) => {
         const isActive = item.key === active;
         const tone = overlay
           ? isActive
