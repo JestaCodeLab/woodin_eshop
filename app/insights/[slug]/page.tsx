@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: post.title,
     description: post.dek || undefined,
     alternates: { canonical },
-    openGraph: { type: "article", siteName: SITE_NAME, locale: "en_GH", title: `${post.title} · Woodin`, description: post.dek || undefined, url: canonical, publishedTime: post.date, images },
+    openGraph: { type: "article", siteName: SITE_NAME, locale: "en_GH", title: `${post.title} · Woodin`, description: post.dek || undefined, url: canonical, publishedTime: post.date, authors: [SITE_NAME], images },
     twitter: { card: "summary_large_image", title: `${post.title} · Woodin`, description: post.dek || undefined, images: images?.map((i) => i.url) },
   };
 }
@@ -67,7 +67,20 @@ async function ArticleContent({ params }: { params: Params }) {
           description: post.dek || undefined,
           image: post.image ? [post.image.wide] : undefined,
           mainEntityOfPage: absoluteUrl(`/insights/${post.slug}`),
+          author: { "@id": absoluteUrl("/#organization") },
           publisher: { "@id": absoluteUrl("/#organization") },
+          inLanguage: "en-GH",
+        }}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+            { "@type": "ListItem", position: 2, name: "Insights", item: absoluteUrl("/insights") },
+            { "@type": "ListItem", position: 3, name: post.title, item: absoluteUrl(`/insights/${post.slug}`) },
+          ],
         }}
       />
       <article>

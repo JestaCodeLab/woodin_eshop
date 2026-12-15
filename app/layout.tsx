@@ -48,7 +48,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${displayFont.variable} ${jost.variable}`}>
+    <html lang="en-GH" className={`${displayFont.variable} ${jost.variable}`}>
       <body className="flex min-h-dvh flex-col bg-ivory font-text text-ink">
         <JsonLd
           data={{

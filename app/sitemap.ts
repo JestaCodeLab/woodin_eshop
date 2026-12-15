@@ -35,6 +35,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...products.map((p) => ({
       url: absoluteUrl(`/product/${p.slug}`),
+      // Lets product photos appear in image search.
+      ...(p.images[0] ? { images: [p.images[0].src] } : null),
       changeFrequency: "weekly" as const,
       priority: 0.6,
     })),

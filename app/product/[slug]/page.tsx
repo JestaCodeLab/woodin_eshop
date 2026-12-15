@@ -26,13 +26,16 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
   const product = await safely(() => getProduct(slug));
   if (!product) return { title: "Product not found", robots: { index: false } };
 
+  // A real price in the snippet lifts clicks; demo prices are placeholders and are never published.
+  const price = product.price.amount !== null && !product.price.isDemo ? `${product.variations.length > 1 ? "From " : ""}${product.variations.length > 1 ? product.variations[0].price.formatted : product.price.formatted}. ` : "";
+  const what = product.kind === "fabric" ? "Woodin wax-print fabric" : "Woodin wax-print";
   const description = clip(
-    `${product.title}, ${product.categoryLabel}. ${product.shortDescription || "Woodin wax-print ready-to-wear and fabrics. Pay with Mobile Money or card, collect free in store."}`,
+    `${product.title}: ${what}, ${product.categoryLabel}. ${price}${product.shortDescription || "Pay with Mobile Money or card, and collect free in a Woodin store."}`,
   );
   const canonical = `/product/${product.slug}`;
-  const images = product.images[0] ? [{ url: product.images[0].src, alt: product.images[0].alt }] : undefined;
+  const images = product.images[0] ? [{ url: product.images[0].src, alt: product.images[0].alt }] : [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: "Woodin: wax-print ready-to-wear and fabrics" }];
   return {
-    title: product.title,
+    title: product.kind === "fabric" ? `${product.title} wax-print fabric` : product.title,
     description,
     alternates: { canonical },
     openGraph: { type: "website", siteName: SITE_NAME, locale: "en_GH", title: `${product.title} · Woodin`, description, url: canonical, images },
@@ -49,7 +52,7 @@ function sectionOf(p: Product): ShopSectionKey | null {
 
 function panelsFor(p: Product): AccordionItem[] {
   const items: AccordionItem[] = [
-    { title: "Description", body: p.description || "[Product description from Woodin: the cut, how to wear it, what makes it special.]" },
+    { title: "Description", body: p.description || (p.kind === "fabric" ? "Woodin wax-print fabric, sold by the piece. Have it tailored your way." : "Woodin wax-print ready-to-wear, designed for those who wear their identity with confidence.") },
     { title: "Fabric & care", body: <FabricCare /> },
     {
       title: "Delivery & returns",
@@ -80,6 +83,34 @@ async function Related({ product }: { product: Product }) {
       </div>
     </section>
   );
+}
+
+/** Google's "merchant listing" fields: the 30-day exchange policy (see /returns), exchange only, no cash refund. */
+const RETURN_POLICY = {
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: "GH",
+  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+  merchantReturnDays: 30,
+  returnMethod: "https://schema.org/ReturnInStore",
+  refundType: "https://schema.org/ExchangeRefund",
+  merchantReturnLink: absoluteUrl("/returns"),
+};
+
+/** One offer, or one per option (4 yards, 6 yards) for a variable product. */
+function offerFor(p: Product, url: string) {
+  const base = { "@type": "Offer", priceCurrency: p.price.currency, itemCondition: "https://schema.org/NewCondition", hasMerchantReturnPolicy: RETURN_POLICY };
+  const stock = (ok: boolean) => (ok ? "https://schema.org/InStock" : "https://schema.org/OutOfStock");
+  if (p.variations.length > 1) {
+    return {
+      "@type": "AggregateOffer",
+      priceCurrency: p.price.currency,
+      lowPrice: (p.variations[0].price.amount ?? 0).toFixed(2),
+      highPrice: (p.variations[p.variations.length - 1].price.amount ?? 0).toFixed(2),
+      offerCount: p.variations.length,
+      offers: p.variations.map((v) => ({ ...base, name: v.label, url, price: (v.price.amount ?? 0).toFixed(2), availability: stock(v.inStock) })),
+    };
+  }
+  return { ...base, url, price: (p.variations[0]?.price.amount ?? p.price.amount ?? 0).toFixed(2), availability: stock(p.variations[0] ? p.variations[0].inStock : p.inStock) };
 }
 
 async function ProductContent({ params }: { params: PageProps<"/product/[slug]">["params"] }) {
@@ -117,14 +148,7 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
             // Prices from the demo layer are placeholders, never published as real offers.
             ...(product.price.amount !== null && !product.price.isDemo
               ? {
-                  offers: {
-                    "@type": "Offer",
-                    url,
-                    priceCurrency: product.price.currency,
-                    price: product.price.amount.toFixed(2),
-                    availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-                    itemCondition: "https://schema.org/NewCondition",
-                  },
+                  offers: offerFor(product, url),
                 }
               : null),
           },
@@ -158,7 +182,7 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
               {product.badge ? <Eyebrow className="tracking-[0.22em]">{product.badge}</Eyebrow> : null}
               <h1 className="m-0 font-display text-[clamp(28px,3.4vw,40px)] font-normal leading-[1.05]">{product.title}</h1>
               <span className="text-[13px] text-muted">
-                {product.categoryLabel} · Code {product.sku || "[CODE]"}
+                {product.categoryLabel} · {product.sku ? `Code ${product.sku}` : null}
               </span>
               <span className="mt-1.5 text-2xl font-light">{product.variations.length > 1 ? `From ${product.variations[0].price.formatted}` : product.price.formatted}</span>
             </div>
