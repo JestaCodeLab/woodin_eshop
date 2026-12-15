@@ -19,12 +19,9 @@ export interface ModelShot {
   pos?: string;
 }
 
-export const FABRIC_MODEL_SHOTS: ModelShot[] = [
-  // PROVISIONAL: cropped from the reference screenshot. Replace with the final shot.
-  { src: "/images/models/model-1.jpg", alt: "Model wearing a Woodin wax-print dress", pos: "50% 45%" },
-  // Add the second shot here, e.g.:
-  // { src: "/images/models/model-2.jpg", alt: "Model wearing a Woodin wax-print outfit", pos: "50% 45%" },
-];
+// The provisional stand-in model (one dress rotated across every fabric) was removed: fabrics now carry their own real model and
+// folded photos in WordPress, and a fabric card shows the product's second photo on hover. Leave this empty unless a shared shot is wanted.
+export const FABRIC_MODEL_SHOTS: ModelShot[] = [];
 
 /** The shot for a given fabric product (stable per product, alternating across the catalogue). */
 export function modelShotFor(productId: number): ModelShot | null {

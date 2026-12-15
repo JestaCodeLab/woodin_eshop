@@ -58,6 +58,8 @@ export interface WCProduct {
   slug: string;
   sku: string;
   type: string;
+  /** Added by wordpress/woodin-product-hover.php: extensions.woodin.hover = the hover photo set on the product ("" = none). */
+  extensions?: { woodin?: { hover?: string } };
   permalink: string;
   short_description: string;
   description: string;
@@ -170,6 +172,8 @@ export interface Product {
   variable: boolean;
   /** Options of a variable product, cheapest first. Empty when it is not variable (or they could not be read). */
   variations: ProductVariation[];
+  /** Photo staff chose in WordPress (Product > Hover image) to show on hover in the shop. Undefined = use the second photo. */
+  hoverImage?: string;
   /** Fabrics: length of the piece in yards (WooCommerce attribute "Yards" or "Length"), when set. */
   yards?: number;
   badge?: string;
