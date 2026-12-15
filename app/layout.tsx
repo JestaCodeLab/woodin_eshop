@@ -6,6 +6,8 @@ import { CartProvider } from "@/components/cart/CartProvider";
 import { Footer } from "@/components/layout/Footer";
 import { PageLoader } from "@/components/layout/PageLoader";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { accountsEnabled } from "@/lib/auth";
+import { turnstileSiteKey } from "@/lib/turnstile";
 import { SOCIAL_LINKS } from "@/lib/social";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
 import "./globals.css";
@@ -81,7 +83,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Script src="https://www.siterada.com/t.js" data-site="woodin-fashion-online-shop" strategy="afterInteractive" />
         <PageLoader />
         <CartProvider>
-          <FavoritesProvider>
+          <FavoritesProvider authEnabled={accountsEnabled()} siteKey={turnstileSiteKey()}>
             <div className="flex-1">{children}</div>
             <Footer />
           </FavoritesProvider>

@@ -47,9 +47,25 @@ async function post(path: string, body: unknown): Promise<{ ok: boolean; message
 const PERKS = ["Follow every order with tracking", "Keep favorites on any device", "Your bag is saved when you sign in", "Faster checkout with saved details"];
 
 /** Sign in or create an account: details, then the 6-digit code that was emailed. No password. */
-export function LoginForm({ enabled, siteKey, mode, onModeChange }: { enabled: boolean; siteKey: string | null; mode: Mode; onModeChange: (mode: Mode) => void }) {
+export function LoginForm({
+  enabled,
+  siteKey,
+  mode,
+  onModeChange,
+  next,
+  modal = false,
+}: {
+  enabled: boolean;
+  siteKey: string | null;
+  mode: Mode;
+  onModeChange: (mode: Mode) => void;
+  /** Where to go after signing in. Defaults to the ?next= of the page. */
+  next?: string;
+  /** Shown inside a pop-up: smaller heading (not an h1), no perks list. */
+  modal?: boolean;
+}) {
   const params = useSearchParams();
-  const nextParam = params.get("next");
+  const nextParam = next ?? params.get("next");
   const [step, setStep] = useState<"details" | "code">("details");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -155,8 +171,12 @@ export function LoginForm({ enabled, siteKey, mode, onModeChange }: { enabled: b
 
   const heading = (
     <div className="flex flex-col gap-4">
-      <Eyebrow>My account</Eyebrow>
-      <h1 className="m-0 font-display text-[clamp(32px,4vw,48px)] font-normal leading-none text-brown">{register ? "Create your account" : "Sign in"}</h1>
+      <Eyebrow>{modal ? "Save to favorites" : "My account"}</Eyebrow>
+      {modal ? (
+        <h2 id="auth-modal-title" className="m-0 font-display text-[clamp(28px,3.4vw,38px)] font-normal leading-none text-brown">{register ? "Create your account" : "Sign in to save favorites"}</h2>
+      ) : (
+        <h1 className="m-0 font-display text-[clamp(32px,4vw,48px)] font-normal leading-none text-brown">{register ? "Create your account" : "Sign in"}</h1>
+      )}
       <p className="m-0 text-[17px] font-light leading-relaxed text-body">
         {register ? "A few details, then we email you a code to confirm your address. No password to remember." : "We email you a code, so there is no password to remember."}
       </p>
@@ -201,7 +221,7 @@ export function LoginForm({ enabled, siteKey, mode, onModeChange }: { enabled: b
           </p>
         </form>
 
-        {!register ? (
+        {!register && !modal ? (
           <ul className="m-0 flex list-none flex-col gap-3 border-t border-line p-0 pt-7">
             {PERKS.map((p) => (
               <li key={p} className="flex items-center gap-3 text-[14px] font-light text-body">

@@ -1,18 +1,18 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { AuthModal } from "./AuthModal";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 interface FavoritesValue {
   /** Product ids the signed-in customer has saved. */
   ids: ReadonlySet<number>;
   signedIn: boolean;
-  /** Saves or removes a product. Guests are sent to sign in first. */
+  /** Saves or removes a product. Guests get a sign-in pop-up first, then come back to this page. */
   toggle: (productId: number) => Promise<void>;
 }
 
-/** Where to come back to after signing in. Read at click time, so the provider never depends on the URL while prerendering. */
-const signInHref = () => `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+/** The heart a guest tapped, kept across the sign-in so it can be saved once they are back. */
+const PENDING_KEY = "woodin_pending_favorite";
 
 const FavoritesContext = createContext<FavoritesValue | null>(null);
 
@@ -32,10 +32,20 @@ async function post(productId: number, saved: boolean): Promise<number[] | "sign
 }
 
 /** Mirrors the customer's saved products so every heart on the page knows its state. */
-export function FavoritesProvider({ children }: { children: ReactNode }) {
-  const router = useRouter();
+export function FavoritesProvider({ children, authEnabled, siteKey }: { children: ReactNode; authEnabled: boolean; siteKey: string | null }) {
   const [ids, setIds] = useState<ReadonlySet<number>>(new Set());
   const [signedIn, setSignedIn] = useState(false);
+  const [askSignIn, setAskSignIn] = useState(false);
+  const [next, setNext] = useState("/");
+
+  /** Raises the sign-in pop-up; the customer returns to this exact page after signing in. Read at click time, never while prerendering. */
+  const requestSignIn = useCallback((productId: number) => {
+    try {
+      sessionStorage.setItem(PENDING_KEY, String(productId));
+    } catch {}
+    setNext(window.location.pathname + window.location.search);
+    setAskSignIn(true);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -45,6 +55,19 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
         if (cancelled || !d) return;
         setSignedIn(d.signedIn);
         setIds(new Set(d.ids));
+        // Back from signing in with a heart waiting: save it now.
+        if (d.signedIn) {
+          let pending: number | null = null;
+          try {
+            pending = Number(sessionStorage.getItem(PENDING_KEY)) || null;
+            sessionStorage.removeItem(PENDING_KEY);
+          } catch {}
+          if (pending && !d.ids.includes(pending)) {
+            void post(pending, true).then((r) => {
+              if (!cancelled && Array.isArray(r)) setIds(new Set(r));
+            });
+          }
+        }
       })
       .catch(() => undefined);
     return () => {
@@ -55,7 +78,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   const toggle = useCallback(
     async (productId: number) => {
       if (!signedIn) {
-        router.push(signInHref());
+        requestSignIn(productId);
         return;
       }
       const before = ids;
@@ -70,18 +93,23 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
       if (result === "signed_out") {
         setSignedIn(false);
         setIds(new Set());
-        router.push(signInHref());
+        requestSignIn(productId);
       } else if (result === null) {
         setIds(before); // could not save: put the heart back
       } else {
         setIds(new Set(result));
       }
     },
-    [ids, signedIn, router],
+    [ids, signedIn, requestSignIn],
   );
 
   const value = useMemo(() => ({ ids, signedIn, toggle }), [ids, signedIn, toggle]);
-  return <FavoritesContext value={value}>{children}</FavoritesContext>;
+  return (
+    <FavoritesContext value={value}>
+      {children}
+      <AuthModal open={askSignIn} onClose={() => setAskSignIn(false)} enabled={authEnabled} siteKey={siteKey} next={next} />
+    </FavoritesContext>
+  );
 }
 
 export function useFavorites(): FavoritesValue {
