@@ -20,6 +20,8 @@ const csp = [
   "font-src 'self' data:",
   "connect-src 'self' https://*.paystack.co https://*.paystack.com https://challenges.cloudflare.com https://www.siterada.com" + (isDev ? " ws: wss:" : ""),
   "frame-src https://*.paystack.co https://*.paystack.com https://challenges.cloudflare.com https://www.google.com https://maps.google.com https://www.youtube.com https://www.youtube-nocookie.com",
+  "worker-src 'self'",
+  "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -38,7 +40,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // The service worker file must never be served from a stale cache, or updates would not reach visitors.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Content-Type", value: "text/javascript; charset=utf-8" }] },
+    ];
   },
   cacheComponents: true,
   partialPrefetching: true,

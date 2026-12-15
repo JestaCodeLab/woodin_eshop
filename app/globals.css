@@ -154,6 +154,15 @@
     transform: translateX(0);
   }
 }
+/* Install / notifications sheet that slides up from the bottom (components/pwa/PwaPrompts.tsx). */
+@keyframes woodin-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
 @keyframes woodin-backdrop-in {
   from {
     opacity: 0;

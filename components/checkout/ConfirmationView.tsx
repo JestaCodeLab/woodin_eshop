@@ -54,6 +54,8 @@ export function ConfirmationView() {
         if (result.status === "paid" && !cleared.current) {
           cleared.current = true;
           void clear();
+          // A good moment to offer the home-screen shortcut: the customer will want to follow this order.
+          window.dispatchEvent(new Event("woodin:order-paid"));
         }
       } catch {
         if (!stop && tries < MAX_TRIES) timer = setTimeout(tick, POLL_MS);

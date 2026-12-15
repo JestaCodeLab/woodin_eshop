@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Serif_Display, Jost } from "next/font/google";
 import Script from "next/script";
+import { Suspense } from "react";
+import { PwaPrompts } from "@/components/pwa/PwaPrompts";
 import { FavoritesProvider } from "@/components/account/FavoritesProvider";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { Footer } from "@/components/layout/Footer";
@@ -39,6 +41,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: SITE_NAME, locale: "en_GH" },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
+  appleWebApp: { capable: true, title: "Woodin", statusBarStyle: "default" },
   verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
 };
 
@@ -86,6 +89,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <FavoritesProvider authEnabled={accountsEnabled()} siteKey={turnstileSiteKey()}>
             <div className="flex-1">{children}</div>
             <Footer />
+            <Suspense fallback={null}>
+              <PwaPrompts />
+            </Suspense>
           </FavoritesProvider>
         </CartProvider>
       </body>

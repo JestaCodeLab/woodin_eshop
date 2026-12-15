@@ -13,6 +13,7 @@
  *   Shop  >  Banners             (woodin-shop-banners.php)    the banners at the top of the Men, Women and Fabrics pages
  *         >  Menus               (woodin-shop-menu.php)       which menu items the shop shows
  *         >  Sign in & register  (woodin-account-images.php)  the photos beside the sign-in and register forms
+ *         >  Notifications       (woodin-push.php)            write and send push notifications
  */
 
 if (!defined('ABSPATH')) {
