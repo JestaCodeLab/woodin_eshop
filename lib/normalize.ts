@@ -14,8 +14,10 @@ import type {
   Product,
   ProductCardData,
   ProductKind,
+  ProductVariation,
   WCCategory,
   WCProduct,
+  WCVariation,
 } from "./types";
 
 /** Currency used for demo prices (data/product-overrides.ts). */
@@ -118,7 +120,32 @@ function yardsOf(raw: WCProduct): number | undefined {
   return Number.isFinite(n) && n > 0 && n < 100 ? n : undefined;
 }
 
-export function normalizeProduct(raw: WCProduct, categories: Category[]): Product {
+/** Readable name of one option: "6" of the attribute Yards is "6 yards". */
+function variationLabel(attribute: string, value: string): string {
+  const n = Number(value);
+  if (/^(yards?|yardage|length)$/i.test(attribute.trim()) && Number.isFinite(n) && n > 0) return `${value} ${n === 1 ? "yard" : "yards"}`;
+  return value;
+}
+
+function normalizeVariations(list: WCVariation[]): ProductVariation[] {
+  const out: ProductVariation[] = [];
+  for (const v of list) {
+    const attr = v.attributes?.[0];
+    const amount = Number(v.price);
+    if (!attr?.option || !Number.isFinite(amount) || amount <= 0) continue; // an option without a price cannot be sold
+    out.push({
+      id: v.id,
+      attribute: attr.name,
+      value: attr.option,
+      label: variationLabel(attr.name, attr.option),
+      price: { amount, currency: "GHS", formatted: formatMoney(amount, "GHS"), isDemo: false },
+      inStock: v.stock_status !== "outofstock",
+    });
+  }
+  return out.sort((a, b) => (a.price.amount ?? 0) - (b.price.amount ?? 0));
+}
+
+export function normalizeProduct(raw: WCProduct, categories: Category[], variations: WCVariation[] = []): Product {
   const byId = new Map(categories.map((c) => [c.id, c]));
   const refs: Category[] = raw.categories.map(
     (r) => byId.get(r.id) ?? { id: r.id, slug: r.slug, name: decodeEntities(r.name), parent: 0, count: 0 },
@@ -169,6 +196,8 @@ export function normalizeProduct(raw: WCProduct, categories: Category[]): Produc
     lowStock: raw.low_stock_remaining,
     description: stripHtml(raw.description ?? ""),
     shortDescription: stripHtml(raw.short_description ?? ""),
+    variable: raw.type === "variable",
+    variations: normalizeVariations(variations),
     yards: kind === "fabric" ? yardsOf(raw) : undefined,
     badge: override?.badge,
     pos: override?.pos ?? DEFAULT_POS,
@@ -191,6 +220,7 @@ export function toCardData(p: Product): ProductCardData {
     pos: p.pos,
     swatches: [],
     price: p.price.amount === null ? undefined : p.price.formatted,
+    variable: p.variable || undefined,
     hover: p.modelView ? { src: p.modelView.src, pos: p.modelView.pos } : undefined,
   };
 }

@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
 import { LogoLoader } from "@/components/ui/LogoLoader";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, variationText } from "@/lib/format";
 import { IMG, LOGO } from "@/lib/images";
 import { METHODS, type MethodId, type ZoneId } from "@/lib/checkout-config";
 
@@ -567,7 +567,7 @@ export function CheckoutFlow({
                 </span>
                 <span className="flex flex-1 flex-col gap-0.5">
                   <span className="font-display text-[17px]">{i.name}</span>
-                  <span className="text-[13px] text-muted">{i.variation.map((v) => `${v.attribute} ${v.value}`).join(" · ")}</span>
+                  <span className="text-[13px] text-muted">{i.variation.map(variationText).join(" · ")}</span>
                 </span>
                 <span className="text-[15px] font-light">{money(i.lineTotal)}</span>
               </li>

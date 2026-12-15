@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { BagPlusIcon, CheckIcon } from "@/components/ui/icons";
@@ -11,6 +12,8 @@ interface QuickAddProps {
   inStock: boolean;
   /** Empty for products without sizes (fabrics): they add straight away. */
   sizes: SizeOption[];
+  /** Variable product (e.g. 4 or 6 yards): the icon opens the product page to choose, instead of adding straight away. */
+  chooseHref?: string;
 }
 
 /**
@@ -18,7 +21,7 @@ interface QuickAddProps {
  * No sizes: one tap adds it. With sizes: opens a small size picker on the card, and picking a
  * size adds it. Esc or a click elsewhere closes the picker.
  */
-export function QuickAdd({ productId, title, inStock, sizes }: QuickAddProps) {
+export function QuickAdd({ productId, title, inStock, sizes, chooseHref }: QuickAddProps) {
   const { add } = useCart();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -57,6 +60,22 @@ export function QuickAdd({ productId, title, inStock, sizes }: QuickAddProps) {
     if (!inStock || pending) return;
     if (sizes.length > 0) setOpen((o) => !o);
     else void addToBag();
+  }
+
+  if (chooseHref && inStock) {
+    return (
+      <div className="pointer-events-none absolute inset-0">
+        <Link
+          href={chooseHref}
+          aria-label={`Choose an option for ${title}`}
+          className="pointer-events-auto absolute bottom-2 right-2 flex h-14 w-14 items-center justify-center transition-opacity duration-300 focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+        >
+          <span className="flex h-[46px] w-[46px] items-center justify-center rounded-full bg-brown text-white shadow-[0_1px_8px_rgba(26,18,14,0.18)] hover:bg-[#3a1307]">
+            <BagPlusIcon size={23} />
+          </span>
+        </Link>
+      </div>
+    );
   }
 
   // Stay visible while the picker is open, while adding, and briefly after, even without hover.

@@ -38,3 +38,10 @@ export function formatMoney(amount: number, currency: string): string {
   }
   return new Intl.NumberFormat("en-GH", { style: "currency", currency }).format(amount);
 }
+
+/** "Yards 6" reads better as "6 yards"; anything else stays "Attribute value" ("Size M"). */
+export function variationText(v: { attribute: string; value: string }): string {
+  const n = Number(v.value);
+  if (/^(yards?|yardage|length)$/i.test(v.attribute.trim()) && Number.isFinite(n) && n > 0) return `${v.value} ${n === 1 ? "yard" : "yards"}`;
+  return `${v.attribute} ${v.value}`;
+}

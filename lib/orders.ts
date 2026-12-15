@@ -97,7 +97,7 @@ export interface NewOrder {
   billing: Record<string, string>;
   shipping: Record<string, string>;
   customer_note?: string;
-  line_items: { product_id: number; quantity: number; subtotal: string; total: string; meta_data?: { key: string; value: string }[] }[];
+  line_items: { product_id: number; variation_id?: number; quantity: number; subtotal: string; total: string; meta_data?: { key: string; value: string }[] }[];
   shipping_lines: { method_id: string; method_title: string; total: string }[];
   meta_data: { key: string; value: string }[];
 }

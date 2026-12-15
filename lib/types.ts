@@ -16,6 +16,8 @@ export interface ProductCardData {
   inStock: boolean;
   /** Demo size availability for the quick-add picker; empty = add straight away (fabrics). */
   sizes: SizeOption[];
+  /** Variable product: the card links to the product page to choose an option instead of adding straight away. */
+  variable?: boolean;
   /** Model view shown on hover (fabrics only), see data/fabric-models.ts */
   hover?: { src: string; pos: string };
 }
@@ -77,6 +79,14 @@ export interface WCProduct {
   variations: { id: number; attributes: { name: string; value: string }[] }[];
 }
 
+/** wc/v3 product variation (authenticated REST), only what we read. */
+export interface WCVariation {
+  id: number;
+  price: string;
+  stock_status: "instock" | "outofstock" | "onbackorder";
+  attributes: { name: string; option: string }[];
+}
+
 export interface WCCategory {
   id: number;
   name: string;
@@ -116,6 +126,20 @@ export interface ProductImage {
   alt: string;
 }
 
+/** One buyable option of a variable product, e.g. a fabric sold as 4 yards or 6 yards. */
+export interface ProductVariation {
+  /** WooCommerce variation id: goes on the order so stock and reports use the right option. */
+  id: number;
+  /** Attribute name in WordPress, e.g. "Yards". */
+  attribute: string;
+  /** Attribute value as WordPress holds it, e.g. "6". Sent with the cart line. */
+  value: string;
+  /** What the customer reads, e.g. "6 yards". */
+  label: string;
+  price: Price;
+  inStock: boolean;
+}
+
 export type ProductKind = "rtw" | "fabric" | "other";
 
 export interface Product {
@@ -142,6 +166,10 @@ export interface Product {
   lowStock: number | null;
   description: string;
   shortDescription: string;
+  /** True for a WooCommerce "variable" product (the customer picks an option, e.g. 4 or 6 yards). */
+  variable: boolean;
+  /** Options of a variable product, cheapest first. Empty when it is not variable (or they could not be read). */
+  variations: ProductVariation[];
   /** Fabrics: length of the piece in yards (WooCommerce attribute "Yards" or "Length"), when set. */
   yards?: number;
   badge?: string;

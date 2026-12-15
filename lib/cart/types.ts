@@ -12,6 +12,8 @@ export interface CartItem {
   image: string | null;
   quantity: number;
   variation: CartVariation[];
+  /** WooCommerce variation id when the line is an option of a variable product (4 or 6 yards). */
+  variationId?: number;
   /** Major units (GH₵ 450). Null when no price is known. */
   unitPrice: number | null;
   lineTotal: number | null;

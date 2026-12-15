@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, variationText } from "@/lib/format";
 import { useCart } from "./CartProvider";
 import { FreeDeliveryBar } from "./FreeDeliveryBar";
 
@@ -89,7 +89,7 @@ export function CartView({ threshold }: { threshold: number | null }) {
                         </div>
                         {item.variation.length > 0 ? (
                           <span className="text-sm font-light text-muted">
-                            {item.variation.map((v) => `${v.attribute} ${v.value}`).join(" · ")}
+                            {item.variation.map(variationText).join(" · ")}
                           </span>
                         ) : null}
                         <span className={`text-[13px] ${item.inStock ? "text-instock" : "text-lowstock"}`}>

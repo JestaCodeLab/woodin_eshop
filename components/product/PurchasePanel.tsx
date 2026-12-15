@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useFavorites } from "@/components/account/FavoritesProvider";
 import { useCart } from "@/components/cart/CartProvider";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { HeartIcon } from "@/components/ui/icons";
@@ -21,19 +22,31 @@ interface Props {
   sizesAreDemo: boolean;
   /** Fabrics: "6 yards". Undefined hides the length. */
   yardsLabel?: string;
+  /** Variable product: the options to choose from (e.g. 4 yards, 6 yards). */
+  options?: { attribute: string; value: string; label: string; priceLabel: string; inStock: boolean }[];
+  /** True for a variable product, even when its options could not be read. */
+  variable?: boolean;
 }
 
 /** Size picker (in / low / sold-out), add to bag, wishlist heart and the "added" confirmation. */
-export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, threshold, sizesAreDemo, yardsLabel }: Props) {
+export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, threshold, sizesAreDemo, yardsLabel, options = [], variable = false }: Props) {
   const { add, busy, error } = useCart();
+  const { ids, toggle } = useFavorites();
+  const wish = ids.has(productId);
   const [size, setSize] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
-  const [wish, setWish] = useState(false);
   const [addedMsg, setAddedMsg] = useState<string | null>(null);
+
+  // Variable product: start on the first option that can be bought.
+  const [optionValue, setOptionValue] = useState<string | null>(() => options.find((o) => o.inStock)?.value ?? null);
+  const option = options.find((o) => o.value === optionValue);
+  const needsOption = variable;
+  const optionOk = !needsOption || (option !== undefined && option.inStock);
+  const shownPrice = option ? option.priceLabel : priceLabel;
 
   const needsSize = sizes.length > 0;
   const picked = sizes.find((s) => s.label === size);
-  const canAdd = inStock && (!needsSize || (picked !== undefined && picked.state !== "out"));
+  const canAdd = inStock && optionOk && (!needsSize || (picked !== undefined && picked.state !== "out"));
 
   // A size with only a few left caps the quantity; otherwise the bag limit applies.
   const maxQty = picked?.state === "low" && typeof picked.left === "number" ? Math.max(1, Math.min(9, picked.left)) : 9;
@@ -43,18 +56,20 @@ export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, th
     picked?.state === "low" ? `Only ${picked.left} left in ${picked.label}.` : picked?.state === "out" ? `Sold out in ${picked.label}.` : "";
   const label = !inStock
     ? "Sold out"
+    : needsOption && !option
+      ? "Choose an option"
     : needsSize && !picked
       ? "Select a size"
       : quantity > 1
         ? `Add ${quantity} to bag`
-        : `Add to bag · ${priceLabel}`;
+        : `Add to bag · ${shownPrice}`;
 
   async function onAdd() {
     if (!canAdd) return;
     const next = await add({
       productId,
       quantity,
-      variation: needsSize && size ? [{ attribute: "Size", value: size }] : [],
+      variation: option ? [{ attribute: option.attribute, value: option.value }] : needsSize && size ? [{ attribute: "Size", value: size }] : [],
     });
     if (!next) return;
     const remaining = threshold !== null && next.subtotal !== null ? threshold - next.subtotal : null;
@@ -69,6 +84,46 @@ export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, th
 
   return (
     <div className="flex flex-col gap-[26px]">
+      {variable ? (
+        options.length > 0 ? (
+          <div className="flex flex-col gap-2.5">
+            <span id="option-label" className="label-caps tracking-[0.18em]">
+              Length · <span className="text-sm font-light normal-case tracking-[0.06em]">{option?.label ?? "choose"}</span>
+            </span>
+            <div role="radiogroup" aria-labelledby="option-label" className="grid grid-cols-2 gap-2.5">
+              {options.map((o) => {
+                const on = optionValue === o.value;
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    disabled={!o.inStock}
+                    onClick={() => {
+                      setOptionValue(o.value);
+                      setAddedMsg(null);
+                    }}
+                    className={`flex flex-col items-start gap-0.5 px-4 py-3 text-left ${
+                      !o.inStock
+                        ? "border border-dashed border-line-strong text-[#8c8279]"
+                        : on
+                          ? "border border-brown bg-brown text-ivory"
+                          : "border border-line-strong bg-white text-ink hover:border-brown"
+                    }`}
+                  >
+                    <span className="text-[15px] font-medium">{o.label}</span>
+                    <span className="text-[13px] font-light">{o.inStock ? o.priceLabel : "Sold out"}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <p className="m-0 text-sm text-lowstock">This fabric cannot be ordered online right now. Please check again soon.</p>
+        )
+      ) : null}
+
       {needsSize ? (
         <div className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between">
@@ -115,7 +170,7 @@ export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, th
             <span className="text-[13px] font-light text-muted">Model is [X] cm and wears M.</span>
           ) : null}
         </div>
-      ) : (
+      ) : variable ? null : (
         <p className="m-0 text-sm font-light text-muted">Sold by the piece{yardsLabel ? ` · ${yardsLabel}` : ""}</p>
       )}
 
@@ -147,9 +202,9 @@ export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, th
         </button>
         <button
           type="button"
-          aria-label={`Save ${title} to wishlist`}
+          aria-label={wish ? `Remove ${title} from favorites` : `Save ${title} to favorites`}
           aria-pressed={wish}
-          onClick={() => setWish((w) => !w)}
+          onClick={() => void toggle(productId)}
           className="flex h-[60px] w-[60px] items-center justify-center border border-brown bg-transparent text-brown"
         >
           <HeartIcon fill={wish ? "currentColor" : "none"} />

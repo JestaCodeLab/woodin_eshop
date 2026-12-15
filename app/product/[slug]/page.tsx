@@ -160,7 +160,7 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
               <span className="text-[13px] text-muted">
                 {product.categoryLabel} · Code {product.sku || "[CODE]"}
               </span>
-              <span className="mt-1.5 text-2xl font-light">{product.price.formatted}</span>
+              <span className="mt-1.5 text-2xl font-light">{product.variations.length > 1 ? `From ${product.variations[0].price.formatted}` : product.price.formatted}</span>
             </div>
 
             <PurchasePanel
@@ -171,7 +171,9 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
               sizes={sizes}
               sizesAreDemo
               threshold={freeDeliveryThreshold()}
-              yardsLabel={product.kind === "fabric" ? (yards ? yardsLabel(yards) : undefined) : undefined}
+              yardsLabel={product.kind === "fabric" && !product.variable ? (yards ? yardsLabel(yards) : undefined) : undefined}
+              variable={product.variable}
+              options={product.variations.map((v) => ({ attribute: v.attribute, value: v.value, label: v.label, priceLabel: v.price.formatted, inStock: v.inStock }))}
             />
 
             <InfoBlocks freeOver={freeOver} />

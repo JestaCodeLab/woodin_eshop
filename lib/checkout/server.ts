@@ -133,6 +133,7 @@ export async function startCheckout(input: StartCheckoutInput): Promise<StartRes
     customer_note: (shipTo ? shipTo.area : input.delivery.area) ? `Landmark: ${shipTo ? shipTo.area : input.delivery.area}` : undefined,
     line_items: quote.cart.items.map((i) => ({
       product_id: i.productId,
+      ...(i.variationId ? { variation_id: i.variationId } : null),
       quantity: i.quantity,
       // Explicit totals: the live catalogue price may differ from what the shopper was quoted.
       subtotal: money(i.lineTotal ?? 0),

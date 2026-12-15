@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getSession } from "@/lib/auth";
 import { saveCart } from "@/lib/customers";
 import { getProductById } from "@/lib/woocommerce";
+import type { Product, ProductVariation } from "@/lib/types";
 import { addItemSchema } from "./schemas";
 import { CartError, MAX_LINE_QUANTITY, type Cart, type CartBackend, type CartItem, type CartVariation } from "./types";
 
@@ -88,13 +89,23 @@ export async function forgetLocalCart(): Promise<void> {
   (await cookies()).delete(COOKIE);
 }
 
+const norm = (s: string) => s.trim().toLowerCase();
+
+/** The option of a variable product that a cart line names (attribute + value), if there is one. */
+export function findVariation(p: Product, variation: CartVariation[]): ProductVariation | undefined {
+  return p.variations.find((v) => variation.some((x) => norm(x.attribute) === norm(v.attribute) && norm(x.value) === norm(v.value)));
+}
+
 async function build(lines: Stored): Promise<Cart> {
   const products = await Promise.all(lines.map((l) => getProductById(l.id)));
   const items: CartItem[] = [];
   lines.forEach((l, i) => {
     const p = products[i];
     if (!p) return; // product removed from the catalogue since it was added
-    const unit = p.price.amount;
+    // A variable product is priced by the option chosen. A line whose option no longer exists is dropped.
+    const option = p.variable ? findVariation(p, l.variation) : undefined;
+    if (p.variable && !option) return;
+    const unit = option ? option.price.amount : p.price.amount;
     items.push({
       key: lineKey(l.id, l.variation),
       productId: p.id,
@@ -103,10 +114,11 @@ async function build(lines: Stored): Promise<Cart> {
       image: p.images[0]?.thumb ?? null,
       quantity: l.qty,
       variation: l.variation,
+      ...(option ? { variationId: option.id } : null),
       unitPrice: unit,
       lineTotal: unit === null ? null : unit * l.qty,
-      inStock: p.inStock,
-      demoPrice: p.price.isDemo,
+      inStock: option ? option.inStock && p.inStock : p.inStock,
+      demoPrice: option ? option.price.isDemo : p.price.isDemo,
     });
   });
 
@@ -133,6 +145,13 @@ export const demoCart: CartBackend = {
     const product = await getProductById(productId);
     if (!product) throw new CartError(404, "product_not_found", "That product no longer exists.");
     if (!product.inStock) throw new CartError(409, "out_of_stock", "That product is out of stock.");
+    if (product.variable) {
+      // Normalise to the option exactly as WordPress holds it, so the same option is always the same bag line.
+      const option = findVariation(product, variation);
+      if (!option) throw new CartError(400, "choose_option", "Choose an option (for example the number of yards) first.");
+      if (!option.inStock) throw new CartError(409, "out_of_stock", "That option is out of stock.");
+      variation = [{ attribute: option.attribute, value: option.value }];
+    }
 
     const lines = await read();
     const key = lineKey(productId, variation);
