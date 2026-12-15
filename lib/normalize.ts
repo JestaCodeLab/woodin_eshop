@@ -145,6 +145,11 @@ function normalizeVariations(list: WCVariation[]): ProductVariation[] {
   return out.sort((a, b) => (a.price.amount ?? 0) - (b.price.amount ?? 0));
 }
 
+/** Only photos from the WordPress media library (https, /wp-content/uploads/) are accepted from the product data. */
+function storeUpload(url: string | undefined): string | undefined {
+  return url && /^https:\/\/[^/]+\/wp-content\/uploads\//.test(url) ? url : undefined;
+}
+
 export function normalizeProduct(raw: WCProduct, categories: Category[], variations: WCVariation[] = []): Product {
   const byId = new Map(categories.map((c) => [c.id, c]));
   const refs: Category[] = raw.categories.map(
@@ -196,6 +201,7 @@ export function normalizeProduct(raw: WCProduct, categories: Category[], variati
     lowStock: raw.low_stock_remaining,
     description: stripHtml(raw.description ?? ""),
     shortDescription: stripHtml(raw.short_description ?? ""),
+    hoverImage: storeUpload(raw.extensions?.woodin?.hover),
     variable: raw.type === "variable",
     variations: normalizeVariations(variations),
     yards: kind === "fabric" ? yardsOf(raw) : undefined,
@@ -221,6 +227,7 @@ export function toCardData(p: Product): ProductCardData {
     swatches: [],
     price: p.price.amount === null ? undefined : p.price.formatted,
     variable: p.variable || undefined,
-    hover: p.modelView ? { src: p.modelView.src, pos: p.modelView.pos } : undefined,
+    // Hover: the photo staff set in WordPress (Product > Hover image), else a fabric's own second photo (its model or folded shot).
+    hover: p.hoverImage ? { src: p.hoverImage, pos: "50% 30%" } : p.modelView ? { src: p.modelView.src, pos: p.modelView.pos } : p.kind === "fabric" && p.images[1] ? { src: p.images[1].card, pos: "50% 30%" } : undefined,
   };
 }

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Header } from "@/components/layout/Header";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { ProductCard } from "@/components/product/ProductCard";
 import { AppliedFilters } from "@/components/shop/AppliedFilters";
 import { ShopBanner } from "@/components/shop/ShopBanner";
@@ -14,7 +15,7 @@ import { LogoLoader } from "@/components/ui/LogoLoader";
 import { Pagination } from "@/components/ui/Pagination";
 import { SORTS, filterShop, getSectionProducts, parseShopParams, sectionLabel, shopQuery } from "@/lib/catalogue";
 import { SHOP_SECTIONS } from "@/lib/links";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, absoluteUrl } from "@/lib/site";
 import { toCardData } from "@/lib/normalize";
 import { getHiddenMenu } from "@/lib/shop-menu";
 import { getCategories } from "@/lib/woocommerce";
@@ -89,8 +90,15 @@ async function ShopContent({ searchParams }: { searchParams: PageProps<"/shop">[
   const filtersProps = { params, types: result.types, fabricTypes: result.fabricTypes, sectionCounts, allCount, hidden };
   const href = (patch: Parameters<typeof shopQuery>[1]) => `/shop${shopQuery(params, patch)}`;
 
+  const crumbs = [
+    { name: "Home", url: absoluteUrl("/") },
+    { name: "Shop", url: absoluteUrl("/shop") },
+    ...(params.cat ? [{ name: sectionLabel(params.cat), url: absoluteUrl(`/shop?cat=${params.cat}`) }] : []),
+  ];
+
   return (
     <>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: c.url })) }} />
       <section className="content-wrap flex flex-wrap items-end justify-between gap-5 pb-7 pt-10 md:pt-14">
         <div className="flex flex-col gap-3">
           <nav aria-label="Breadcrumb" className="label-caps text-muted tracking-[0.16em]">
