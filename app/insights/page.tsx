@@ -124,7 +124,7 @@ export default function InsightsPage(props: { searchParams: SearchParams }) {
         <Suspense
           fallback={
             <div className="content-wrap">
-              <LogoLoader label="Loading stories" className="min-h-[70vh]" />
+              <LogoLoader label="Loading stories" className="min-h-[calc(100svh-190px)]" />
             </div>
           }
         >

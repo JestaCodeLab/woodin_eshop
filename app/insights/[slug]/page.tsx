@@ -127,7 +127,7 @@ export default function ArticlePage(props: { params: Params }) {
         <Suspense
           fallback={
             <div className="content-wrap">
-              <LogoLoader label="Loading story" className="min-h-[70vh]" />
+              <LogoLoader label="Loading story" className="min-h-[calc(100svh-190px)]" />
             </div>
           }
         >

@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
+import { LogoLoader } from "@/components/ui/LogoLoader";
 import { formatMoney } from "@/lib/format";
 import { IMG, LOGO } from "@/lib/images";
 import { METHODS, type MethodId, type ZoneId } from "@/lib/checkout-config";
@@ -284,7 +285,7 @@ export function CheckoutFlow({
       return (
         <>
           {stepNav}
-          <div aria-busy="true" className="content-wrap py-16"><div className="h-64 animate-pulse bg-sand" /></div>
+          <LogoLoader label="Loading your bag" className="min-h-[calc(100svh-190px)]" />
         </>
       );
     }

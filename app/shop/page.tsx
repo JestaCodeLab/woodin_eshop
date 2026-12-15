@@ -163,7 +163,7 @@ export default function ShopPage(props: PageProps<"/shop">) {
         <Suspense
           fallback={
             <div className="content-wrap">
-              <LogoLoader label="Loading products" className="min-h-[70vh]" />
+              <LogoLoader label="Loading products" className="min-h-[calc(100svh-190px)]" />
             </div>
           }
         >

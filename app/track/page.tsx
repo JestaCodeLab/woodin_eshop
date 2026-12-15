@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Header } from "@/components/layout/Header";
 import { TrackOrder } from "@/components/track/TrackOrder";
+import { LogoLoader } from "@/components/ui/LogoLoader";
 
 export const metadata: Metadata = {
   title: "Track your order",
@@ -14,7 +15,7 @@ export default function TrackPage() {
     <>
       <Header />
       <main>
-        <Suspense fallback={<div className="content-wrap py-16"><div className="h-64 animate-pulse bg-sand" /></div>}>
+        <Suspense fallback={<LogoLoader label="Loading" className="min-h-[calc(100svh-190px)]" />}>
           <TrackOrder />
         </Suspense>
       </main>

@@ -6,6 +6,7 @@ import { Header } from "@/components/layout/Header";
 import { getAuthPhotos } from "@/lib/account-images";
 import { accountsEnabled, getSession } from "@/lib/auth";
 import { turnstileSiteKey } from "@/lib/turnstile";
+import { LogoLoader } from "@/components/ui/LogoLoader";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -25,7 +26,7 @@ export default function LoginPage() {
     <>
       <Header />
       <main>
-        <Suspense fallback={<div aria-busy="true" className="content-wrap py-12 md:py-20"><div className="mx-auto h-72 max-w-[460px] animate-pulse bg-sand" /></div>}>
+        <Suspense fallback={<LogoLoader label="Loading" className="min-h-[calc(100svh-190px)]" />}>
           <LoginContent />
         </Suspense>
       </main>

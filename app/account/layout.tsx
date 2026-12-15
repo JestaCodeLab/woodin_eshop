@@ -7,6 +7,7 @@ import { Header } from "@/components/layout/Header";
 import { requireSession } from "@/lib/account";
 import { isOnTheWay } from "@/lib/account-orders";
 import { customerNames, getAddresses, getCustomer, getFavorites, listOrders, memberSince } from "@/lib/customers";
+import { LogoLoader } from "@/components/ui/LogoLoader";
 
 export const metadata: Metadata = { title: "My account", robots: { index: false } };
 
@@ -86,7 +87,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
     <>
       <Header />
       <main>
-        <Suspense fallback={<div aria-busy="true" className="content-wrap py-16"><div className="h-96 animate-pulse bg-sand" /></div>}>
+        <Suspense fallback={<LogoLoader label="Loading" className="min-h-[calc(100svh-190px)]" />}>
           <AccountShell>{children}</AccountShell>
         </Suspense>
       </main>
