@@ -21,7 +21,7 @@ export function smsText(e: SmsEvent): string {
     case "paid":
       return `Woodin: Thank you ${clean(e.first) || "for your order"}! We received your payment of GHS ${e.total} for order #${e.order}. We will text you when it ships. ${SITE_URL}/track`;
     case "shipped":
-      return `Woodin: Order #${e.order} is on its way with Ghana Post.${e.tracking ? ` Tracking no: ${clean(e.tracking)}.` : ""} Track: ${SITE_URL}/track?order=${e.order}`;
+      return `Woodin: Order #${e.order} is on its way with our courier.${e.tracking ? ` Tracking no: ${clean(e.tracking)}.` : ""} Track: ${SITE_URL}/track?order=${e.order}`;
     case "ready":
       return `Woodin: Order #${e.order} is ready for collection${e.store ? ` at ${clean(e.store)}` : ""}. Please bring your order number.`;
     case "delivered":

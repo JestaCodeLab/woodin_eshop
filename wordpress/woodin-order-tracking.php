@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Woodin order tracking
- * Description: Adds "Shipped" and "Ready for collection" order statuses and a Ghana Post tracking number box to WooCommerce orders. Used by the Woodin eshop (the /track page and SMS updates).
+ * Description: Adds "Shipped" and "Ready for collection" order statuses and a courier tracking number box to WooCommerce orders. Used by the Woodin eshop (the /track page and SMS updates).
  * Version: 1.0.0
  *
  * INSTALL: upload this file to wp-content/mu-plugins/ (create the folder if it does not exist).
@@ -53,7 +53,7 @@ add_filter('woocommerce_order_is_paid_statuses', function ($statuses) {
 /** 2. "Woodin tracking" box on the order screen (right-hand column). */
 add_action('add_meta_boxes', function () {
     $screen = function_exists('wc_get_page_screen_id') ? wc_get_page_screen_id('shop-order') : 'shop_order';
-    add_meta_box('woodin_tracking', 'Woodin tracking (Ghana Post)', 'woodin_tracking_box', $screen, 'side', 'default');
+    add_meta_box('woodin_tracking', 'Woodin tracking', 'woodin_tracking_box', $screen, 'side', 'default');
 });
 
 function woodin_tracking_box($post_or_order)
@@ -64,7 +64,7 @@ function woodin_tracking_box($post_or_order)
     }
     wp_nonce_field('woodin_tracking_save', 'woodin_tracking_nonce');
     printf(
-        '<p><label for="woodin_tracking_number"><strong>Ghana Post tracking number</strong></label></p>' .
+        '<p><label for="woodin_tracking_number"><strong>Courier tracking number</strong></label></p>' .
         '<input type="text" id="woodin_tracking_number" name="woodin_tracking_number" value="%s" style="width:100%%" autocomplete="off" />',
         esc_attr($order->get_meta('woodin_tracking_number'))
     );
@@ -139,19 +139,19 @@ function woodin_send_status_email($order_id, $kind)
         ];
     } elseif ($kind === 'shipped') {
         $subject = "Your Woodin order #$number has shipped";
-        $intro   = "Good news, $name. Your order #$number has been handed to Ghana Post and is on its way to you.";
+        $intro   = "Good news, $name. Your order #$number has been handed to our courier and is on its way to you.";
         $plain   = [$intro];
         if ($code !== '') {
-            $plain[] = "Ghana Post tracking number: $code";
+            $plain[] = "Courier tracking number: $code";
         }
-        $facts  += ['Carrier' => 'Ghana Post', 'Tracking number' => $code, 'Delivery' => $deliv, 'Order total' => $total];
+        $facts  += ['Carrier' => 'Courier', 'Tracking number' => $code, 'Delivery' => $deliv, 'Order total' => $total];
         $mail    = [
-            'preheader' => "Order #$number is on its way with Ghana Post.",
+            'preheader' => "Order #$number is on its way with our courier.",
             'eyebrow'   => 'On its way',
             'heading'   => 'Your order has shipped',
             'intro'     => $intro,
             'button'    => ['label' => 'Track your order', 'url' => $trackUrl],
-            'outro'     => 'Delivery times depend on Ghana Post. You will also get a text message when your order arrives.',
+            'outro'     => 'Delivery times depend on the courier. You will also get a text message when your order arrives.',
         ];
     } else {
         $subject = "Your Woodin order #$number is ready for collection";

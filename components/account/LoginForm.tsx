@@ -44,7 +44,7 @@ async function post(path: string, body: unknown): Promise<{ ok: boolean; message
   }
 }
 
-const PERKS = ["Follow every order, with Ghana Post tracking", "Keep favorites on any device", "Your bag is saved when you sign in", "Faster checkout with saved details"];
+const PERKS = ["Follow every order with tracking", "Keep favorites on any device", "Your bag is saved when you sign in", "Faster checkout with saved details"];
 
 /** Sign in or create an account: details, then the 6-digit code that was emailed. No password. */
 export function LoginForm({ enabled, siteKey, mode, onModeChange }: { enabled: boolean; siteKey: string | null; mode: Mode; onModeChange: (mode: Mode) => void }) {
