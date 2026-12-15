@@ -111,6 +111,13 @@ function modelView(id: number): Product["modelView"] {
   return shot ? { src: shot.src, alt: shot.alt, pos: shot.pos ?? "50% 45%" } : undefined;
 }
 
+/** Length of a fabric piece in yards, from a product attribute named Yards / Yardage / Length (e.g. "6" or "6 yards"). */
+function yardsOf(raw: WCProduct): number | undefined {
+  const attr = (raw.attributes ?? []).find((a) => /^(yards?|yardage|length)$/i.test(a.name.trim()));
+  const n = parseFloat(/(\d+(?:\.\d+)?)/.exec(attr?.terms?.[0]?.name ?? "")?.[1] ?? "");
+  return Number.isFinite(n) && n > 0 && n < 100 ? n : undefined;
+}
+
 export function normalizeProduct(raw: WCProduct, categories: Category[]): Product {
   const byId = new Map(categories.map((c) => [c.id, c]));
   const refs: Category[] = raw.categories.map(
@@ -162,6 +169,7 @@ export function normalizeProduct(raw: WCProduct, categories: Category[]): Produc
     lowStock: raw.low_stock_remaining,
     description: stripHtml(raw.description ?? ""),
     shortDescription: stripHtml(raw.short_description ?? ""),
+    yards: kind === "fabric" ? yardsOf(raw) : undefined,
     badge: override?.badge,
     pos: override?.pos ?? DEFAULT_POS,
     modelView: kind === "fabric" ? modelView(raw.id) : undefined,

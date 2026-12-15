@@ -19,10 +19,12 @@ interface Props {
   threshold: number | null;
   /** True while sizes/stock are demo data. */
   sizesAreDemo: boolean;
+  /** Fabrics: "6 yards". Undefined hides the length. */
+  yardsLabel?: string;
 }
 
 /** Size picker (in / low / sold-out), add to bag, wishlist heart and the "added" confirmation. */
-export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, threshold, sizesAreDemo }: Props) {
+export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, threshold, sizesAreDemo, yardsLabel }: Props) {
   const { add, busy, error } = useCart();
   const [size, setSize] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
@@ -114,7 +116,7 @@ export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, th
           ) : null}
         </div>
       ) : (
-        <p className="m-0 text-sm font-light text-muted">Sold by the piece · [LENGTH]</p>
+        <p className="m-0 text-sm font-light text-muted">Sold by the piece{yardsLabel ? ` · ${yardsLabel}` : ""}</p>
       )}
 
       <div className="flex items-center justify-between gap-4">

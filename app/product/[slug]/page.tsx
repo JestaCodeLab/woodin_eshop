@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Header } from "@/components/layout/Header";
 import { BackLink } from "@/components/product/BackLink";
+import { FabricCare } from "@/components/product/FabricCare";
 import { InfoBlocks } from "@/components/product/InfoBlocks";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductGallery } from "@/components/product/ProductGallery";
@@ -11,7 +12,7 @@ import { PurchasePanel } from "@/components/product/PurchasePanel";
 import { Accordion, type AccordionItem } from "@/components/ui/Accordion";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { freeDeliveryThreshold } from "@/lib/config";
+import { defaultFabricYards, freeDeliveryLabel, freeDeliveryThreshold, yardsLabel } from "@/lib/config";
 import { sizeOptionsFor } from "@/lib/demo-stock";
 import { shopHref, type ShopSectionKey } from "@/lib/links";
 import { toCardData } from "@/lib/normalize";
@@ -49,8 +50,18 @@ function sectionOf(p: Product): ShopSectionKey | null {
 function panelsFor(p: Product): AccordionItem[] {
   const items: AccordionItem[] = [
     { title: "Description", body: p.description || "[Product description from Woodin: the cut, how to wear it, what makes it special.]" },
-    { title: "Fabric & care", body: "[Fabric composition and care instructions.]" },
-    { title: "Delivery & returns", body: "Accra delivery in [X] days, other regions in [X] days. Size exchanges in store within 3 business days." },
+    { title: "Fabric & care", body: <FabricCare /> },
+    {
+      title: "Delivery & returns",
+      body: (
+        <>
+          <p className="m-0">Return or exchange within 30 days with your receipt. No cash refunds.</p>
+          <p className="mb-0 mt-3">
+            <Link href="/returns" className="font-medium text-brown underline underline-offset-4">Read our full returns policy</Link>
+          </p>
+        </>
+      ),
+    },
   ];
   if (p.kind === "rtw") items.push({ title: "Size guide", body: "[Measurements table for XS to XL.]" });
   return items;
@@ -75,6 +86,8 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) notFound();
+  const freeOver = freeDeliveryThreshold() !== null ? freeDeliveryLabel() : undefined;
+  const yards = product.yards ?? defaultFabricYards();
 
   const section = sectionOf(product);
   const sizes = sizeOptionsFor(product);
@@ -158,9 +171,10 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
               sizes={sizes}
               sizesAreDemo
               threshold={freeDeliveryThreshold()}
+              yardsLabel={product.kind === "fabric" ? (yards ? yardsLabel(yards) : undefined) : undefined}
             />
 
-            <InfoBlocks />
+            <InfoBlocks freeOver={freeOver} />
             <div id="size-guide">
               <Accordion items={panelsFor(product)} />
             </div>

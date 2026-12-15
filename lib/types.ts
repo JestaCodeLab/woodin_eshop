@@ -142,6 +142,8 @@ export interface Product {
   lowStock: number | null;
   description: string;
   shortDescription: string;
+  /** Fabrics: length of the piece in yards (WooCommerce attribute "Yards" or "Length"), when set. */
+  yards?: number;
   badge?: string;
   /** Crop for the first image on cards. */
   pos: string;
