@@ -22,7 +22,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; key?: Menu
     title: "Help",
     links: [
       { label: "Track your order", href: "/track" },
-      { label: "Delivery & returns", href: "#" },
+      { label: "Returns policy", href: "/returns" },
       { label: "FAQs", href: "#" },
     ],
   },
