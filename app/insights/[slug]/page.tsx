@@ -71,13 +71,13 @@ async function ArticleContent({ params }: { params: Params }) {
         }}
       />
       <article>
-        <header className="content-wrap mx-auto flex max-w-[860px] flex-col items-center gap-5 pb-10 pt-12 text-center md:pt-[72px]">
+        <header className="content-wrap mx-auto flex max-w-[1000px] flex-col items-center gap-5 pb-10 pt-12 text-center md:pt-[72px]">
           <Link href="/insights" className="label-caps text-muted no-underline hover:text-brown">
             ← Insights
           </Link>
           <Eyebrow>{[post.topic, post.dateLabel, `${post.readMins} min read`].filter(Boolean).join(" · ")}</Eyebrow>
           <h1 className="m-0 font-display text-[clamp(32px,5vw,56px)] font-normal leading-[1.08] text-brown">{post.title}</h1>
-          {post.dek ? <p className="m-0 max-w-[640px] text-[19px] font-light leading-[1.7] text-body">{post.dek}</p> : null}
+          {post.dek ? <p className="m-0 max-w-[780px] text-[19px] font-light leading-[1.7] text-body">{post.dek}</p> : null}
         </header>
 
         {post.image ? (
@@ -95,7 +95,7 @@ async function ArticleContent({ params }: { params: Params }) {
           </div>
         ) : null}
 
-        <div className="content-wrap mx-auto max-w-[760px] py-12 md:py-16">
+        <div className="content-wrap mx-auto max-w-[980px] py-12 md:py-16">
           {/* post.html is rebuilt from an allowlist in lib/journal-html.ts; it never contains raw WordPress markup. */}
           <div className="journal-body" dangerouslySetInnerHTML={{ __html: post.html }} />
         </div>
