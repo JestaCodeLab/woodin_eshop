@@ -24,7 +24,8 @@ export function decodeEntities(s: string): string {
 
 export const stripTags = (html: string) => decodeEntities(html.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
 
-const OLD_HOST = /^https?:\/\/(?:www\.)?woodinfashion\.com\/wp-content\//i;
+// Retired hosts: the old main site, the old CMS and the old shop domain. Their /wp-content/ files now live on the WordPress site.
+const OLD_HOST = /^https?:\/\/(?:(?:www\.)?woodinfashion\.com|(?:(?:www|cms)\.)?woodinfashion\.store)\/wp-content\//i;
 const NEW_PATH = "/wp-content/";
 
 const esc = (v: string) => v.replace(/&(?!#?\w+;)/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

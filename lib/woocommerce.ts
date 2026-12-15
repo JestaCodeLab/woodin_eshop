@@ -123,6 +123,16 @@ async function fetchProductBySlugRaw(slug: string): Promise<WCProduct | null> {
   return data[0] ?? null;
 }
 
+/** Cached: one raw product by exact SKU (null when there is none). */
+async function fetchProductBySkuRaw(sku: string): Promise<WCProduct | null> {
+  "use cache";
+  cacheLife({ stale: 300, revalidate: 300, expire: 86400 });
+  cacheTag("products", `product-sku:${sku}`);
+
+  const { data } = await getJson<WCProduct[]>(store("/products", { sku, _fields: DETAIL_FIELDS }));
+  return data.find((p) => p.sku === sku) ?? null;
+}
+
 /** Cached: one raw product by id (null when it no longer exists). */
 async function fetchProductByIdRaw(id: number): Promise<WCProduct | null> {
   "use cache";
@@ -151,6 +161,11 @@ export async function getProducts(query: ProductQuery = {}): Promise<ProductPage
 
 export async function getProduct(slug: string): Promise<Product | null> {
   const [raw, categories] = await Promise.all([fetchProductBySlugRaw(slug), getCategories()]);
+  return raw ? normalizeProduct(raw, categories) : null;
+}
+
+export async function getProductBySku(sku: string): Promise<Product | null> {
+  const [raw, categories] = await Promise.all([fetchProductBySkuRaw(sku), getCategories()]);
   return raw ? normalizeProduct(raw, categories) : null;
 }
 

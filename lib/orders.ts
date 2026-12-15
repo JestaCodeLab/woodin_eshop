@@ -4,9 +4,8 @@ import "server-only";
  * WooCommerce orders over the authenticated REST API (wc/v3). Orders land in the WordPress
  * dashboard (WooCommerce > Orders) for admins to review. Needs a read/write API key.
  *
- * The orders site is configured separately from the catalogue site (WC_STORE_URL, live and
- * read-only): test orders belong on a STAGING site. Writing to woodinfashion.com is refused
- * unless WC_ORDERS_ALLOW_LIVE=true.
+ * The orders site (WC_ORDERS_URL) is normally the same WordPress as the catalogue (WC_STORE_URL):
+ * shop.woodinfashion.com. Point it at a staging copy while testing.
  */
 
 import { wcCredentials } from "./payments-config";

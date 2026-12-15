@@ -1,13 +1,15 @@
+import type { FabricTile } from "@/components/home/fabrics-types";
 import { FabricsBand } from "@/components/home/FabricsBand";
 import { NewIn } from "@/components/home/NewIn";
 import { NewInTabs, type NewInTab } from "@/components/home/NewInTabs";
 import { ShopTheLook } from "@/components/home/ShopTheLook";
-import { SHOP_THE_LOOK_IDS } from "@/data/home";
+import { SHOP_THE_LOOK_SKUS } from "@/data/home";
+import { DEFAULT_FABRICS_CONTENT, getHomeFabrics } from "@/lib/home-fabrics";
 import { shopHref } from "@/lib/links";
 import { toCardData } from "@/lib/normalize";
 import { safely } from "@/lib/safely";
 import { getHiddenMenu } from "@/lib/shop-menu";
-import { getProductById, getProducts } from "@/lib/woocommerce";
+import { getProductBySku, getProducts } from "@/lib/woocommerce";
 
 /**
  * Data-driven Home sections. Each one is independent: if the store is unreachable the
@@ -37,24 +39,44 @@ export async function NewInSection() {
   return <NewInTabs tabs={tabs} />;
 }
 
-/** Women's wear, without repeating the pieces already shown in "New in" above it. */
-export async function WomenSection() {
-  if ((await getHiddenMenu()).includes("women")) return null;
-  const [newIn, women] = await Promise.all([
-    safely(() => getProducts({ category: "ready-to-wear", perPage: 4 })),
-    safely(() => getProducts({ category: "ladies-wear", perPage: 16 })),
-  ]);
-  if (!women) return null;
-  const shown = new Set((newIn?.items ?? []).map((p) => p.id));
-  const items = women.items.filter((p) => !shown.has(p.id)).slice(0, 8);
+/** A row of fabrics (the products themselves), without repeating the ones already shown in "New in" or the fabrics band. */
+export async function FabricsProductsSection() {
+  if ((await getHiddenMenu()).includes("fabrics")) return null;
+  const page = await safely(() => getProducts({ category: "fabrics", perPage: 14 }));
+  // The first four are the "New in" tab and the next two can be the tiles in the fabrics band further down.
+  const items = (page?.items ?? []).slice(6, 14);
   if (items.length === 0) return null;
   return (
     <NewIn
       products={items.map(toCardData)}
-      eyebrow="Women"
-      heading="Women's wear"
-      linkLabel="Shop women"
-      linkHref={shopHref("women")}
+      eyebrow="Fabrics"
+      heading="Our fabrics"
+      linkLabel="Shop fabrics"
+      linkHref={shopHref("fabrics")}
+      eager={false}
+    />
+  );
+}
+
+/** Men's wear, without repeating the pieces already shown in "New in" above it. */
+export async function MenSection() {
+  if ((await getHiddenMenu()).includes("men")) return null;
+  const [newIn, men] = await Promise.all([
+    safely(() => getProducts({ category: "ready-to-wear", perPage: 4 })),
+    safely(() => getProducts({ category: "mens-wear", perPage: 16 })),
+  ]);
+  if (!men) return null;
+  const shown = new Set((newIn?.items ?? []).map((p) => p.id));
+  // WooCommerce files some products under both Men's and Ladies wear: keep the ones meant for men (unisex included).
+  const items = men.items.filter((p) => !shown.has(p.id) && p.audience !== "women").slice(0, 8);
+  if (items.length === 0) return null;
+  return (
+    <NewIn
+      products={items.map(toCardData)}
+      eyebrow="Men"
+      heading="Men's wear"
+      linkLabel="Shop men"
+      linkHref={shopHref("men")}
       eager={false}
     />
   );
@@ -62,7 +84,7 @@ export async function WomenSection() {
 
 export async function ShopTheLookSection() {
   if ((await getHiddenMenu()).includes("men")) return null; // the look is men's polos
-  const found = await safely(() => Promise.all(SHOP_THE_LOOK_IDS.map((id) => getProductById(id))));
+  const found = await safely(() => Promise.all(SHOP_THE_LOOK_SKUS.map((sku) => getProductBySku(sku))));
   const items = (found ?? []).filter((p) => p !== null).map((p) => ({
     id: p.id,
     slug: p.slug,
@@ -78,11 +100,16 @@ export async function ShopTheLookSection() {
 
 export async function FabricsSection() {
   if ((await getHiddenMenu()).includes("fabrics")) return null;
-  const page = await safely(() => getProducts({ category: "fabrics", perPage: 3 }));
-  if (!page || page.items.length === 0) return null;
-  return (
-    <FabricsBand
-      fabrics={page.items.map((p) => ({ name: p.title, href: `/product/${p.slug}`, image: p.images[0]?.card ?? "" }))}
-    />
-  );
+  const wp = await safely(() => getHomeFabrics());
+  let tiles: FabricTile[] = wp?.tiles ?? [];
+  if (tiles.length === 0) {
+    // No tiles set up in WordPress: show two fabrics from the catalogue.
+    const page = await safely(() => getProducts({ category: "fabrics", perPage: 2 }));
+    tiles = (page?.items ?? []).map((p) => {
+      const [collection, ...rest] = p.title.split(" · "); // "Tendresse De Woodin · 83000A-3"
+      return { image: p.images[0]?.card ?? "", alt: `${p.title} print`, eyebrow: rest.length > 0 ? collection : "Fabrics", title: rest.length > 0 ? rest.join(" · ") : p.title, label: "Shop now", href: `/product/${p.slug}` };
+    });
+  }
+  if (tiles.length === 0 && !wp) return null;
+  return <FabricsBand content={wp?.content ?? DEFAULT_FABRICS_CONTENT} tiles={tiles} />;
 }

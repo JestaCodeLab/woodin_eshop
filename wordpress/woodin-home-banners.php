@@ -7,7 +7,7 @@
  * INSTALL: upload this file to wp-content/mu-plugins/ (same folder as woodin-shop-banners.php).
  * Must-use plugins load automatically; there is nothing to activate.
  *
- * HOW STAFF USE IT: WordPress admin > Home banners > Add New.
+ * HOW STAFF USE IT: WordPress admin > Home > Banners > Add New.
  *   - Choose a design (the three pictures at the top).
  *   - Title            = the big headline (for "Two panels" it is only a name for you: that design has no headline, just a small line, a caption and a button per panel).
  *   - Featured image   = the photo (for "Two panels": the LEFT panel). Landscape photos, at least 2400 px wide.
@@ -55,11 +55,12 @@ add_action('init', function () {
             'singular_name' => 'Home banner',
             'add_new_item'  => 'Add new home banner',
             'edit_item'     => 'Edit home banner',
-            'all_items'     => 'All home banners',
+            'all_items'     => 'Banners',
         ],
         'public'              => false,
         'show_ui'             => true,
-        'show_in_menu'        => true,
+        // Under the "Home" menu (woodin-admin-menu.php); a menu of its own if that file is not installed.
+        'show_in_menu'        => function_exists('woodin_admin_parent') ? woodin_admin_parent('home') : true,
         'show_in_rest'        => false,
         'menu_icon'           => 'dashicons-format-gallery',
         'menu_position'       => 25,

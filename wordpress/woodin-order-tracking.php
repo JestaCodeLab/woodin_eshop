@@ -107,7 +107,8 @@ function woodin_send_status_email($order_id, $kind)
 
     $name    = $order->get_billing_first_name() ?: 'there';
     $number  = $order->get_id();
-    $track   = defined('WOODIN_TRACK_URL') ? WOODIN_TRACK_URL : 'https://www.woodinfashion.store/track';
+    // A WOODIN_TRACK_URL that still names the retired woodinfashion.store is ignored.
+    $track   = defined('WOODIN_TRACK_URL') && !preg_match('/(^|\.)woodinfashion\.store$/i', (string) wp_parse_url(WOODIN_TRACK_URL, PHP_URL_HOST)) ? WOODIN_TRACK_URL : 'https://woodinfashion.com/track';
     $trackUrl = add_query_arg('order', $number, $track);
     $code    = trim((string) $order->get_meta('woodin_tracking_number'));
 

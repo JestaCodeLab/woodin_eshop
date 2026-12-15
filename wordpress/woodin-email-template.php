@@ -7,7 +7,7 @@
  * INSTALL: upload to wp-content/mu-plugins/ next to the other woodin-*.php files. Nothing to activate.
  *
  * SETTINGS (optional, in wp-config.php):
- *   define('WOODIN_SHOP_URL', 'https://www.woodinfashion.store');   // where the eshop lives. The logo, the buttons and the footer link use it.
+ *   define('WOODIN_SHOP_URL', 'https://woodinfashion.com');   // where the eshop lives. The logo, the buttons and the footer link use it.
  *
  * The logo is loaded from {WOODIN_SHOP_URL}/brand/woodin-wordmark-white.png, so the eshop must be public for it to show.
  * Email clients ignore most modern CSS, so everything here is tables and inline styles on purpose.
@@ -17,19 +17,29 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-/** Eshop origin, no trailing slash. */
+/** Where the eshop lives now. Logos, buttons and links in every email are built from it. */
+const WOODIN_EMAIL_DEFAULT_SHOP = 'https://woodinfashion.com';
+
+/** True for addresses the eshop has moved away from (woodinfashion.store and its cms. / www. forms). */
+function woodin_email_retired_shop($url)
+{
+    $host = strtolower((string) wp_parse_url($url, PHP_URL_HOST));
+    return (bool) preg_match('/(^|\.)woodinfashion\.store$/', $host);
+}
+
+/** Eshop origin, no trailing slash. A wp-config.php setting that still names a retired address is ignored. */
 function woodin_email_shop_url()
 {
-    if (defined('WOODIN_SHOP_URL') && WOODIN_SHOP_URL) {
+    if (defined('WOODIN_SHOP_URL') && WOODIN_SHOP_URL && !woodin_email_retired_shop(WOODIN_SHOP_URL)) {
         return rtrim(WOODIN_SHOP_URL, '/');
     }
-    if (defined('WOODIN_TRACK_URL') && WOODIN_TRACK_URL) { // older setting from woodin-order-tracking.php
+    if (defined('WOODIN_TRACK_URL') && WOODIN_TRACK_URL && !woodin_email_retired_shop(WOODIN_TRACK_URL)) { // older setting from woodin-order-tracking.php
         $p = wp_parse_url(WOODIN_TRACK_URL);
         if (!empty($p['scheme']) && !empty($p['host'])) {
             return $p['scheme'] . '://' . $p['host'];
         }
     }
-    return 'https://www.woodinfashion.store';
+    return WOODIN_EMAIL_DEFAULT_SHOP;
 }
 
 // Brand colours (same tokens as the eshop).

@@ -9,7 +9,6 @@ import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
 import { formatMoney } from "@/lib/format";
 import { IMG, LOGO } from "@/lib/images";
-import { MAIN_LINKS } from "@/lib/links";
 import { METHODS, type MethodId, type ZoneId } from "@/lib/checkout-config";
 
 /**
@@ -383,7 +382,6 @@ export function CheckoutFlow({
             </dl>
             <div className="flex flex-wrap gap-2.5">
               <Button href="/shop" variant="primary" className="px-[30px] py-[18px]">Continue shopping</Button>
-              <Button href={MAIN_LINKS.home} variant="outline-brown" className="px-[30px] py-[17px]">Back to woodinfashion.com</Button>
             </div>
             <p className="m-0 font-display text-xl italic">Wear it, tag it — #WearWoodin</p>
           </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SearchX } from "lucide-react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -138,6 +139,9 @@ async function ShopContent({ searchParams }: { searchParams: PageProps<"/shop">[
             </>
           ) : (
             <div className="flex flex-col items-center gap-4 py-16 text-center">
+              <span aria-hidden="true" className="flex h-16 w-16 items-center justify-center rounded-full bg-sand text-brown">
+                <SearchX size={28} strokeWidth={1.3} />
+              </span>
               <span className="font-display text-[30px]">No pieces match</span>
               <p className="m-0 text-[19px] font-light text-body">Try removing a filter or searching for something else.</p>
               <Link href={`/shop${params.cat ? `?cat=${params.cat}` : ""}`} className="label-caps border border-brown px-7 py-4 text-brown no-underline">

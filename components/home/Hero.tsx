@@ -74,7 +74,7 @@ export async function Hero() {
   const builtIn = SLIDES.map((s) => (s.layout === "centered" ? { ...s, links: s.links.filter((l) => !SHOP_SECTIONS.some((sec) => hidden.includes(sec.key) && l.href === shopHref(sec.key))) } : s));
   const slides = custom && custom.length > 0 ? custom : builtIn;
   return (
-    <section aria-label="Featured collections" className="relative h-[680px] overflow-hidden bg-espresso md:h-[min(960px,100dvh)] md:min-h-[640px]">
+    <section aria-label="Featured collections" className="relative h-svh min-h-[560px] overflow-hidden bg-espresso">
       <h1 className="sr-only">Woodin shop: wax-print ready-to-wear and fabrics</h1>
       <HeroSlider slides={slides} />
       <div className="absolute inset-x-0 top-0 z-20">

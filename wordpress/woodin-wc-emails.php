@@ -19,7 +19,7 @@
  *   - Does NOT touch the wording. Edit each email's subject, heading and "additional content" in
  *     WooCommerce > Settings > Emails > (the email) as usual.
  *
- * SETTINGS (optional, wp-config.php): define('WOODIN_SHOP_URL', 'https://www.woodinfashion.store');
+ * SETTINGS (optional, wp-config.php): define('WOODIN_SHOP_URL', 'https://woodinfashion.com');
  *   The logo is loaded from {WOODIN_SHOP_URL}/brand/woodin-wordmark-brown.png, so the eshop must be public.
  *
  * NOTE: written against the standard WooCommerce email system (WC_Emails + email-styles.php). Test with a
@@ -36,7 +36,8 @@ function woodin_wc_emails_shop_url()
     if (function_exists('woodin_email_shop_url')) {
         return woodin_email_shop_url();
     }
-    return defined('WOODIN_SHOP_URL') && WOODIN_SHOP_URL ? rtrim(WOODIN_SHOP_URL, '/') : 'https://www.woodinfashion.store';
+    $set = defined('WOODIN_SHOP_URL') ? (string) WOODIN_SHOP_URL : '';
+    return $set && !preg_match('/(^|\.)woodinfashion\.store$/i', (string) wp_parse_url($set, PHP_URL_HOST)) ? rtrim($set, '/') : 'https://woodinfashion.com';
 }
 
 /** 1. Brand values for WooCommerce > Settings > Emails. */

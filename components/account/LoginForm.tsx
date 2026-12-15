@@ -13,7 +13,8 @@ const label = "label-caps tracking-[0.14em]";
 const CODE_LENGTH = 6;
 const RESEND_SECONDS = 45;
 
-type Mode = "login" | "register";
+export type AuthMode = "login" | "register";
+type Mode = AuthMode;
 
 /**
  * Only same-site paths. Browsers delete tabs and newlines inside a URL before parsing it, so
@@ -46,10 +47,9 @@ async function post(path: string, body: unknown): Promise<{ ok: boolean; message
 const PERKS = ["Follow every order, with Ghana Post tracking", "Keep favorites on any device", "Your bag is saved when you sign in", "Faster checkout with saved details"];
 
 /** Sign in or create an account: details, then the 6-digit code that was emailed. No password. */
-export function LoginForm({ enabled, siteKey }: { enabled: boolean; siteKey: string | null }) {
+export function LoginForm({ enabled, siteKey, mode, onModeChange }: { enabled: boolean; siteKey: string | null; mode: Mode; onModeChange: (mode: Mode) => void }) {
   const params = useSearchParams();
   const nextParam = params.get("next");
-  const [mode, setMode] = useState<Mode>(params.get("mode") === "register" ? "register" : "login");
   const [step, setStep] = useState<"details" | "code">("details");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -84,7 +84,7 @@ export function LoginForm({ enabled, siteKey }: { enabled: boolean; siteKey: str
   const register = mode === "register";
 
   function switchMode(next: Mode) {
-    setMode(next);
+    onModeChange(next);
     setError(null);
     setToken(null);
     setCaptchaKey((k) => k + 1);

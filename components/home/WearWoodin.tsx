@@ -3,7 +3,7 @@ import { INSTAGRAM_URL } from "@/lib/social";
 
 export function WearWoodin({ tiles }: { tiles: { img: string; pos: string }[] }) {
   return (
-    <section className="content-wrap py-16 md:py-[100px]">
+    <section className="content-wrap py-10 md:py-16">
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <h2 className="m-0 font-display text-[clamp(36px,5vw,58px)] font-normal italic leading-none">
           #WearWoodin

@@ -1,7 +1,7 @@
 /** Site-wide constants used by metadata, sitemap, robots and structured data. */
 
 /**
- * Canonical origin. Set NEXT_PUBLIC_SITE_URL=https://shop.woodinfashion.com in production.
+ * Canonical origin. Set NEXT_PUBLIC_SITE_URL=https://woodinfashion.com in production.
  * Falls back to Vercel's production URL, then to localhost for local work.
  */
 export const SITE_URL = (

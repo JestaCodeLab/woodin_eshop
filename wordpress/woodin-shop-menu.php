@@ -7,7 +7,7 @@
  * INSTALL: upload this file to wp-content/mu-plugins/ (same folder as the other woodin-*.php files).
  * Must-use plugins load automatically; there is nothing to activate.
  *
- * HOW STAFF USE IT: WordPress admin > Shop menu. Pick Automatic, Always show or Always hide for each item and save.
+ * HOW STAFF USE IT: WordPress admin > Shop > Menus. Pick Automatic, Always show or Always hide for each item and save.
  * A hidden item disappears from the header, the phone menu, the footer, the shop filters and the home page, and a link
  * to it sends visitors to the main shop. Changes appear within about 5 minutes.
  *   Automatic = Men, Women, Fabrics and T-Shirts hide when they have no products; Insights hides when there are no
@@ -50,7 +50,12 @@ function woodin_sm_get()
 }
 
 add_action('admin_menu', function () {
-    add_menu_page('Shop menu', 'Shop menu', 'edit_pages', 'woodin-shop-menu', 'woodin_sm_screen', 'dashicons-menu-alt3', 27);
+    if (function_exists('woodin_admin_parent')) {
+        // Under the "Shop" menu (woodin-admin-menu.php).
+        add_submenu_page(woodin_admin_parent('shop'), 'Shop menu', 'Menus', 'edit_pages', 'woodin-shop-menu', 'woodin_sm_screen');
+    } else {
+        add_menu_page('Shop menu', 'Shop menu', 'edit_pages', 'woodin-shop-menu', 'woodin_sm_screen', 'dashicons-menu-alt3', 27);
+    }
 });
 
 function woodin_sm_screen()
