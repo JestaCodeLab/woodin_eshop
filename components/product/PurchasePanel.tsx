@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFavorites } from "@/components/account/FavoritesProvider";
 import { useCart } from "@/components/cart/CartProvider";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
@@ -33,6 +33,9 @@ export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, th
   const { add, busy, error } = useCart();
   const { ids, toggle } = useFavorites();
   const wish = ids.has(productId);
+  const mainButton = useRef<HTMLButtonElement>(null);
+  const [mainVisible, setMainVisible] = useState(true);
+  const [footerVisible, setFooterVisible] = useState(false);
   const [size, setSize] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [addedMsg, setAddedMsg] = useState<string | null>(null);
@@ -63,6 +66,27 @@ export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, th
       : quantity > 1
         ? `Add ${quantity} to bag`
         : `Add to bag · ${shownPrice}`;
+
+  // Sticky bar (phones): shown while the real button is out of view, and hidden again once the footer is reached.
+  useEffect(() => {
+    const el = mainButton.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setMainVisible(e.isIntersecting), { threshold: 0.1 });
+    io.observe(el);
+    const footer = document.querySelector("footer");
+    const fo = footer ? new IntersectionObserver(([e]) => setFooterVisible(e.isIntersecting)) : null;
+    if (footer) fo?.observe(footer);
+    return () => {
+      io.disconnect();
+      fo?.disconnect();
+    };
+  }, []);
+
+  /** Needs a choice first (size / length)? The sticky button takes the shopper up to it instead of failing. */
+  function stickyAction() {
+    if (canAdd) return void onAdd();
+    document.querySelector<HTMLElement>("#option-label, #size-label")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 
   async function onAdd() {
     if (!canAdd) return;
@@ -193,6 +217,7 @@ export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, th
 
       <div className="flex gap-2.5">
         <button
+          ref={mainButton}
           type="button"
           onClick={onAdd}
           disabled={!canAdd || busy}
@@ -223,6 +248,24 @@ export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, th
         ) : null}
         {error ? <p className="m-0 text-[13px] text-lowstock">{error}</p> : null}
       </div>
+
+      {/* Phones only: the add-to-bag button stays within reach while the shopper reads on. */}
+      {!mainVisible && !footerVisible && inStock ? (
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-line bg-ivory px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_18px_rgba(26,18,14,0.1)] lg:hidden">
+          <div className="min-w-0 flex-1 leading-tight">
+            <span className="block truncate font-display text-[17px]">{title}</span>
+            <span className="text-[13px] text-muted">{shownPrice}{option ? ` · ${option.label}` : picked ? ` · ${picked.label}` : ""}</span>
+          </div>
+          <button
+            type="button"
+            onClick={stickyAction}
+            disabled={busy}
+            className="label-caps h-12 shrink-0 border-0 bg-brown px-6 tracking-[0.16em] text-ivory disabled:opacity-60"
+          >
+            {busy ? "Adding…" : canAdd ? "Add to bag" : needsOption ? "Choose length" : "Select size"}
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
