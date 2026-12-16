@@ -30,6 +30,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; key?: Menu
     title: "Stores",
     links: [
       { label: "Store locator", href: "/stores", key: "stores" },
+      { label: "About Woodin", href: "/about" },
       { label: "Wholesale enquiries", href: "#" },
     ],
   },
@@ -131,8 +132,8 @@ export async function Footer() {
             ))}
           </ul>
           <div className="flex flex-wrap gap-5">
-            <Link href="#" className="text-[#e9ded0] underline-offset-4 hover:underline">Terms &amp; Conditions</Link>
-            <Link href="#" className="text-[#e9ded0] underline-offset-4 hover:underline">Privacy Policy</Link>
+            <Link href="/terms" className="text-[#e9ded0] underline-offset-4 hover:underline">Terms &amp; Conditions</Link>
+            <Link href="/privacy" className="text-[#e9ded0] underline-offset-4 hover:underline">Privacy Policy</Link>
             <Link href="#" className="text-[#e9ded0] underline-offset-4 hover:underline">English / Français</Link>
           </div>
         </div>

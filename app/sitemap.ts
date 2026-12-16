@@ -21,6 +21,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(hidden.includes("insights") ? [] : [{ url: absoluteUrl("/insights"), changeFrequency: "weekly" as const, priority: 0.6 }]),
     ...(hidden.includes("stores") ? [] : [{ url: absoluteUrl("/stores"), changeFrequency: "monthly" as const, priority: 0.5 }]),
     { url: absoluteUrl("/returns"), changeFrequency: "yearly" as const, priority: 0.3 },
+    { url: absoluteUrl("/about"), changeFrequency: "yearly" as const, priority: 0.5 },
+    { url: absoluteUrl("/terms"), changeFrequency: "yearly" as const, priority: 0.2 },
+    { url: absoluteUrl("/privacy"), changeFrequency: "yearly" as const, priority: 0.2 },
   ];
 
   const products = (await safely(() => getSectionProducts())) ?? [];
