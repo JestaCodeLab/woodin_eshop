@@ -18,6 +18,8 @@ export interface ProductCardData {
   sizes: SizeOption[];
   /** Variable product: the card links to the product page to choose an option instead of adding straight away. */
   variable?: boolean;
+  /** Variable product whose options are priced differently (fabric 4 or 6 yards): the card says "From". */
+  fromPrice?: boolean;
   /** Model view shown on hover (fabrics only), see data/fabric-models.ts */
   hover?: { src: string; pos: string };
 }

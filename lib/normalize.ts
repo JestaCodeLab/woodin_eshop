@@ -142,7 +142,13 @@ function normalizeVariations(list: WCVariation[]): ProductVariation[] {
       inStock: v.stock_status !== "outofstock",
     });
   }
-  return out.sort((a, b) => (a.price.amount ?? 0) - (b.price.amount ?? 0));
+  // Cheapest first; options at the same price keep a natural order (S, M, L, XL, 2XL, 3XL; 4 yards before 6).
+  const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "XXL", "3XL", "XXXL", "4XL"];
+  const rank = (v: ProductVariation) => {
+    const i = SIZE_ORDER.indexOf(v.value.toUpperCase());
+    return i >= 0 ? i : Number.isFinite(Number(v.value)) ? Number(v.value) : 999;
+  };
+  return out.sort((a, b) => (a.price.amount ?? 0) - (b.price.amount ?? 0) || rank(a) - rank(b));
 }
 
 /** Only photos from the WordPress media library (https, /wp-content/uploads/) are accepted from the product data. */
@@ -227,6 +233,7 @@ export function toCardData(p: Product): ProductCardData {
     swatches: [],
     price: p.price.amount === null ? undefined : p.price.formatted,
     variable: p.variable || undefined,
+    fromPrice: p.variable && p.kind === "fabric" ? true : undefined,
     // Hover: the photo staff set in WordPress (Product > Hover image), else a fabric's own second photo (its model or folded shot).
     hover: p.hoverImage ? { src: p.hoverImage, pos: "50% 30%" } : p.modelView ? { src: p.modelView.src, pos: p.modelView.pos } : p.kind === "fabric" && p.images[1] ? { src: p.images[1].card, pos: "50% 30%" } : undefined,
   };

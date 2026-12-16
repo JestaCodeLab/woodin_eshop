@@ -43,6 +43,8 @@ export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, th
   // Variable product: start on the first option that can be bought.
   const [optionValue, setOptionValue] = useState<string | null>(() => options.find((o) => o.inStock)?.value ?? null);
   const option = options.find((o) => o.value === optionValue);
+  // "Length" for yards, otherwise the attribute's own name ("Size").
+  const optionTitle = /^(yards?|yardage|length)$/i.test(options[0]?.attribute ?? "") ? "Length" : (options[0]?.attribute ?? "Option");
   const needsOption = variable;
   const optionOk = !needsOption || (option !== undefined && option.inStock);
   const shownPrice = option ? option.priceLabel : priceLabel;
@@ -112,9 +114,9 @@ export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, th
         options.length > 0 ? (
           <div className="flex flex-col gap-2.5">
             <span id="option-label" className="label-caps tracking-[0.18em]">
-              Length · <span className="text-sm font-light normal-case tracking-[0.06em]">{option?.label ?? "choose"}</span>
+              {optionTitle} · <span className="text-sm font-light normal-case tracking-[0.06em]">{option?.label ?? "choose"}</span>
             </span>
-            <div role="radiogroup" aria-labelledby="option-label" className="grid grid-cols-2 gap-2.5">
+            <div role="radiogroup" aria-labelledby="option-label" className={`grid gap-2.5 ${options.length > 2 ? "grid-cols-3" : "grid-cols-2"}`}>
               {options.map((o) => {
                 const on = optionValue === o.value;
                 return (
@@ -144,7 +146,7 @@ export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, th
             </div>
           </div>
         ) : (
-          <p className="m-0 text-sm text-lowstock">This fabric cannot be ordered online right now. Please check again soon.</p>
+          <p className="m-0 text-sm text-lowstock">This item cannot be ordered online right now. Please check again soon.</p>
         )
       ) : null}
 
@@ -273,7 +275,7 @@ export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, th
             disabled={busy}
             className="label-caps h-12 shrink-0 border-0 bg-brown px-6 tracking-[0.16em] text-ivory disabled:opacity-60"
           >
-            {busy ? "Adding…" : canAdd ? "Add to bag" : needsOption ? "Choose length" : "Select size"}
+            {busy ? "Adding…" : canAdd ? "Add to bag" : needsOption ? `Choose ${optionTitle.toLowerCase()}` : "Select size"}
           </button>
         </div>
       ) : null}

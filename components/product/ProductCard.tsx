@@ -54,7 +54,7 @@ export function ProductCard({
       <Link href={href} className="flex flex-col gap-1 text-ink no-underline">
         <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted">{cat}</span>
         <span className="font-display text-[18px] leading-[1.2] md:text-[21px]">{title}</span>
-        <span className="text-[15px]">{product.price ? `${product.variable ? "From " : ""}${product.price}` : PRICE_PLACEHOLDER}</span>
+        <span className="text-[15px]">{product.price ? `${product.variable && product.fromPrice ? "From " : ""}${product.price}` : PRICE_PLACEHOLDER}</span>
       </Link>
 
       {swatches.length > 0 ? (

@@ -121,7 +121,8 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
   const yards = product.yards ?? defaultFabricYards();
 
   const section = sectionOf(product);
-  const sizes = sizeOptionsFor(product);
+  // Real options from WordPress (a T-shirt's sizes, a fabric's yards) replace the demo size picker.
+  const sizes = product.variable ? [] : sizeOptionsFor(product);
 
   const url = absoluteUrl(`/product/${product.slug}`);
   const crumbs = [
@@ -184,7 +185,7 @@ async function ProductContent({ params }: { params: PageProps<"/product/[slug]">
               <span className="text-[13px] text-muted">
                 {product.categoryLabel} · {product.sku ? `Code ${product.sku}` : null}
               </span>
-              <span className="mt-1.5 text-2xl font-light">{product.variations.length > 1 ? `From ${product.variations[0].price.formatted}` : product.price.formatted}</span>
+              <span className="mt-1.5 text-2xl font-light">{product.variations.length > 1 && product.variations[0].price.amount !== product.variations[product.variations.length - 1].price.amount ? `From ${product.variations[0].price.formatted}` : product.variations[0]?.price.formatted ?? product.price.formatted}</span>
             </div>
 
             <PurchasePanel
