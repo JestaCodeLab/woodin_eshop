@@ -56,8 +56,8 @@ function ancestorChain(cat: Category, byId: Map<number, Category>): Category[] {
 function cleanTitle(rawName: string, kind: ProductKind, leaf: Category | null): string {
   const name = decodeEntities(rawName).replace(/\s+/g, " ").trim();
 
-  // Fabric codes like "83000A-3" become "Tendresse De Woodin · 83000A-3".
-  if (kind === "fabric" && /\d/.test(name) && /^[0-9A-Za-z-]+$/.test(name) && leaf) {
+  // A bare fabric code like "83000A-3" becomes "Tendresse De Woodin · 83000A-3". A named product ("BASSAM-23617-02") keeps its name.
+  if (kind === "fabric" && /^\d[0-9A-Za-z-]*$/.test(name) && leaf) {
     return `${leaf.name} · ${name}`;
   }
 

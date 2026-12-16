@@ -195,10 +195,21 @@ export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, th
           ) : null}
         </div>
       ) : variable ? null : (
-        <p className="m-0 text-sm font-light text-muted">Sold by the piece{yardsLabel ? ` · ${yardsLabel}` : ""}</p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          {yardsLabel ? (
+            <span className="inline-flex items-center gap-2 bg-brown px-3.5 py-2 text-[15px] font-medium text-ivory">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="8" width="20" height="8" rx="1" />
+                <path d="M6 8v3M10 8v4M14 8v3M18 8v4" />
+              </svg>
+              {yardsLabel}
+            </span>
+          ) : null}
+          <span className="text-[15px] text-body">Sold by the piece</span>
+        </div>
       )}
 
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center gap-5">
         <span id="qty-label" className="label-caps tracking-[0.18em]">
           Quantity
         </span>

@@ -90,6 +90,16 @@
 /* -------------------------------------------------------------------------
    Logo loader animations (components/ui/LogoLoader.tsx, components/layout/PageLoader.tsx)
    ------------------------------------------------------------------------- */
+/* The "W" shown behind a loading photo: light grey, always visible, never full strength. */
+@keyframes woodin-ghost {
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+  50% {
+    opacity: 0.32;
+  }
+}
 @keyframes woodin-pulse {
   0%,
   100% {
