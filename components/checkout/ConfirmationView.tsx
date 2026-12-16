@@ -92,6 +92,8 @@ export function ConfirmationView() {
     return (
       <Message title="Still confirming" body={view.message}>
         <Button onClick={() => window.location.reload()} variant="primary">Check again</Button>
+        <Button href="/checkout" variant="outline-brown">Try payment again</Button>
+        <Button href="/cart" variant="outline-brown">Back to bag</Button>
       </Message>
     );
   }
