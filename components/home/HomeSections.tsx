@@ -41,17 +41,17 @@ export async function NewInSection() {
   ]);
   const fabrics = fabricsPool && { items: shuffled(fabricsPool.items).slice(0, 4) };
   const rtw = rtwPool && { items: shuffled(rtwPool.items).slice(0, 4) };
-  // Fabrics is the default (first) tab. If one list fails to load, show the other alone.
+  // Ready to wear is the default (first) tab. If one list fails to load, show the other alone.
   const tabs = [
-    fabrics?.items.length && {
-      id: "fabrics",
-      label: "Fabrics",
-      products: fabrics.items.map(toCardData),
-    },
     rtw?.items.length && {
       id: "rtw",
       label: "Ready to wear",
       products: rtw.items.map(toCardData),
+    },
+    fabrics?.items.length && {
+      id: "fabrics",
+      label: "Fabrics",
+      products: fabrics.items.map(toCardData),
     },
   ].filter((t): t is NewInTab => !!t);
   if (tabs.length === 0) return null;
