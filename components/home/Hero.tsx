@@ -75,7 +75,7 @@ export async function Hero() {
   const slides = custom && custom.length > 0 ? custom : builtIn;
   return (
     <section aria-label="Featured collections" className="relative h-svh min-h-[560px] overflow-hidden bg-espresso">
-      <h1 className="sr-only">Woodin shop: wax-print ready-to-wear and fabrics</h1>
+      <h1 className="sr-only">Woodin: prints, ready-to-wear and fabrics</h1>
       <HeroSlider slides={slides} />
       <div className="absolute inset-x-0 top-0 z-20">
         <Header variant="overlay" />

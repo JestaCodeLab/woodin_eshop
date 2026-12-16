@@ -11,10 +11,10 @@ export const SITE_URL = (
 
 export const SITE_NAME = "Woodin";
 
-export const DEFAULT_TITLE = "Woodin Shop | Wax-print ready-to-wear & fabrics";
+export const DEFAULT_TITLE = "Woodin Shop | Prints, ready-to-wear & fabrics";
 
 export const DEFAULT_DESCRIPTION =
-  "Shop Woodin wax-print ready-to-wear and fabrics online. Pay with MTN MoMo, Telecel Cash, AT Money or card, and collect free in a Woodin store.";
+  "Shop Woodin prints, ready-to-wear and fabrics online. Pay with MTN MoMo, Telecel Cash, AT Money or card, and collect free in a Woodin store.";
 
 export const absoluteUrl = (path: string) => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 

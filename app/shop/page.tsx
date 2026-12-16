@@ -21,10 +21,10 @@ import { getHiddenMenu } from "@/lib/shop-menu";
 import { getCategories } from "@/lib/woocommerce";
 
 const SECTION_SEO = {
-  men: { title: "Men's wear", description: "Shop Woodin men's wear: wax-print shirts, polos and tees. Pay with MTN MoMo, Telecel Cash, AT Money or card." },
-  women: { title: "Women's wear", description: "Shop Woodin women's wear: wax-print dresses, tops, trousers and skirts. Pay with MoMo or card, collect free in store." },
-  tshirts: { title: "T-Shirts", description: "Shop Woodin wax-print T-shirts. Pay with MTN MoMo, Telecel Cash, AT Money or card." },
-  fabrics: { title: "Wax-print fabrics", description: "Shop Woodin wax-print fabrics by the piece. Choose your print online and collect free in a Woodin store." },
+  men: { title: "Men's wear", description: "Shop Woodin men's wear: printed shirts, polos and tees. Pay with MTN MoMo, Telecel Cash, AT Money or card." },
+  women: { title: "Women's wear", description: "Shop Woodin women's wear: printed dresses, tops, trousers and skirts. Pay with MoMo or card, collect free in store." },
+  tshirts: { title: "T-Shirts", description: "Shop Woodin printed T-shirts. Pay with MTN MoMo, Telecel Cash, AT Money or card." },
+  fabrics: { title: "Print fabrics", description: "Shop Woodin print fabrics by the piece. Choose your print online and collect free in a Woodin store." },
 } as const;
 
 /**
@@ -35,7 +35,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/shop">): Pr
   const p = parseShopParams(await searchParams);
   const seo = p.cat ? SECTION_SEO[p.cat as keyof typeof SECTION_SEO] : undefined;
   const title = seo?.title ?? "Shop all";
-  const description = seo?.description ?? "Shop all Woodin wax-print ready-to-wear and fabrics. Pay with MTN MoMo, Telecel Cash, AT Money or card.";
+  const description = seo?.description ?? "Shop all Woodin prints, ready-to-wear and fabrics. Pay with MTN MoMo, Telecel Cash, AT Money or card.";
   const filtered = Boolean(p.q || p.type || p.ft || p.min !== undefined || p.max !== undefined || p.stock || p.sort !== "featured");
   const canonical = `/shop${shopQuery(p, { type: undefined, ft: undefined, q: undefined, min: undefined, max: undefined, stock: undefined, sort: undefined })}`;
 
@@ -51,7 +51,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/shop">): Pr
       title: `${title} · Woodin`,
       description,
       url: canonical,
-      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: "Woodin: wax-print ready-to-wear and fabrics" }],
+      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: "Woodin: prints, ready-to-wear and fabrics" }],
     },
     robots: filtered ? { index: false, follow: true } : undefined,
   };

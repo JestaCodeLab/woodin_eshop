@@ -28,14 +28,14 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
 
   // A real price in the snippet lifts clicks; demo prices are placeholders and are never published.
   const price = product.price.amount !== null && !product.price.isDemo ? `${product.variations.length > 1 ? "From " : ""}${product.variations.length > 1 ? product.variations[0].price.formatted : product.price.formatted}. ` : "";
-  const what = product.kind === "fabric" ? "Woodin wax-print fabric" : "Woodin wax-print";
+  const what = product.kind === "fabric" ? "Woodin print fabric" : "Woodin ready-to-wear";
   const description = clip(
     `${product.title}: ${what}, ${product.categoryLabel}. ${price}${product.shortDescription || "Pay with Mobile Money or card, and collect free in a Woodin store."}`,
   );
   const canonical = `/product/${product.slug}`;
-  const images = product.images[0] ? [{ url: product.images[0].src, alt: product.images[0].alt }] : [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: "Woodin: wax-print ready-to-wear and fabrics" }];
+  const images = product.images[0] ? [{ url: product.images[0].src, alt: product.images[0].alt }] : [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: "Woodin: prints, ready-to-wear and fabrics" }];
   return {
-    title: product.kind === "fabric" ? `${product.title} wax-print fabric` : product.title,
+    title: product.kind === "fabric" ? `${product.title} print fabric` : product.title,
     description,
     alternates: { canonical },
     openGraph: { type: "website", siteName: SITE_NAME, locale: "en_GH", title: `${product.title} · Woodin`, description, url: canonical, images },
@@ -52,7 +52,7 @@ function sectionOf(p: Product): ShopSectionKey | null {
 
 function panelsFor(p: Product): AccordionItem[] {
   const items: AccordionItem[] = [
-    { title: "Description", body: p.description || (p.kind === "fabric" ? "Woodin wax-print fabric, sold by the piece. Have it tailored your way." : "Woodin wax-print ready-to-wear, designed for those who wear their identity with confidence.") },
+    { title: "Description", body: p.description || (p.kind === "fabric" ? "Woodin print fabric, sold by the piece. Have it tailored your way." : "Woodin ready-to-wear, designed for those who wear their identity with confidence.") },
     { title: "Fabric & care", body: <FabricCare /> },
     {
       title: "Delivery & returns",

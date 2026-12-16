@@ -468,7 +468,7 @@ function woodin_push_screen()
         <form method="post" style="max-width:560px">
             <?php wp_nonce_field('woodin_push_send'); ?>
             <p><label><strong>Title</strong><br><input type="text" name="push_title" maxlength="80" class="regular-text" style="width:100%" placeholder="New prints are in" required></label></p>
-            <p><label><strong>Message</strong><br><textarea name="push_body" maxlength="240" rows="3" style="width:100%" placeholder="Fresh wax prints just landed. Tap to see them." required></textarea></label></p>
+            <p><label><strong>Message</strong><br><textarea name="push_body" maxlength="240" rows="3" style="width:100%" placeholder="Fresh prints just landed. Tap to see them." required></textarea></label></p>
             <p><label><strong>Page to open</strong> (optional)<br><input type="url" name="push_url" class="regular-text" style="width:100%" placeholder="<?php echo esc_attr(woodin_push_shop_url()); ?>/shop?section=fabrics"></label><br>
             <span class="description">Leave empty to open the home page. Only the address path is used, so it always opens the shop.</span></p>
             <p><button type="submit" name="woodin_push_send" value="1" class="button button-primary">Send now</button></p>

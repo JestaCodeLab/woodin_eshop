@@ -90,7 +90,7 @@ export async function Footer() {
             className="h-auto w-[150px]"
           />
           <p className="m-0 max-w-[300px] text-sm font-light leading-[1.7]">
-            Wax prints and ready-to-wear designed for those who wear their identity with confidence.
+            Prints and ready-to-wear designed for those who wear their identity with confidence.
           </p>
           <div className="flex gap-1">
             {SOCIAL_LINKS.map((l) => (

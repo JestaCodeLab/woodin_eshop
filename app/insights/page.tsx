@@ -45,7 +45,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
       title: "Insights · Woodin",
       description: DESCRIPTION,
       url: canonical,
-      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: "Woodin: wax-print ready-to-wear and fabrics" }],
+      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: "Woodin: prints, ready-to-wear and fabrics" }],
     },
   };
 }
