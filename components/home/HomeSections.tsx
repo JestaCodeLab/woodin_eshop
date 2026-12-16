@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import type { FabricTile } from "@/components/home/fabrics-types";
 import { FabricsBand } from "@/components/home/FabricsBand";
 import { NewIn } from "@/components/home/NewIn";
@@ -16,12 +17,30 @@ import { getProductBySku, getProducts } from "@/lib/woocommerce";
  * section renders nothing and the rest of the page still loads.
  */
 
+/** Fisher-Yates: a fresh random order on every call. */
+function shuffled<T>(list: T[]): T[] {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/**
+ * "New in": four products per tab, picked at random from the newest ones and shuffled again on every page load.
+ * The pool is the 6 newest fabrics (the fabrics row further down starts at the 7th, so nothing repeats) and the 8 newest garments.
+ * `connection()` makes just this section render per request (the product data underneath stays cached for 5 minutes).
+ */
 export async function NewInSection() {
+  await connection();
   const hidden = await getHiddenMenu();
-  const [fabrics, rtw] = await Promise.all([
-    hidden.includes("fabrics") ? null : safely(() => getProducts({ category: "fabrics", perPage: 4 })),
-    safely(() => getProducts({ category: "ready-to-wear", perPage: 4 })),
+  const [fabricsPool, rtwPool] = await Promise.all([
+    hidden.includes("fabrics") ? null : safely(() => getProducts({ category: "fabrics", perPage: 6 })),
+    safely(() => getProducts({ category: "ready-to-wear", perPage: 8 })),
   ]);
+  const fabrics = fabricsPool && { items: shuffled(fabricsPool.items).slice(0, 4) };
+  const rtw = rtwPool && { items: shuffled(rtwPool.items).slice(0, 4) };
   // Fabrics is the default (first) tab. If one list fails to load, show the other alone.
   const tabs = [
     fabrics?.items.length && {
