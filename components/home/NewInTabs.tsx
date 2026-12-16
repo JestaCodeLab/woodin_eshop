@@ -31,7 +31,7 @@ export function NewInTabs({ tabs }: { tabs: NewInTab[] }) {
   };
 
   return (
-    <section className="content-wrap pb-16 md:pb-[110px]">
+    <section className="content-wrap pb-10 md:pb-16">
       <div className="mb-9 flex flex-wrap items-end justify-between gap-x-4 gap-y-5">
         <div className="flex flex-col gap-2.5">
           <Eyebrow>{t("Just landed")}</Eyebrow>

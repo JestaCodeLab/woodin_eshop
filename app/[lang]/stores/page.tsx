@@ -3,11 +3,13 @@ import Image from "next/image";
 import { Header } from "@/components/layout/Header";
 import { StoreLocator } from "@/components/stores/StoreLocator";
 import { Button } from "@/components/ui/Button";
-import { alternatesFor } from "@/lib/i18n/config";
+import { alternatesFor, localizeHref } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { IMG } from "@/lib/images";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { absoluteUrl } from "@/lib/site";
+import { redirect } from "next/navigation";
+import { getHiddenMenu } from "@/lib/shop-menu";
 import { getStores } from "@/lib/stores";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,7 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function StoresPage() {
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
+  if ((await getHiddenMenu()).includes("stores")) redirect(localizeHref("/", locale));
   const stores = getStores();
   // Structured data only for real stores (the placeholder list uses "[Store name]").
   const real = stores.filter((s) => !s.name.includes("["));

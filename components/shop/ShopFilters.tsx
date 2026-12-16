@@ -4,6 +4,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { localizeHref } from "@/lib/i18n/config";
 import { translateLabel } from "@/lib/i18n/translate";
 import { SHOP_SECTIONS } from "@/lib/links";
+import type { MenuKey } from "@/lib/shop-menu";
 
 interface Props {
   params: ShopParams;
@@ -12,6 +13,8 @@ interface Props {
   /** Product counts per section from the WooCommerce category tree. */
   sectionCounts: Record<string, number>;
   allCount: number;
+  /** Sections staff hid in WordPress (Shop menu). */
+  hidden?: MenuKey[];
   /** Unique prefix so the filter panel can be rendered twice (desktop + mobile) without duplicate ids. */
   idPrefix: string;
 }
@@ -20,7 +23,7 @@ const heading = "label-caps tracking-[0.2em]";
 const block = "flex flex-col gap-2.5 border-b border-line py-5";
 
 /** Filter panel: plain links and a GET form, so it works without JavaScript. */
-export async function ShopFilters({ params, types, fabricTypes, sectionCounts, allCount, idPrefix }: Props) {
+export async function ShopFilters({ params, types, fabricTypes, sectionCounts, allCount, idPrefix, hidden = [] }: Props) {
   const { t, locale } = await getI18n();
   const link = (active: boolean) =>
     `flex min-h-8 items-center justify-between gap-3 text-[17px] no-underline ${active ? "font-medium text-brown" : "font-light text-ink"}`;
@@ -37,10 +40,10 @@ export async function ShopFilters({ params, types, fabricTypes, sectionCounts, a
               {t("All")} <span className="text-[13px] text-muted">{allCount}</span>
             </Link>
           </li>
-          {SHOP_SECTIONS.map((s) => (
+          {SHOP_SECTIONS.filter((s) => !hidden.includes(s.key)).map((s) => (
             <li key={s.key}>
               <Link
-                href={`/shop${shopQuery({ ...params, cat: s.key }, { type: undefined, page: 1 })}`}
+                href={`/shop${shopQuery({ ...params, cat: s.key }, { type: undefined, ft: undefined, page: 1 })}`}
                 aria-current={params.cat === s.key ? "true" : undefined}
                 className={link(params.cat === s.key)}
               >
@@ -80,13 +83,28 @@ export async function ShopFilters({ params, types, fabricTypes, sectionCounts, a
           <span id={`${idPrefix}-fabric-type`} className={heading}>
             {t("Types")}
           </span>
-          {/* Not linked yet: shown with counts from the CMS product tags. */}
           <ul aria-labelledby={`${idPrefix}-fabric-type`} className="m-0 flex list-none flex-col p-0">
-            {fabricTypes.map((f) => (
-              <li key={f.key} className="flex min-h-8 items-center justify-between gap-3 text-[17px] font-light text-ink">
-                {t(f.label)} <span className="text-[13px] text-muted">{f.count}</span>
-              </li>
-            ))}
+            {fabricTypes.map((f) => {
+              const active = params.ft === f.key;
+              return (
+                <li key={f.key}>
+                  {f.count === 0 && !active ? (
+                    // Nothing in this type yet: shown, but not a dead link.
+                    <span className="flex min-h-8 items-center justify-between gap-3 text-[17px] font-light text-muted">
+                      {t(f.label)} <span className="text-[13px]">0</span>
+                    </span>
+                  ) : (
+                    <Link
+                      href={`/shop${shopQuery(params, { ft: active ? undefined : f.key, page: 1 })}`}
+                      aria-current={active ? "true" : undefined}
+                      className={link(active)}
+                    >
+                      {t(f.label)} <span className="text-[13px] text-muted">{f.count}</span>
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
       ) : null}
@@ -94,6 +112,7 @@ export async function ShopFilters({ params, types, fabricTypes, sectionCounts, a
       <form action={localizeHref("/shop", locale)} method="get" className="flex flex-col">
         {params.cat ? <input type="hidden" name="cat" value={params.cat} /> : null}
         {params.type ? <input type="hidden" name="type" value={params.type} /> : null}
+        {params.ft ? <input type="hidden" name="ft" value={params.ft} /> : null}
         {params.sort !== "featured" ? <input type="hidden" name="sort" value={params.sort} /> : null}
 
         <div className={block}>

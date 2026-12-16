@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { DM_Serif_Display, Jost } from "next/font/google";
 import { notFound } from "next/navigation";
 import Script from "next/script";
+import { Suspense } from "react";
+import { PwaPrompts } from "@/components/pwa/PwaPrompts";
 import { FavoritesProvider } from "@/components/account/FavoritesProvider";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
@@ -9,9 +11,10 @@ import { WelcomeModal } from "@/components/i18n/WelcomeModal";
 import { Footer } from "@/components/layout/Footer";
 import { PageLoader } from "@/components/layout/PageLoader";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { accountsEnabled } from "@/lib/auth";
 import { LOCALES, OG_LOCALE } from "@/lib/i18n/config";
-import { dictFor, getI18n } from "@/lib/i18n/server";
-import { MAIN_LINKS } from "@/lib/links";
+import { getI18n, getFrenchDict } from "@/lib/i18n/server";
+import { turnstileSiteKey } from "@/lib/turnstile";
 import { SOCIAL_LINKS } from "@/lib/social";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
 import "../globals.css";
@@ -46,6 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t(DEFAULT_DESCRIPTION),
     applicationName: "Woodin Shop",
     // Pages set their own canonical URL. Title/description for link previews flow in from each page.
+    appleWebApp: { capable: true, title: "Woodin", statusBarStyle: "default" },
     openGraph: { type: "website", siteName: SITE_NAME, locale: OG_LOCALE[locale] },
     twitter: { card: "summary_large_image" },
     formatDetection: { telephone: false },
@@ -60,7 +64,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!(LOCALES as readonly string[]).includes(lang)) notFound();
-  const { locale, dict, settings, overrides } = await getI18n();
+  const { locale, dict, settings } = await getI18n();
   return (
     <html lang={locale} className={`${displayFont.variable} ${jost.variable}`}>
       <body className="flex min-h-dvh flex-col bg-ivory font-text text-ink">
@@ -73,7 +77,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
                 "@id": absoluteUrl("/#organization"),
                 name: SITE_NAME,
                 alternateName: "Woodin Le créateur",
-                url: MAIN_LINKS.home,
+                url: SITE_URL,
                 logo: absoluteUrl("/icon-512.png"),
                 sameAs: SOCIAL_LINKS.map((l) => l.href),
               },
@@ -98,12 +102,15 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <I18nProvider locale={locale} dict={dict} french={settings.french}>
           <PageLoader />
           <CartProvider>
-            <FavoritesProvider>
+            <FavoritesProvider authEnabled={accountsEnabled()} siteKey={turnstileSiteKey()}>
               <div className="flex-1">{children}</div>
               <Footer />
+              <Suspense fallback={null}>
+                <PwaPrompts />
+              </Suspense>
             </FavoritesProvider>
           </CartProvider>
-          {settings.french && settings.welcome ? <WelcomeModal dicts={{ en: dictFor("en", overrides), fr: dictFor("fr", overrides) }} /> : null}
+          {settings.french && settings.welcome ? <WelcomeModal dicts={{ en: {}, fr: await getFrenchDict() }} /> : null}
         </I18nProvider>
       </body>
     </html>

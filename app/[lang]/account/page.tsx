@@ -5,6 +5,7 @@ import { CoverImage } from "@/components/ui/CoverImage";
 import { Button } from "@/components/ui/Button";
 import { requireSession } from "@/lib/account";
 import { toAccountOrder } from "@/lib/account-orders";
+import { PushToggle } from "@/components/pwa/PushToggle";
 import { PhoneVerification } from "@/components/account/PhoneVerification";
 import { getI18n } from "@/lib/i18n/server";
 import { getAddresses, getCustomer, getFavorites, listOrders, phoneState } from "@/lib/customers";
@@ -70,6 +71,8 @@ export default async function AccountOverview() {
         {saved.length === 0 ? <EmptyHint /> : null}
         <CardGrid cards={preview} />
       </section>
+
+      <PushToggle />
 
       <section aria-label={t("Default address")} className="flex max-w-[460px] flex-col gap-2.5 border border-line bg-white p-[26px]">
         <div className="flex items-center justify-between">

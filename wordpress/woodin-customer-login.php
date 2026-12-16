@@ -442,7 +442,7 @@ add_action('rest_api_init', function () {
                 $shop = function_exists('woodin_email_shop_url') ? woodin_email_shop_url() : home_url();
                 $first = trim((string) $user->first_name) ?: 'there';
                 $plain = "Welcome to Woodin, {$first}. Your account is ready.\n\n"
-                    . "With it you can follow every order with Ghana Post tracking, keep your favourites on any device and check out faster with saved details.\n\n"
+                    . "With it you can follow every order with tracking, keep your favourites on any device and check out faster with saved details.\n\n"
                     . "Start shopping: {$shop}/shop\n\nYou sign in with a code we email you, so there is no password to remember.\n";
                 woodin_login_mail($user->user_email, 'Welcome to Woodin', [
                     'preheader' => 'Your Woodin account is ready.',
@@ -450,7 +450,7 @@ add_action('rest_api_init', function () {
                     'heading'   => "Welcome to Woodin, {$first}",
                     'intro'     => 'Your account is ready. Here is what you can do with it:',
                     'body_html' => function_exists('woodin_email_list') ? woodin_email_list([
-                        'Follow every order, with Ghana Post tracking',
+                        'Follow every order with tracking',
                         'Keep your favourites on any device',
                         'Check out faster with your saved details',
                     ]) : '',

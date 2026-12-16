@@ -16,6 +16,10 @@ export interface ProductCardData {
   inStock: boolean;
   /** Demo size availability for the quick-add picker; empty = add straight away (fabrics). */
   sizes: SizeOption[];
+  /** Variable product: the card links to the product page to choose an option instead of adding straight away. */
+  variable?: boolean;
+  /** Variable product whose options are priced differently (fabric 4 or 6 yards): the card says "From". */
+  fromPrice?: boolean;
   /** Model view shown on hover (fabrics only), see data/fabric-models.ts */
   hover?: { src: string; pos: string };
 }
@@ -56,6 +60,8 @@ export interface WCProduct {
   slug: string;
   sku: string;
   type: string;
+  /** Added by wordpress/woodin-product-hover.php: extensions.woodin.hover = the hover photo set on the product ("" = none). */
+  extensions?: { woodin?: { hover?: string } };
   permalink: string;
   short_description: string;
   description: string;
@@ -75,6 +81,14 @@ export interface WCProduct {
     terms: { id: number; name: string; slug: string }[];
   }[];
   variations: { id: number; attributes: { name: string; value: string }[] }[];
+}
+
+/** wc/v3 product variation (authenticated REST), only what we read. */
+export interface WCVariation {
+  id: number;
+  price: string;
+  stock_status: "instock" | "outofstock" | "onbackorder";
+  attributes: { name: string; option: string }[];
 }
 
 export interface WCCategory {
@@ -116,6 +130,20 @@ export interface ProductImage {
   alt: string;
 }
 
+/** One buyable option of a variable product, e.g. a fabric sold as 4 yards or 6 yards. */
+export interface ProductVariation {
+  /** WooCommerce variation id: goes on the order so stock and reports use the right option. */
+  id: number;
+  /** Attribute name in WordPress, e.g. "Yards". */
+  attribute: string;
+  /** Attribute value as WordPress holds it, e.g. "6". Sent with the cart line. */
+  value: string;
+  /** What the customer reads, e.g. "6 yards". */
+  label: string;
+  price: Price;
+  inStock: boolean;
+}
+
 export type ProductKind = "rtw" | "fabric" | "other";
 
 export interface Product {
@@ -142,6 +170,14 @@ export interface Product {
   lowStock: number | null;
   description: string;
   shortDescription: string;
+  /** True for a WooCommerce "variable" product (the customer picks an option, e.g. 4 or 6 yards). */
+  variable: boolean;
+  /** Options of a variable product, cheapest first. Empty when it is not variable (or they could not be read). */
+  variations: ProductVariation[];
+  /** Photo staff chose in WordPress (Product > Hover image) to show on hover in the shop. Undefined = use the second photo. */
+  hoverImage?: string;
+  /** Fabrics: length of the piece in yards (WooCommerce attribute "Yards" or "Length"), when set. */
+  yards?: number;
   badge?: string;
   /** Crop for the first image on cards. */
   pos: string;

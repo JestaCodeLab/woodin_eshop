@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FeaturedLooks } from "@/components/home/FeaturedLooks";
 import { Hero } from "@/components/home/Hero";
-import { FabricsSection, NewInSection, ShopTheLookSection, WomenSection } from "@/components/home/HomeSections";
+import { FabricsProductsSection, FabricsSection, MenSection, NewInSection, ShopTheLookSection } from "@/components/home/HomeSections";
 import { ServicesRow } from "@/components/home/ServicesRow";
 import { WearWoodin } from "@/components/home/WearWoodin";
 import { SERVICES, WEAR_WOODIN_TILES } from "@/data/home";
@@ -20,21 +20,28 @@ export default function HomePage() {
   return (
     <main>
       <Hero />
-      <div className="pt-16 md:pt-24">
-        <Suspense fallback={<Reserve h="h-[640px]" />}>
+      <div className="pt-10 md:pt-14">
+        <Suspense fallback={<Reserve h="h-[600px]" />}>
           <NewInSection />
         </Suspense>
       </div>
-      <FeaturedLooks />
-      <Suspense fallback={<Reserve h="h-[1000px]" />}>
-        <WomenSection />
+      <Suspense fallback={<Reserve h="h-[1100px]" />}>
+        <FeaturedLooks />
       </Suspense>
-      <Suspense fallback={<Reserve h="h-[760px] bg-sand" />}>
+      <Suspense fallback={<Reserve h="h-[960px]" />}>
+        <FabricsProductsSection />
+      </Suspense>
+      <Suspense fallback={<Reserve h="h-[680px] bg-sand" />}>
         <ShopTheLookSection />
       </Suspense>
-      <Suspense fallback={<Reserve h="h-[560px] bg-brown" />}>
+      <Suspense fallback={<Reserve h="h-[680px] bg-brown" />}>
         <FabricsSection />
       </Suspense>
+      <div className="pt-10 md:pt-16">
+        <Suspense fallback={<Reserve h="h-[960px]" />}>
+          <MenSection />
+        </Suspense>
+      </div>
       <ServicesRow services={SERVICES} />
       <WearWoodin tiles={WEAR_WOODIN_TILES} />
     </main>

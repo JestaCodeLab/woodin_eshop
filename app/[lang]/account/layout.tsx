@@ -9,6 +9,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { DATE_LOCALE } from "@/lib/i18n/config";
 import { isOnTheWay } from "@/lib/account-orders";
 import { customerNames, getAddresses, getCustomer, getFavorites, listOrders, memberSince } from "@/lib/customers";
+import { LogoLoader } from "@/components/ui/LogoLoader";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -92,7 +93,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
     <>
       <Header />
       <main>
-        <Suspense fallback={<div aria-busy="true" className="content-wrap py-16"><div className="h-96 animate-pulse bg-sand" /></div>}>
+        <Suspense fallback={<LogoLoader label="Loading" className="min-h-[calc(100svh-190px)]" />}>
           <AccountShell>{children}</AccountShell>
         </Suspense>
       </main>

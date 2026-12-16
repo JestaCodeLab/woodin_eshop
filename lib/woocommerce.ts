@@ -8,7 +8,10 @@ import type {
   ProductQuery,
   WCCategory,
   WCProduct,
+  WCVariation,
 } from "./types";
+import { wc } from "./orders";
+import { ordersConfigured } from "./payments-config";
 
 /**
  * Read-only catalogue client for the WooCommerce Store API.
@@ -66,8 +69,8 @@ async function getJson<T>(url: string): Promise<{ data: T; total: number; totalP
 }
 
 /** Only what the UI reads. Trims the Store API payload by ~40% (descriptions, attributes, links…). */
-const LIST_FIELDS = "id,name,slug,sku,permalink,short_description,prices,images,categories,tags,is_in_stock,low_stock_remaining";
-const DETAIL_FIELDS = `${LIST_FIELDS},description`;
+const LIST_FIELDS = "id,name,slug,sku,type,extensions,permalink,short_description,prices,images,categories,tags,is_in_stock,low_stock_remaining";
+const DETAIL_FIELDS = `${LIST_FIELDS},description,attributes`;
 
 const store = (path: string, query?: Query) => buildUrl("/wp-json/wc/store/v1", path, query);
 
@@ -123,6 +126,16 @@ async function fetchProductBySlugRaw(slug: string): Promise<WCProduct | null> {
   return data[0] ?? null;
 }
 
+/** Cached: one raw product by exact SKU (null when there is none). */
+async function fetchProductBySkuRaw(sku: string): Promise<WCProduct | null> {
+  "use cache";
+  cacheLife({ stale: 300, revalidate: 300, expire: 86400 });
+  cacheTag("products", `product-sku:${sku}`);
+
+  const { data } = await getJson<WCProduct[]>(store("/products", { sku, _fields: DETAIL_FIELDS }));
+  return data.find((p) => p.sku === sku) ?? null;
+}
+
 /** Cached: one raw product by id (null when it no longer exists). */
 async function fetchProductByIdRaw(id: number): Promise<WCProduct | null> {
   "use cache";
@@ -135,6 +148,28 @@ async function fetchProductByIdRaw(id: number): Promise<WCProduct | null> {
   } catch (e) {
     if (e instanceof WooError && e.status === 404) return null;
     throw e;
+  }
+}
+
+/**
+ * Cached: the options of a variable product (price, stock) from the authenticated REST API: the public Store API
+ * does not list them reliably. Throws on failure so a failed read is never cached.
+ */
+async function fetchVariationsRaw(id: number): Promise<WCVariation[]> {
+  "use cache";
+  cacheLife({ stale: 300, revalidate: 300, expire: 86400 });
+  cacheTag("products", `product-id:${id}`);
+  return wc<WCVariation[]>("GET", `/products/${id}/variations?per_page=50&_fields=id,price,stock_status,attributes`);
+}
+
+/** Options of a variable product; empty for any other product, or when they cannot be read. */
+async function variationsOf(raw: WCProduct | null): Promise<WCVariation[]> {
+  if (!raw || raw.type !== "variable" || !ordersConfigured()) return [];
+  try {
+    return await fetchVariationsRaw(raw.id);
+  } catch (e) {
+    console.error(`[catalogue] could not read the options of product ${raw.id}:`, e instanceof Error ? e.message : e);
+    return [];
   }
 }
 
@@ -151,12 +186,17 @@ export async function getProducts(query: ProductQuery = {}): Promise<ProductPage
 
 export async function getProduct(slug: string): Promise<Product | null> {
   const [raw, categories] = await Promise.all([fetchProductBySlugRaw(slug), getCategories()]);
-  return raw ? normalizeProduct(raw, categories) : null;
+  return raw ? normalizeProduct(raw, categories, await variationsOf(raw)) : null;
+}
+
+export async function getProductBySku(sku: string): Promise<Product | null> {
+  const [raw, categories] = await Promise.all([fetchProductBySkuRaw(sku), getCategories()]);
+  return raw ? normalizeProduct(raw, categories, await variationsOf(raw)) : null;
 }
 
 export async function getProductById(id: number): Promise<Product | null> {
   const [raw, categories] = await Promise.all([fetchProductByIdRaw(id), getCategories()]);
-  return raw ? normalizeProduct(raw, categories) : null;
+  return raw ? normalizeProduct(raw, categories, await variationsOf(raw)) : null;
 }
 
 /** Other products from the same leaf category (the live catalogue has no "related" data). */

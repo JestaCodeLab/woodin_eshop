@@ -81,6 +81,8 @@ const money = z.coerce.number().min(0).max(1_000_000);
 export const shopParamsSchema = z.object({
   cat: z.enum(SHOP_SECTIONS.map((s) => s.key) as [ShopSectionKey, ...ShopSectionKey[]]).optional(),
   type: slugLike.optional(),
+  /** Fabric type: metallic, non-metallic, bogolan, basam (see FABRIC_TYPES). */
+  ft: slugLike.optional(),
   min: money.optional(),
   max: money.optional(),
   stock: z.literal("1").optional(),
@@ -111,7 +113,7 @@ export function parseShopParams(raw: Record<string, string | string[] | undefine
 export function shopQuery(params: ShopParams, patch: Partial<Record<keyof ShopParams, string | number | undefined | null>> = {}): string {
   const merged: Record<string, string | number | undefined | null> = { ...params, ...patch };
   const qs = new URLSearchParams();
-  for (const key of ["cat", "type", "q", "min", "max", "stock", "sort", "page"] as const) {
+  for (const key of ["cat", "type", "ft", "q", "min", "max", "stock", "sort", "page"] as const) {
     const v = merged[key];
     if (v === undefined || v === null || v === "") continue;
     if (key === "sort" && v === "featured") continue;
@@ -133,8 +135,8 @@ export interface TypeFacet {
 }
 
 /**
- * Fabric "Types" shown in the filters. Not clickable yet: the counts come from the product tags in the CMS
- * (a product tagged "bogolan" counts toward Bogolan). `tags` lists the tag slugs that count for each type.
+ * Fabric "Types" shown in the filters. Both the counts and the filter use the product tags in the CMS
+ * (a product tagged "bogolan" is a Bogolan fabric). `tags` lists the tag slugs that count for each type.
  */
 export const FABRIC_TYPES = [
   { key: "metallic", label: "Metallic", tags: ["metallic"] },
@@ -142,6 +144,9 @@ export const FABRIC_TYPES = [
   { key: "bogolan", label: "Bogolan", tags: ["bogolan"] },
   { key: "basam", label: "Basam", tags: ["basam", "bassam"] },
 ] as const;
+
+/** Display names for the `ft` filter chip. */
+export const FABRIC_TYPE_LABELS: Record<string, string> = Object.fromEntries(FABRIC_TYPES.map((f) => [f.key, f.label]));
 
 export interface FabricTypeFacet {
   key: string;
@@ -193,8 +198,10 @@ export function filterShop(all: Product[], params: ShopParams): ShopResult {
   const types = [...typeCounts.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 
   const q = params.q?.toLowerCase();
+  const ftTags = params.ft ? ((FABRIC_TYPES.find((f) => f.key === params.ft)?.tags ?? [params.ft]) as readonly string[]) : null;
   let items = all.filter((p) => {
     if (params.type && productType(p).slug !== params.type) return false;
+    if (ftTags && !p.tags.some((t) => ftTags.includes(t))) return false;
     if (params.stock && !p.inStock) return false;
     const price = p.price.amount;
     if (params.min !== undefined && (price === null || price < params.min)) return false;

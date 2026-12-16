@@ -8,9 +8,9 @@ import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/Button";
-import { formatMoney } from "@/lib/format";
+import { LogoLoader } from "@/components/ui/LogoLoader";
+import { formatMoney, variationText } from "@/lib/format";
 import { IMG, LOGO } from "@/lib/images";
-import { MAIN_LINKS } from "@/lib/links";
 import { METHODS, type MethodId, type ZoneId } from "@/lib/checkout-config";
 
 /**
@@ -134,6 +134,10 @@ export function CheckoutFlow({
   const [submitting, setSubmitting] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
+  /** What the customer typed, kept so the form is still filled in when they come back to it after closing the payment window. */
+  const [saved, setSaved] = useState<Record<string, string> | null>(null);
+  /** Shown above the form (e.g. after the payment window was closed). */
+  const [notice, setNotice] = useState<string | null>(null);
 
   const zone = deliveryOptions.find((z) => z.id === zoneId) ?? deliveryOptions[0];
   const method = METHODS.find((m) => m.id === methodId)!;
@@ -179,12 +183,29 @@ export function CheckoutFlow({
       if (!window.PaystackPop) throw new Error("no popup");
       new window.PaystackPop().resumeTransaction(a.accessCode, {
         onSuccess: () => router.push(href(`/checkout/confirmation?reference=${a.reference}`)),
-        onCancel: () => undefined, // stays on the "complete your payment" screen; polling continues
+        // Closed without paying: one last check (a Mobile Money approval may have just gone through), otherwise send the customer
+        // back to the first step with their details still filled in and a clear message.
+        onCancel: () => void backToDetails(a),
       });
     } catch {
       // Popup unavailable (blocked script, ad blocker): use Paystack's hosted page, which returns to /checkout/confirmation.
       window.location.assign(a.authorizationUrl);
     }
+  }
+
+  async function backToDetails(a: Attempt) {
+    try {
+      const res = await fetch("/api/checkout/confirm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference: a.reference }) });
+      const body = await res.json().catch(() => null);
+      if (body?.status === "paid" || body?.status === "review") return router.push(`/checkout/confirmation?reference=${a.reference}`);
+    } catch {
+      /* offline: fall through to the form */
+    }
+    setAttempt(null);
+    setPayError(null);
+    setNotice(t("Payment cancelled. Nothing was charged and your bag is saved. Check your details and pay again when you are ready. If you had already approved a Mobile Money prompt, wait a minute and check your messages before paying again."));
+    setStep("form");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function startPayment(data: FormData) {
@@ -259,6 +280,8 @@ export function CheckoutFlow({
       return;
     }
     setPhone(String(data.get("phone")));
+    setSaved(Object.fromEntries([...data.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>);
+    setNotice(null);
     if (payments) void startPayment(data);
     else if (isCard) void finish();
     else setStep("paying");
@@ -287,7 +310,7 @@ export function CheckoutFlow({
       return (
         <>
           {stepNav}
-          <div aria-busy="true" className="content-wrap py-16"><div className="h-64 animate-pulse bg-sand" /></div>
+          <LogoLoader label={t("Loading your bag")} className="min-h-[calc(100svh-190px)]" />
         </>
       );
     }
@@ -385,7 +408,6 @@ export function CheckoutFlow({
             </dl>
             <div className="flex flex-wrap gap-2.5">
               <Button href="/shop" variant="primary" className="px-[30px] py-[18px]">{t("Continue shopping")}</Button>
-              <Button href={MAIN_LINKS.home} variant="outline-brown" className="px-[30px] py-[17px]">{t("Back to woodinfashion.com")}</Button>
             </div>
             <p className="m-0 font-display text-xl italic">{t("Wear it, tag it — #WearWoodin")}</p>
           </div>
@@ -401,6 +423,12 @@ export function CheckoutFlow({
         <form ref={formRef} onSubmit={onSubmit} noValidate className="flex min-w-0 flex-[999_1_600px] flex-col gap-10">
           <h1 className="m-0 font-display text-[clamp(44px,6vw,64px)] font-normal leading-none text-brown">{t("Checkout")}</h1>
 
+          {notice ? (
+            <div role="status" className="border border-line border-l-[4px] border-l-[#ffcc00] bg-white px-5 py-4 text-[16px] font-light leading-relaxed text-body">
+              {notice}
+            </div>
+          ) : null}
+
           {Object.keys(errors).length > 0 ? (
             <p role="alert" className="m-0 border border-lowstock bg-white px-4 py-3 text-sm text-lowstock">
               {t("Please fix the highlighted fields to continue.")}
@@ -411,14 +439,14 @@ export function CheckoutFlow({
             <legend className="mb-4 p-0 font-display text-[30px]">1. {t("Contact")}</legend>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="co-name" label={t("Full name")} error={errors.name}>
-                <input id="co-name" name="name" defaultValue={prefill?.name} type="text" autoComplete="name" placeholder="Ama Mensah" aria-invalid={!!errors.name} aria-describedby={errors.name ? "co-name-err" : undefined} className={inputCls} />
+                <input id="co-name" name="name" defaultValue={saved?.name ?? prefill?.name} type="text" autoComplete="name" placeholder="Ama Mensah" aria-invalid={!!errors.name} aria-describedby={errors.name ? "co-name-err" : undefined} className={inputCls} />
               </Field>
               <Field id="co-phone" label={t("Phone number")} error={errors.phone}>
-                <input id="co-phone" name="phone" defaultValue={prefill?.phone} type="tel" autoComplete="tel" placeholder="024 000 0000" aria-invalid={!!errors.phone} aria-describedby={errors.phone ? "co-phone-err" : undefined} className={inputCls} />
+                <input id="co-phone" name="phone" defaultValue={saved?.phone ?? prefill?.phone} type="tel" autoComplete="tel" placeholder="024 000 0000" aria-invalid={!!errors.phone} aria-describedby={errors.phone ? "co-phone-err" : undefined} className={inputCls} />
               </Field>
             </div>
             <Field id="co-email" label={t("Email for your receipt")} error={errors.email}>
-              <input id="co-email" name="email" defaultValue={prefill?.email} type="email" autoComplete="email" placeholder={t("you@example.com")} aria-invalid={!!errors.email} aria-describedby={errors.email ? "co-email-err" : undefined} className={inputCls} />
+              <input id="co-email" name="email" defaultValue={saved?.email ?? prefill?.email} type="email" autoComplete="email" placeholder={t("you@example.com")} aria-invalid={!!errors.email} aria-describedby={errors.email ? "co-email-err" : undefined} className={inputCls} />
             </Field>
           </fieldset>
 
@@ -427,10 +455,10 @@ export function CheckoutFlow({
               <legend className="mb-4 p-0 font-display text-[30px]">2. {t("Billing address")}</legend>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field id="co-addr" label={t("Address or GhanaPostGPS")} error={errors.address}>
-                  <input id="co-addr" name="address" defaultValue={prefill?.address} type="text" autoComplete="street-address" placeholder={t("e.g. GA-123-4567")} aria-invalid={!!errors.address} aria-describedby={errors.address ? "co-addr-err" : undefined} className={inputCls} />
+                  <input id="co-addr" name="address" defaultValue={saved?.address ?? prefill?.address} type="text" autoComplete="street-address" placeholder={t("e.g. GA-123-4567")} aria-invalid={!!errors.address} aria-describedby={errors.address ? "co-addr-err" : undefined} className={inputCls} />
                 </Field>
                 <Field id="co-area" label={t("Area / landmark")}>
-                  <input id="co-area" name="area" defaultValue={prefill?.area} type="text" placeholder={t("e.g. Near Osu Castle")} className={inputCls} />
+                  <input id="co-area" name="area" defaultValue={saved?.area ?? prefill?.area} type="text" placeholder={t("e.g. Near Osu Castle")} className={inputCls} />
                 </Field>
               </div>
             </fieldset>
@@ -500,7 +528,7 @@ export function CheckoutFlow({
               </>
             ) : (
               <Field id="co-store" label={t("Collect from")} error={errors.store}>
-                <select id="co-store" name="store" defaultValue={pickupStores[0]?.id} className={`${inputCls} px-3.5`}>
+                <select id="co-store" name="store" defaultValue={saved?.store ?? pickupStores[0]?.id} className={`${inputCls} px-3.5`}>
                   {pickupStores.map((s) => (
                     <option key={s.id} value={s.id}>{s.name}</option>
                   ))}
@@ -570,7 +598,7 @@ export function CheckoutFlow({
                 </span>
                 <span className="flex flex-1 flex-col gap-0.5">
                   <span className="font-display text-[17px]">{i.name}</span>
-                  <span className="text-[13px] text-muted">{i.variation.map((v) => `${t(v.attribute)} ${v.value}`).join(" · ")}</span>
+                  <span className="text-[13px] text-muted">{i.variation.map((v) => variationText(v, t)).join(" · ")}</span>
                 </span>
                 <span className="text-[15px] font-light">{money(i.lineTotal)}</span>
               </li>

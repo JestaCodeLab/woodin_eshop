@@ -11,7 +11,7 @@ import { PICKUP_ZONE_LABEL } from "@/lib/checkout-config";
 import { addOrderNote, createOrder, getOrder, orderMeta, updateOrder, type NewOrder } from "@/lib/orders";
 import { notifyOrder } from "@/lib/sms/orders";
 import { initializeTransaction, verifyTransaction } from "@/lib/paystack";
-import { isLivePaystackKey, paystackChannels } from "@/lib/payments-config";
+import { isLivePaystackKey, paystackChannels, paystackFeeBearer, paystackSubaccount } from "@/lib/payments-config";
 import { SITE_URL } from "@/lib/site";
 import { getStores } from "@/lib/stores";
 import { REFERENCE_PATTERN } from "./reference";
@@ -133,6 +133,7 @@ export async function startCheckout(input: StartCheckoutInput): Promise<StartRes
     customer_note: (shipTo ? shipTo.area : input.delivery.area) ? `Landmark: ${shipTo ? shipTo.area : input.delivery.area}` : undefined,
     line_items: quote.cart.items.map((i) => ({
       product_id: i.productId,
+      ...(i.variationId ? { variation_id: i.variationId } : null),
       quantity: i.quantity,
       // Explicit totals: the live catalogue price may differ from what the shopper was quoted.
       subtotal: money(i.lineTotal ?? 0),
@@ -169,6 +170,8 @@ export async function startCheckout(input: StartCheckoutInput): Promise<StartRes
       callbackUrl: `${SITE_URL}/checkout/confirmation?reference=${reference}`,
       channels: paystackChannels(),
       metadata: { order_id: created.id, order_number: created.number },
+      subaccount: paystackSubaccount(),
+      bearer: paystackFeeBearer(),
     });
   } catch (e) {
     await updateOrder(created.id, { status: "cancelled" }).catch(() => undefined);
@@ -229,7 +232,7 @@ export async function finalizeByReference(reference: string): Promise<FinalizeRe
     // A Mobile Money prompt can be approved after the order was cancelled (e.g. checkout was started again),
     // so ask Paystack before telling anyone they were not charged.
     const late = await verifyTransaction(reference);
-    if (late.status === "failed" || late.status === "reversed") return { status: "failed", ...summary };
+    if (late.status === "failed" || late.status === "reversed" || late.status === "abandoned") return { status: "failed", ...summary };
     if (late.status !== "success") return { status: "pending", ...summary };
     // Not caught: if this fails the webhook answers 500 and Paystack retries.
     await updateOrder(orderId, { status: "on-hold", transaction_id: String(late.id), meta_data: [{ key: LATE_PAYMENT_KEY, value: String(late.id) }] });

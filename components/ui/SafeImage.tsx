@@ -40,11 +40,23 @@ export function SafeImage(props: ImageProps) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  if (stage === 3 || typeof rest.src !== "string") return typeof rest.src === "string" ? null : // eslint-disable-next-line jsx-a11y/alt-text
+  // While the photo loads (or if it never does) the Woodin "W" shows in the middle of the tile, pulsing gently. The loaded photo
+  // simply covers it. Only for photos that fill their tile, and not for "contain" viewers, whose empty margins would show it.
+  const loader =
+    rest.fill && !String(rest.className ?? "").includes("object-contain") ? (
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/woodin-mark.png" alt="" className="h-auto w-[30%] max-w-[72px] animate-[woodin-ghost_1.8s_ease-in-out_infinite] opacity-25 grayscale motion-reduce:animate-none" />
+      </span>
+    ) : null;
+
+  if (stage === 3 || typeof rest.src !== "string") return typeof rest.src === "string" ? loader : // eslint-disable-next-line jsx-a11y/alt-text
     <Image ref={img} {...rest} onError={onError} />;
 
   return (
-    // eslint-disable-next-line jsx-a11y/alt-text
+    <>
+    {loader}
+    {/* eslint-disable-next-line jsx-a11y/alt-text */}
     <Image
       key={stage}
       ref={img}
@@ -57,5 +69,6 @@ export function SafeImage(props: ImageProps) {
         failed();
       }}
     />
+    </>
   );
 }

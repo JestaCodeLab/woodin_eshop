@@ -6,7 +6,7 @@ import Link from "@/components/i18n/Link";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { BagIcon } from "@/components/ui/icons";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, variationText } from "@/lib/format";
 import { PRICE_PLACEHOLDER } from "@/lib/placeholder";
 import { useCart } from "./CartProvider";
 
@@ -77,7 +77,7 @@ export function BagLink() {
                         {item.name}
                       </Link>
                       {item.variation.length > 0 ? (
-                        <span className="text-[12px] font-light text-muted">{item.variation.map((v) => `${t(v.attribute)} ${v.value}`).join(" · ")}</span>
+                        <span className="text-[12px] font-light text-muted">{item.variation.map((v) => variationText(v, t)).join(" · ")}</span>
                       ) : null}
                       <span className="mt-auto text-[13px] font-light text-body">
                         {item.quantity} × {money(item.unitPrice)}

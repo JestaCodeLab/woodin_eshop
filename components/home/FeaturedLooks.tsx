@@ -2,147 +2,102 @@ import Link from "@/components/i18n/Link";
 import { Button } from "@/components/ui/Button";
 import { CoverImage } from "@/components/ui/CoverImage";
 import { Eyebrow } from "@/components/ui/Eyebrow";
-import { getI18n } from "@/lib/i18n/server";
-import { IMG } from "@/lib/images";
-import { shopHref } from "@/lib/links";
+import { getHomeFeatured } from "@/lib/home-featured";
+import { SHOP_SECTIONS, shopHref } from "@/lib/links";
+import { getHiddenMenu } from "@/lib/shop-menu";
+import type { FeaturedTile } from "./featured-types";
 
-interface TileProps {
-  href: string;
-  img: string;
-  alt: string;
-  pos: string;
-  eyebrow: string;
-  title: string;
-  cta: string;
-  /** feature = tall gold-button tile, wide/small = underlined "Shop now". */
-  kind: "feature" | "wide" | "small";
-  className?: string;
-  sizes: string;
-}
+type Kind = "feature" | "wide" | "small";
 
-function LookTile({ href, img, alt, pos, eyebrow, title, cta, kind, className = "", sizes }: TileProps) {
+function LookTile({ tile, kind, className = "", sizes }: { tile: FeaturedTile; kind: Kind; className?: string; sizes: string }) {
   const feature = kind === "feature";
-  return (
-    <Link
-      href={href}
-      className={`group relative flex flex-col items-start justify-end overflow-hidden bg-espresso text-white no-underline ${
-        feature ? "p-6 md:p-14" : kind === "wide" ? "p-6 md:p-10" : "p-6 md:p-8"
-      } ${className}`}
-    >
+  const inner = (
+    <>
       <CoverImage
-        src={img}
-        alt={alt}
-        pos={pos}
+        src={tile.image}
+        alt={tile.alt}
+        pos={tile.pos}
         sizes={sizes}
         className="transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
       />
       <span
         aria-hidden="true"
         className={`absolute inset-0 ${
-          feature
-            ? "bg-[linear-gradient(0deg,rgba(26,18,14,0.66)_0%,rgba(26,18,14,0)_42%)]"
-            : "bg-[linear-gradient(0deg,rgba(26,18,14,0.6)_0%,rgba(26,18,14,0)_50%)]"
+          feature ? "bg-[linear-gradient(0deg,rgba(26,18,14,0.66)_0%,rgba(26,18,14,0)_42%)]" : "bg-[linear-gradient(0deg,rgba(26,18,14,0.6)_0%,rgba(26,18,14,0)_50%)]"
         }`}
       />
-      <span
-        className={`relative font-medium uppercase text-[#e9c77f] ${
-          feature ? "text-[13px] tracking-[0.32em]" : "text-xs tracking-[0.3em]"
-        }`}
-      >
-        {eyebrow}
-      </span>
-      <span
-        className={`relative mt-2.5 font-display leading-none ${
-          feature
-            ? "text-[clamp(44px,6vw,72px)]"
-            : kind === "wide"
-              ? "text-[clamp(34px,3.6vw,44px)]"
-              : "text-[clamp(28px,2.6vw,34px)] leading-[1.05]"
-        }`}
-      >
-        {title}
-      </span>
-      {feature ? (
-        <span className="relative mt-[26px] bg-gold-btn px-7 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-ink">
-          {cta}
+      {tile.eyebrow ? (
+        <span className={`relative font-medium uppercase text-[#e9c77f] ${feature ? "text-[13px] tracking-[0.32em]" : "text-xs tracking-[0.3em]"}`}>{tile.eyebrow}</span>
+      ) : null}
+      {tile.title ? (
+        <span
+          className={`relative mt-2.5 font-display leading-none ${
+            feature ? "text-[clamp(44px,6vw,72px)]" : kind === "wide" ? "text-[clamp(34px,3.6vw,44px)]" : "text-[clamp(28px,2.6vw,34px)] leading-[1.05]"
+          }`}
+        >
+          {tile.title}
         </span>
-      ) : (
-        <span className="relative mt-4 bg-gold-btn px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ink">
-          {cta}
-        </span>
-      )}
+      ) : null}
+      {tile.href ? (
+        feature ? (
+          <span className="relative mt-[26px] bg-gold-btn px-7 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-ink">{tile.label}</span>
+        ) : (
+          <span className="relative mt-4 bg-gold-btn px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ink">{tile.label}</span>
+        )
+      ) : null}
+    </>
+  );
+  const cls = `group relative flex flex-col items-start justify-end overflow-hidden bg-espresso text-white no-underline ${
+    feature ? "p-6 md:p-14" : kind === "wide" ? "p-6 md:p-10" : "p-6 md:p-8"
+  } ${className}`;
+  return tile.href ? (
+    <Link href={tile.href} className={cls}>
+      {inner}
     </Link>
+  ) : (
+    <div className={cls}>{inner}</div>
   );
 }
 
-/** Full-width (8px gutters) editorial grid: one tall tile, one wide, two small. */
+/**
+ * Full-width (8px gutters) editorial grid: one tall tile, one wide, two small. Set in WordPress (Home > Featured looks).
+ * A tile that links to a section hidden under Shop > Menus is left out and the rest fill the grid.
+ */
 export async function FeaturedLooks() {
-  const { t } = await getI18n();
+  const [{ section, tiles: all }, hidden] = await Promise.all([getHomeFeatured(), getHiddenMenu()]);
+  const hiddenHrefs = SHOP_SECTIONS.filter((s) => hidden.includes(s.key)).map((s) => shopHref(s.key));
+  const tiles = all.filter((t) => !t.href || !hiddenHrefs.includes(t.href));
+  if (tiles.length === 0) return null;
+  const [feature, wide, ...small] = tiles;
+
   return (
-    <section aria-label={t("Featured looks")} className="pb-16 md:pb-28">
+    <section aria-label={section.heading} className="pb-10 md:pb-16">
       <div className="content-wrap flex flex-wrap items-end justify-between gap-5 pb-9">
         <div className="flex flex-col gap-2.5">
-          <Eyebrow className="tracking-[0.28em]">{t("Our styles")}</Eyebrow>
-          <h2 className="m-0 font-display text-[clamp(36px,5vw,58px)] font-normal leading-none">{t("Featured looks")}</h2>
+          {section.eyebrow ? <Eyebrow className="tracking-[0.28em]">{section.eyebrow}</Eyebrow> : null}
+          <h2 className="m-0 font-display text-[clamp(36px,5vw,58px)] font-normal leading-none">{section.heading}</h2>
         </div>
-        <Button href={shopHref()} variant="gold">
-          {t("View more")}
-        </Button>
+        {section.button ? (
+          <Button href={section.button.href} variant="gold">
+            {section.button.label}
+          </Button>
+        ) : null}
       </div>
 
-      <div className="grid gap-2 px-2 lg:grid-cols-2">
-        <LookTile
-          kind="feature"
-          href={shopHref()}
-          img={IMG.womanBoxyShirt}
-          alt={t("Woman in a yellow and red patchwork boxy shirt with a black fringe skirt")}
-          pos="50% 30%"
-          eyebrow={t("Ready to wear")}
-          title={t("Bold Fusion")}
-          cta={t("Discover more")}
-          sizes="(min-width: 1024px) 50vw, 100vw"
-          className="h-[520px] md:h-[720px] lg:h-[900px]"
-        />
-        <div className="flex flex-col gap-2">
-          <LookTile
-            kind="wide"
-            href={shopHref("men")}
-            img={IMG.menHeritage}
-            alt={t("Three men in heritage print shirts against a sky gradient")}
-            pos="50% 28%"
-            eyebrow={t("Men")}
-            title={t("Heritage")}
-            cta={t("Shop now")}
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="h-[380px] md:h-[446px]"
-          />
-          <div className="grid gap-2 sm:grid-cols-2">
-            <LookTile
-              kind="small"
-              href={shopHref("men")}
-              img={IMG.menPatchworkHat}
-              alt={t("Two men in terracotta and green patchwork shirts, one in a straw hat")}
-              pos="50% 30%"
-              eyebrow={t("Shirts")}
-              title={t("The weekend shirt")}
-              cta={t("Shop now")}
-              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-              className="h-[380px] md:h-[446px]"
-            />
-            <LookTile
-              kind="small"
-              href={shopHref("women")}
-              img={IMG.womanShorts}
-              alt={t("Woman in a white tee and yellow patchwork paperbag shorts")}
-              pos="50% 30%"
-              eyebrow={t("Women")}
-              title={t("Elegance")}
-              cta={t("Shop now")}
-              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-              className="h-[380px] md:h-[446px]"
-            />
+      <div className={`grid gap-2 px-2 ${wide ? "lg:grid-cols-2" : ""}`}>
+        <LookTile tile={feature} kind="feature" sizes="(min-width: 1024px) 50vw, 100vw" className="h-[520px] md:h-[720px] lg:h-[900px]" />
+        {wide ? (
+          <div className="flex flex-col gap-2">
+            <LookTile tile={wide} kind="wide" sizes="(min-width: 1024px) 50vw, 100vw" className="min-h-[380px] flex-1 md:min-h-[446px]" />
+            {small.length > 0 ? (
+              <div className={`grid flex-1 gap-2 ${small.length > 1 ? "sm:grid-cols-2" : ""}`}>
+                {small.map((t) => (
+                  <LookTile key={t.title + t.image} tile={t} kind="small" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="h-full min-h-[380px] md:min-h-[446px]" />
+                ))}
+              </div>
+            ) : null}
           </div>
-        </div>
+        ) : null}
       </div>
     </section>
   );

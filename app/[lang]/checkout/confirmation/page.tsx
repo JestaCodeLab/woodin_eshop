@@ -16,7 +16,7 @@ export default async function ConfirmationPage() {
     <>
       <Header />
       <main>
-        <Suspense fallback={<LogoLoader label={t("Loading")} className="min-h-[60vh]" />}>
+        <Suspense fallback={<LogoLoader label={t("Loading")} className="min-h-[calc(100svh-190px)]" />}>
           <ConfirmationView />
         </Suspense>
       </main>

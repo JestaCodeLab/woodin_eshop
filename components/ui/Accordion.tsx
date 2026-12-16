@@ -1,10 +1,10 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 export interface AccordionItem {
   title: string;
-  body: string;
+  body: ReactNode;
 }
 
 /** Single-open accordion (product page panels). */
@@ -33,7 +33,7 @@ export function Accordion({ items, defaultOpen = 0 }: { items: AccordionItem[]; 
               </button>
             </h3>
             <div id={`${uid}-p${i}`} role="region" aria-labelledby={`${uid}-h${i}`} hidden={!isOpen}>
-              <p className="m-0 mb-[18px] text-[19px] font-light leading-[1.7] text-body">{item.body}</p>
+              <div className="mb-[18px] bg-white p-5 text-[15px] font-light leading-[1.65] text-body">{item.body}</div>
             </div>
           </div>
         );

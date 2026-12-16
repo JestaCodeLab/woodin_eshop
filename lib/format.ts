@@ -1,3 +1,4 @@
+import { translator, type Translate } from "@/lib/i18n/translate";
 const ENTITIES: Record<string, string> = {
   amp: "&",
   lt: "<",
@@ -37,4 +38,11 @@ export function formatMoney(amount: number, currency: string): string {
     return `GH₵ ${n}`;
   }
   return new Intl.NumberFormat("en-GH", { style: "currency", currency }).format(amount);
+}
+
+/** "Yards 6" reads better as "6 yards"; anything else stays "Attribute value" ("Size M"). Pass `t` to translate the words. */
+export function variationText(v: { attribute: string; value: string }, t: Translate = translator({})): string {
+  const n = Number(v.value);
+  if (/^(yards?|yardage|length)$/i.test(v.attribute.trim()) && Number.isFinite(n) && n > 0) return n === 1 ? t("{n} yard", { n: v.value }) : t("{n} yards", { n: v.value });
+  return `${t(v.attribute)} ${v.value}`;
 }

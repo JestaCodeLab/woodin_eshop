@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: post.title,
     description: post.dek || undefined,
     alternates: alternatesFor(canonical, locale),
-    openGraph: { type: "article", siteName: SITE_NAME, locale: OG_LOCALE[locale], title: `${post.title} · Woodin`, description: post.dek || undefined, url: localizeHref(canonical, locale), publishedTime: post.date, images },
+    openGraph: { type: "article", siteName: SITE_NAME, locale: OG_LOCALE[locale], title: `${post.title} · Woodin`, description: post.dek || undefined, url: localizeHref(canonical, locale), publishedTime: post.date, authors: [SITE_NAME], images },
     twitter: { card: "summary_large_image", title: `${post.title} · Woodin`, description: post.dek || undefined, images: images?.map((i) => i.url) },
   };
 }
@@ -72,17 +72,30 @@ async function ArticleContent({ params }: { params: Params }) {
           description: post.dek || undefined,
           image: post.image ? [post.image.wide] : undefined,
           mainEntityOfPage: absoluteUrl(localizeHref(`/insights/${post.slug}`, locale)),
+          author: { "@id": absoluteUrl("/#organization") },
           publisher: { "@id": absoluteUrl("/#organization") },
+          inLanguage: "en-GH",
+        }}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+            { "@type": "ListItem", position: 2, name: "Insights", item: absoluteUrl("/insights") },
+            { "@type": "ListItem", position: 3, name: post.title, item: absoluteUrl(`/insights/${post.slug}`) },
+          ],
         }}
       />
       <article>
-        <header className="content-wrap mx-auto flex max-w-[860px] flex-col items-center gap-5 pb-10 pt-12 text-center md:pt-[72px]">
+        <header className="content-wrap mx-auto flex max-w-[1000px] flex-col items-center gap-5 pb-10 pt-12 text-center md:pt-[72px]">
           <Link href="/insights" className="label-caps text-muted no-underline hover:text-brown">
             ← {t("Insights")}
           </Link>
           <Eyebrow>{[post.topic, formatPostDate(post.date, DATE_LOCALE[locale]), t("{n} min read", { n: post.readMins })].filter(Boolean).join(" · ")}</Eyebrow>
           <h1 className="m-0 font-display text-[clamp(32px,5vw,56px)] font-normal leading-[1.08] text-brown">{post.title}</h1>
-          {post.dek ? <p className="m-0 max-w-[640px] text-[19px] font-light leading-[1.7] text-body">{post.dek}</p> : null}
+          {post.dek ? <p className="m-0 max-w-[780px] text-[19px] font-light leading-[1.7] text-body">{post.dek}</p> : null}
         </header>
 
         {post.image ? (
@@ -100,7 +113,7 @@ async function ArticleContent({ params }: { params: Params }) {
           </div>
         ) : null}
 
-        <div className="content-wrap mx-auto max-w-[760px] py-12 md:py-16">
+        <div className="content-wrap mx-auto max-w-[980px] py-12 md:py-16">
           {/* post.html is rebuilt from an allowlist in lib/journal-html.ts; it never contains raw WordPress markup. */}
           <div className="journal-body" dangerouslySetInnerHTML={{ __html: post.html }} />
         </div>
@@ -133,7 +146,7 @@ export default async function ArticlePage(props: { params: Params }) {
         <Suspense
           fallback={
             <div className="content-wrap">
-              <LogoLoader label={t("Loading story")} className="min-h-[70vh]" />
+              <LogoLoader label={t("Loading story")} className="min-h-[calc(100svh-190px)]" />
             </div>
           }
         >

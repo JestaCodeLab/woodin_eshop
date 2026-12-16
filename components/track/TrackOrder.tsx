@@ -11,7 +11,7 @@ import type { TrackingView } from "@/lib/tracking";
 const field = "h-[54px] border border-line-strong bg-white px-4 text-[15px]";
 const label = "label-caps tracking-[0.14em]";
 
-/** Order number + email form, and the result: progress steps, Ghana Post tracking number, items. */
+/** Order number + email form, and the result: progress steps, courier tracking number, items. */
 export function TrackOrder() {
   const prefill = useSearchParams().get("order") ?? "";
   const { t } = useI18n();

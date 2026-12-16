@@ -4,7 +4,7 @@ import { getOrder, orderMeta, type WCOrder } from "./orders";
 
 /**
  * Customer-facing order tracking. Orders live in WooCommerce; shop managers update them by hand
- * (status + the "Woodin tracking" number). Shipped parcels go by Ghana Post.
+ * (status + the "Woodin tracking" number). Shipped parcels go by courier.
  *
  * WooCommerce statuses used: pending, on-hold, processing, shipped*, ready-collection*, completed,
  * cancelled, failed, refunded.   (* = added by wordpress/woodin-order-tracking.php)
@@ -38,7 +38,7 @@ const same = (a: string, b: string) => {
   return x.length === y.length && timingSafeEqual(x, y);
 };
 
-/** Tracking link template with {number}, e.g. from Ghana Post. Unset = show the number only. */
+/** Tracking link template with {number}, e.g. from the courier. Unset = show the number only. */
 function trackingUrl(number: string): string | null {
   const tpl = process.env.TRACKING_URL_TEMPLATE?.trim();
   if (!tpl || !/^https:\/\//.test(tpl)) return null;
@@ -74,7 +74,7 @@ export function buildTrackingView(order: WCOrder): TrackingView {
     pending: ["Awaiting payment", "We have not received your payment yet."],
     "on-hold": ["Being reviewed", "We are checking your order and will be in touch shortly."],
     processing: ["Order processing", pickup ? "We are getting your order ready for collection." : "We are packing your order for dispatch."],
-    shipped: ["On its way", "Your parcel has been handed to Ghana Post."],
+    shipped: ["On its way", "Your parcel has been handed to our courier."],
     "ready-collection": ["Ready for collection", "Your order is ready. Bring your order number when you collect."],
     completed: [pickup ? "Collected" : "Delivered", pickup ? "Thank you for collecting your order." : "Your order has been delivered. Thank you for shopping with Woodin."],
     cancelled: ["Cancelled", "This order was cancelled."],
@@ -96,7 +96,7 @@ export function buildTrackingView(order: WCOrder): TrackingView {
     currency: order.currency,
     refunded: refundedTotal > 0 ? refundedTotal.toFixed(2) : null,
     cancelled,
-    tracking: number && !pickup ? { carrier: "Ghana Post", number, url: trackingUrl(number) } : null,
+    tracking: number && !pickup ? { carrier: "Courier", number, url: trackingUrl(number) } : null,
   };
 }
 

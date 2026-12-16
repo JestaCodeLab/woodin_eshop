@@ -6,5 +6,5 @@ import { LogoLoader } from "@/components/ui/LogoLoader";
 /** Shown while a route that needs request-time data is being prepared. */
 export default function Loading() {
   const { t } = useI18n();
-  return <LogoLoader label={t("Loading")} className="min-h-[70vh]" />;
+  return <LogoLoader label={t("Loading")} className="min-h-[calc(100svh-190px)]" />;
 }

@@ -56,6 +56,8 @@ export function ConfirmationView() {
         if (result.status === "paid" && !cleared.current) {
           cleared.current = true;
           void clear();
+          // A good moment to offer the home-screen shortcut: the customer will want to follow this order.
+          window.dispatchEvent(new Event("woodin:order-paid"));
         }
       } catch {
         if (!stop && tries < MAX_TRIES) timer = setTimeout(tick, POLL_MS);
@@ -92,6 +94,8 @@ export function ConfirmationView() {
     return (
       <Message title={t("Still confirming")} body={t(view.message)}>
         <Button onClick={() => window.location.reload()} variant="primary">{t("Check again")}</Button>
+        <Button href="/checkout" variant="outline-brown">{t("Try payment again")}</Button>
+        <Button href="/cart" variant="outline-brown">{t("Back to bag")}</Button>
       </Message>
     );
   }

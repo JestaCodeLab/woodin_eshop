@@ -13,6 +13,13 @@ export const IMG = {
   womanShorts: "/images/woman-paperbag-shorts-necklace.jpg", // "H"
   womenTieredSkirt: "/images/women-tiered-skirt-patchwork-shorts.jpg", // "I"
   womenPeplum: "/images/women-peplum-blouse-fit-flare-dress.jpg", // "J"
+  // "Exclusive" campaign: warm orange-red studio, printed outfits.
+  exclusiveSolo: "/images/exclusive_wd.jpg", // portrait, one man
+  exclusiveTrio: "/images/exclusive_wd_00.jpg", // landscape, three models
+  exclusiveLongDresses: "/images/exclusive_wd_01.jpg", // landscape, three models in long prints
+  exclusiveStanding: "/images/exclusive_wd_02.jpg", // landscape, three models
+  exclusivePair: "/images/exclusive_wd_03.jpg", // landscape, two models
+  exclusiveCouple: "/images/exclusive_wd_04.jpg", // portrait, two models
 } as const;
 
 export const LOGO = {

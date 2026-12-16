@@ -18,7 +18,7 @@ interface ProductRowProps {
 export async function NewIn({ products, eyebrow, heading, linkLabel, linkHref = "/shop", eager = true }: ProductRowProps) {
   const { t } = await getI18n();
   return (
-    <section className="content-wrap pb-16 md:pb-[110px]">
+    <section className="content-wrap pb-10 md:pb-16">
       <div className="mb-9 flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2.5">
           <Eyebrow>{eyebrow ?? t("Just landed")}</Eyebrow>

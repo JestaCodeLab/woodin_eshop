@@ -4,18 +4,19 @@ import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { LOGO } from "@/lib/images";
 import { getI18n } from "@/lib/i18n/server";
 import { isExternal, shopHref } from "@/lib/links";
+import { getHiddenMenu, type MenuKey } from "@/lib/shop-menu";
 import { SOCIAL_LINKS, type SocialKey } from "@/lib/social";
 import { NewsletterForm } from "./NewsletterForm";
 
-const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
+const COLUMNS: { title: string; links: { label: string; href: string; key?: MenuKey }[] }[] = [
   {
     title: "Shop",
     links: [
-      { label: "Men", href: shopHref("men") },
-      { label: "Women", href: shopHref("women") },
-      { label: "Fabrics", href: shopHref("fabrics") },
-      { label: "T-Shirts", href: shopHref("tshirts") },
-      { label: "Insights", href: "/insights" },
+      { label: "Men", href: shopHref("men"), key: "men" },
+      { label: "Women", href: shopHref("women"), key: "women" },
+      { label: "Fabrics", href: shopHref("fabrics"), key: "fabrics" },
+      { label: "T-Shirts", href: shopHref("tshirts"), key: "tshirts" },
+      { label: "Insights", href: "/insights", key: "insights" },
     ],
   },
   {
@@ -23,14 +24,15 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
     title: "Help",
     links: [
       { label: "Track your order", href: "/track" },
-      { label: "Delivery & returns", href: "#" },
+      { label: "Returns policy", href: "/returns" },
       { label: "FAQs", href: "#" },
     ],
   },
   {
     title: "Stores",
     links: [
-      { label: "Store locator", href: "/stores" },
+      { label: "Store locator", href: "/stores", key: "stores" },
+      { label: "About Woodin", href: "/about" },
       { label: "Wholesale enquiries", href: "#" },
     ],
   },
@@ -63,6 +65,8 @@ const PAYMENT_BADGES = [
 
 export async function Footer() {
   const { t } = await getI18n();
+  const hidden = await getHiddenMenu();
+  const columns = COLUMNS.map((c) => ({ ...c, links: c.links.filter((l) => !l.key || !hidden.includes(l.key)) })).filter((c) => c.links.length > 0);
   return (
     <footer className="w-full border-t-4 border-gold-btn bg-brown text-[#e9ded0]">
       <div className="border-b border-ivory/[0.18]">
@@ -90,7 +94,7 @@ export async function Footer() {
             className="h-auto w-[150px]"
           />
           <p className="m-0 max-w-[300px] text-sm font-light leading-[1.7]">
-            {t("Wax prints and ready-to-wear designed for those who wear their identity with confidence.")}
+            {t("Prints and ready-to-wear designed for those who wear their identity with confidence.")}
           </p>
           <div className="flex gap-1">
             {SOCIAL_LINKS.map((l) => (
@@ -101,7 +105,7 @@ export async function Footer() {
           </div>
         </div>
 
-        {COLUMNS.map((col) => (
+        {columns.map((col) => (
           <nav key={col.title} aria-label={t(col.title)} className="flex flex-[1_1_160px] flex-col gap-3 text-sm font-light">
             <span className="label-caps mb-1 tracking-[0.18em] text-gold-light">{t(col.title)}</span>
             {col.links.map((l) => {
@@ -131,9 +135,9 @@ export async function Footer() {
             ))}
           </ul>
           <div className="flex flex-wrap gap-5">
-            <Link href="#" className="text-[#e9ded0] underline-offset-4 hover:underline">{t("Terms & Conditions")}</Link>
-            <Link href="#" className="text-[#e9ded0] underline-offset-4 hover:underline">{t("Privacy Policy")}</Link>
-            <LanguageSwitcher className="-my-3" />
+            <Link href="/terms" className="text-[#e9ded0] underline-offset-4 hover:underline">{t("Terms & Conditions")}</Link>
+            <Link href="/privacy" className="text-[#e9ded0] underline-offset-4 hover:underline">{t("Privacy Policy")}</Link>
+            <LanguageSwitcher className="-my-3" placement="up" />
           </div>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Header } from "@/components/layout/Header";
 import { TrackOrder } from "@/components/track/TrackOrder";
 import { getI18n } from "@/lib/i18n/server";
+import { LogoLoader } from "@/components/ui/LogoLoader";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -14,7 +15,7 @@ export default function TrackPage() {
     <>
       <Header />
       <main>
-        <Suspense fallback={<div className="content-wrap py-16"><div className="h-64 animate-pulse bg-sand" /></div>}>
+        <Suspense fallback={<LogoLoader label="Loading" className="min-h-[calc(100svh-190px)]" />}>
           <TrackOrder />
         </Suspense>
       </main>

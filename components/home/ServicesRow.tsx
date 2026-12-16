@@ -7,7 +7,7 @@ export async function ServicesRow({ services }: { services: readonly { icon: key
   const { t } = await getI18n();
   return (
     <section aria-label={t("Services")} className="border-y border-line">
-      <ul className={`content-wrap m-0 grid list-none gap-7 py-10 sm:grid-cols-2 ${services.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
+      <ul className={`content-wrap m-0 grid list-none gap-7 py-8 sm:grid-cols-2 ${services.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
         {services.map((s) => {
           const Icon = ICONS[s.icon];
           return (

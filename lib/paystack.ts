@@ -52,6 +52,10 @@ export function initializeTransaction(input: {
   callbackUrl: string;
   channels: string[];
   metadata: Record<string, unknown>;
+  /** Subaccount code (ACCT_…) that collects this payment. */
+  subaccount?: string | null;
+  /** Who bears Paystack's fee on a subaccount payment. */
+  bearer?: "subaccount" | "account";
 }): Promise<InitializedTransaction> {
   return call<InitializedTransaction>("POST", "/transaction/initialize", {
     email: input.email,
@@ -61,6 +65,7 @@ export function initializeTransaction(input: {
     callback_url: input.callbackUrl,
     channels: input.channels,
     metadata: input.metadata,
+    ...(input.subaccount ? { subaccount: input.subaccount, bearer: input.bearer ?? "subaccount" } : null),
   });
 }
 

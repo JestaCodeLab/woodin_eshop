@@ -6,6 +6,7 @@ import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { accountsEnabled } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n/server";
 import { freeDeliveryLabel } from "@/lib/config";
+import { getHiddenMenu } from "@/lib/shop-menu";
 import { LOGO } from "@/lib/images";
 import { MenuIcon } from "@/components/ui/icons";
 import { HeaderSearch } from "./HeaderSearch";
@@ -26,6 +27,7 @@ export async function Header({ variant = "solid" }: HeaderProps) {
   const overlay = variant === "overlay";
   const accounts = accountsEnabled();
   const { t } = await getI18n();
+  const hidden = await getHiddenMenu();
   const announcement = t("Free Accra delivery over {amount} · Pay with Mobile Money", { amount: freeDeliveryLabel() });
 
   return (
@@ -45,7 +47,7 @@ export async function Header({ variant = "solid" }: HeaderProps) {
                 </span>
               }
             >
-              <MobileMenu note={announcement} accounts={accounts} />
+              <MobileMenu note={announcement} accounts={accounts} hidden={hidden} />
             </Suspense>
             {/* Far left on desktop, beside "Track your order". Phones have it in the menu drawer. */}
             <LanguageSwitcher className="mr-3 max-md:hidden" />
@@ -83,8 +85,8 @@ export async function Header({ variant = "solid" }: HeaderProps) {
         </div>
 
         <nav aria-label={t("Main")} className="content-wrap hidden md:block">
-          <Suspense fallback={<NavList active={null} overlay={overlay} />}>
-            <NavLinks overlay={overlay} />
+          <Suspense fallback={<NavList active={null} overlay={overlay} hidden={hidden} />}>
+            <NavLinks overlay={overlay} hidden={hidden} />
           </Suspense>
         </nav>
       </div>

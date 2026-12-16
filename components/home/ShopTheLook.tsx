@@ -38,7 +38,7 @@ export function ShopTheLook({ items }: { items: LookProduct[] }) {
 
   return (
     <section className="bg-sand">
-      <div className="content-wrap grid items-center gap-10 py-16 md:py-[100px] lg:grid-cols-[1.3fr_1fr] lg:gap-16">
+      <div className="content-wrap grid items-center gap-10 py-10 md:py-16 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
         <div className="relative h-[420px] overflow-hidden md:h-[640px]">
           <CoverImage
             src={IMG.modelsSmiling}

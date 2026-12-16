@@ -1,7 +1,7 @@
 import Link from "@/components/i18n/Link";
 import { getI18n } from "@/lib/i18n/server";
 import { translateLabel } from "@/lib/i18n/translate";
-import { shopQuery, type ShopParams, type TypeFacet } from "@/lib/catalogue";
+import { FABRIC_TYPE_LABELS, shopQuery, type ShopParams, type TypeFacet } from "@/lib/catalogue";
 
 /** Removable chips for the active filters, plus "Clear all". */
 export async function AppliedFilters({ params, types }: { params: ShopParams; types: TypeFacet[] }) {
@@ -10,6 +10,7 @@ export async function AppliedFilters({ params, types }: { params: ShopParams; ty
   const without = (patch: Partial<Record<keyof ShopParams, undefined>>) => `/shop${shopQuery(params, { ...patch, page: 1 })}`;
 
   if (params.type) chips.push({ label: translateLabel(t, types.find((x) => x.slug === params.type)?.label ?? params.type), href: without({ type: undefined }) });
+  if (params.ft) chips.push({ label: t(FABRIC_TYPE_LABELS[params.ft] ?? params.ft), href: without({ ft: undefined }) });
   if (params.q) chips.push({ label: `“${params.q}”`, href: without({ q: undefined }) });
   if (params.min !== undefined) chips.push({ label: t("From GH₵ {amount}", { amount: params.min }), href: without({ min: undefined }) });
   if (params.max !== undefined) chips.push({ label: t("Up to GH₵ {amount}", { amount: params.max }), href: without({ max: undefined }) });
@@ -17,7 +18,7 @@ export async function AppliedFilters({ params, types }: { params: ShopParams; ty
 
   if (chips.length === 0) return <div className="min-h-11" aria-hidden="true" />;
 
-  const clearAll = `/shop${shopQuery({ ...params, type: undefined, q: undefined, min: undefined, max: undefined, stock: undefined, page: 1 })}`;
+  const clearAll = `/shop${shopQuery({ ...params, type: undefined, ft: undefined, q: undefined, min: undefined, max: undefined, stock: undefined, page: 1 })}`;
   return (
     <div className="flex min-h-11 flex-wrap items-center gap-2">
       {chips.map((c) => (

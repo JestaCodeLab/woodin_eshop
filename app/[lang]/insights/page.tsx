@@ -10,7 +10,9 @@ import { LogoLoader } from "@/components/ui/LogoLoader";
 import { Pagination } from "@/components/ui/Pagination";
 import { OG_LOCALE, alternatesFor } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
+import { redirect } from "next/navigation";
 import { getPosts, getTopics } from "@/lib/journal";
+import { getHiddenMenu } from "@/lib/shop-menu";
 import { safely } from "@/lib/safely";
 import { SITE_NAME } from "@/lib/site";
 
@@ -46,12 +48,13 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
       title: `${t("Insights")} · Woodin`,
       description: t(DESCRIPTION),
       url: alternates.canonical,
-      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: t("Woodin: wax-print ready-to-wear and fabrics") }],
+      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: t("Woodin: prints, ready-to-wear and fabrics") }],
     },
   };
 }
 
 async function InsightsContent({ searchParams }: { searchParams: SearchParams }) {
+  if ((await getHiddenMenu()).includes("insights")) redirect("/");
   const { topic, page } = parse(await searchParams);
   const { t } = await getI18n();
   const [topics, data] = await Promise.all([safely(() => getTopics()), safely(() => getPosts({ topic, page }))]);
@@ -126,7 +129,7 @@ export default async function InsightsPage(props: { searchParams: SearchParams }
         <Suspense
           fallback={
             <div className="content-wrap">
-              <LogoLoader label={t("Loading stories")} className="min-h-[70vh]" />
+              <LogoLoader label={t("Loading stories")} className="min-h-[calc(100svh-190px)]" />
             </div>
           }
         >

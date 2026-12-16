@@ -1,15 +1,3 @@
-/**
- * Where the eshop sends people for things that live on the main WordPress site.
- * Safe for client and server code (constants only).
- */
-export const MAIN_SITE = process.env.NEXT_PUBLIC_MAIN_SITE_URL ?? "https://woodinfashion.com";
-
-export const mainUrl = (path: string) => `${MAIN_SITE}${path}`;
-
-export const MAIN_LINKS = {
-  home: mainUrl("/"),
-} as const;
-
 export const isExternal = (href: string) => /^https?:\/\//.test(href);
 
 /** Shop top-level sections. `cat` values used in /shop?cat=… */

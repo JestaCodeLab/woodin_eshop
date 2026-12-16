@@ -6,7 +6,7 @@ import Link from "@/components/i18n/Link";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, variationText } from "@/lib/format";
 import { useCart } from "./CartProvider";
 import { FreeDeliveryBar } from "./FreeDeliveryBar";
 
@@ -93,7 +93,7 @@ export function CartView({ threshold }: { threshold: number | null }) {
                         </div>
                         {item.variation.length > 0 ? (
                           <span className="text-sm font-light text-muted">
-                            {item.variation.map((v) => `${t(v.attribute)} ${v.value}`).join(" · ")}
+                            {item.variation.map((v) => variationText(v, t)).join(" · ")}
                           </span>
                         ) : null}
                         <span className={`text-[13px] ${item.inStock ? "text-instock" : "text-lowstock"}`}>
@@ -148,7 +148,7 @@ export function CartView({ threshold }: { threshold: number | null }) {
               if (!code.trim()) return;
               setCouponMsg(null);
               const next = await applyCoupon(code.trim());
-              if (next) setCouponMsg("Code applied.");
+              if (next) setCouponMsg(t("Code applied."));
             }}
           >
             <label htmlFor="cart-promo" className="label-caps tracking-[0.16em]">

@@ -49,6 +49,29 @@ export function paymentsEnabled(): boolean {
   return true;
 }
 
+/**
+ * Paystack subaccount (ACCT_…) that collects the money. Every payment is made "on behalf of" it, so it settles to that
+ * subaccount's bank account (set up in Paystack > Subaccounts). Empty = the main Paystack account collects. A value that
+ * does not look like a subaccount code is ignored (and logged) rather than sent to Paystack.
+ */
+export function paystackSubaccount(): string | null {
+  const v = process.env.PAYSTACK_SUBACCOUNT?.trim();
+  if (!v) return null;
+  if (!/^ACCT_[A-Za-z0-9]{6,40}$/.test(v)) {
+    console.error("[payments] PAYSTACK_SUBACCOUNT is set but is not a subaccount code like ACCT_xxxxxxxx: ignored.");
+    return null;
+  }
+  return v;
+}
+
+/**
+ * Who pays Paystack's fee on a subaccount payment: "subaccount" (default: the fee comes out of what the subaccount receives, so
+ * the main account is never charged) or "account" (the main Paystack account pays it). PAYSTACK_FEE_BEARER=account switches it.
+ */
+export function paystackFeeBearer(): "subaccount" | "account" {
+  return process.env.PAYSTACK_FEE_BEARER?.trim() === "account" ? "account" : "subaccount";
+}
+
 /** Channels offered in the Paystack popup. Default: Mobile Money and cards. */
 export function paystackChannels(): string[] {
   return (process.env.PAYSTACK_CHANNELS ?? "mobile_money,card")

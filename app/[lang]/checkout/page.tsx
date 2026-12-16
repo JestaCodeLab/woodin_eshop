@@ -8,6 +8,7 @@ import { freeDeliveryThreshold } from "@/lib/config";
 import { getDeliveryOptions } from "@/lib/delivery";
 import { paymentsEnabled } from "@/lib/payments-config";
 import { getStores } from "@/lib/stores";
+import { LogoLoader } from "@/components/ui/LogoLoader";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -33,7 +34,7 @@ export default function CheckoutPage() {
     <>
       <Header />
       <main>
-        <Suspense fallback={<div aria-busy="true" className="content-wrap py-16"><div className="h-64 animate-pulse bg-sand" /></div>}>
+        <Suspense fallback={<LogoLoader label="Loading" className="min-h-[calc(100svh-190px)]" />}>
           <CheckoutContent />
         </Suspense>
       </main>

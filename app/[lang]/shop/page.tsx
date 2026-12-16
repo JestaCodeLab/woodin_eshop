@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { SearchX } from "lucide-react";
+import { redirect } from "next/navigation";
 import Link from "@/components/i18n/Link";
 import { Suspense } from "react";
 import { Header } from "@/components/layout/Header";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { ProductCard } from "@/components/product/ProductCard";
 import { AppliedFilters } from "@/components/shop/AppliedFilters";
 import { ShopBanner } from "@/components/shop/ShopBanner";
@@ -14,15 +17,16 @@ import { OG_LOCALE, alternatesFor } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { SORTS, filterShop, getSectionProducts, parseShopParams, sectionLabel, shopQuery } from "@/lib/catalogue";
 import { SHOP_SECTIONS } from "@/lib/links";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, absoluteUrl } from "@/lib/site";
 import { toCardData } from "@/lib/normalize";
+import { getHiddenMenu } from "@/lib/shop-menu";
 import { getCategories } from "@/lib/woocommerce";
 
 const SECTION_SEO = {
-  men: { title: "Men's wear", description: "Shop Woodin men's wear: wax-print shirts, polos and tees. Pay with MTN MoMo, Telecel Cash, AT Money or card." },
-  women: { title: "Women's wear", description: "Shop Woodin women's wear: wax-print dresses, tops, trousers and skirts. Pay with MoMo or card, collect free in store." },
-  tshirts: { title: "T-Shirts", description: "Shop Woodin wax-print T-shirts. Pay with MTN MoMo, Telecel Cash, AT Money or card." },
-  fabrics: { title: "Wax-print fabrics", description: "Shop Woodin wax-print fabrics by the piece. Choose your print online and collect free in a Woodin store." },
+  men: { title: "Men's wear", description: "Shop Woodin men's wear: printed shirts, polos and tees. Pay with MTN MoMo, Telecel Cash, AT Money or card." },
+  women: { title: "Women's wear", description: "Shop Woodin women's wear: printed dresses, tops, trousers and skirts. Pay with MoMo or card, collect free in store." },
+  tshirts: { title: "T-Shirts", description: "Shop Woodin printed T-shirts. Pay with MTN MoMo, Telecel Cash, AT Money or card." },
+  fabrics: { title: "Print fabrics", description: "Shop Woodin print fabrics by the piece. Choose your print online and collect free in a Woodin store." },
 } as const;
 
 /**
@@ -34,9 +38,9 @@ export async function generateMetadata({ searchParams }: PageProps<"/[lang]/shop
   const { locale, t } = await getI18n();
   const seo = p.cat ? SECTION_SEO[p.cat as keyof typeof SECTION_SEO] : undefined;
   const title = t(seo?.title ?? "Shop all");
-  const description = t(seo?.description ?? "Shop all Woodin wax-print ready-to-wear and fabrics. Pay with MTN MoMo, Telecel Cash, AT Money or card.");
-  const filtered = Boolean(p.q || p.type || p.min !== undefined || p.max !== undefined || p.stock || p.sort !== "featured");
-  const canonical = `/shop${shopQuery(p, { type: undefined, q: undefined, min: undefined, max: undefined, stock: undefined, sort: undefined })}`;
+  const description = t(seo?.description ?? "Shop all Woodin prints, ready-to-wear and fabrics. Pay with MTN MoMo, Telecel Cash, AT Money or card.");
+  const filtered = Boolean(p.q || p.type || p.ft || p.min !== undefined || p.max !== undefined || p.stock || p.sort !== "featured");
+  const canonical = `/shop${shopQuery(p, { type: undefined, ft: undefined, q: undefined, min: undefined, max: undefined, stock: undefined, sort: undefined })}`;
 
   return {
     title: p.page > 1 ? t("{title} (page {page})", { title, page: p.page }) : title,
@@ -50,7 +54,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/[lang]/shop
       title: `${title} · Woodin`,
       description,
       url: alternatesFor(canonical, locale).canonical,
-      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: t("Woodin: wax-print ready-to-wear and fabrics") }],
+      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: t("Woodin: prints, ready-to-wear and fabrics") }],
     },
     robots: filtered ? { index: false, follow: true } : undefined,
   };
@@ -59,6 +63,9 @@ export async function generateMetadata({ searchParams }: PageProps<"/[lang]/shop
 async function ShopContent({ searchParams }: { searchParams: PageProps<"/[lang]/shop">["searchParams"] }) {
   const { t } = await getI18n();
   const params = parseShopParams(await searchParams);
+  const hidden = await getHiddenMenu();
+  // A link to a section staff have hidden (an old bookmark, a banner) lands on the whole shop instead.
+  if (params.cat && hidden.includes(params.cat)) redirect(`/shop${shopQuery(params, { cat: undefined, type: undefined, ft: undefined, page: 1 })}`);
   const [all, categories, men, women, tshirts] = await Promise.all([
     getSectionProducts(params.cat),
     getCategories(),
@@ -84,11 +91,18 @@ async function ShopContent({ searchParams }: { searchParams: PageProps<"/[lang]/
     categories.find((c) => c.slug === "ready-to-wear")?.count ?? 0,
   );
 
-  const filtersProps = { params, types: result.types, fabricTypes: result.fabricTypes, sectionCounts, allCount };
+  const filtersProps = { params, types: result.types, fabricTypes: result.fabricTypes, sectionCounts, allCount, hidden };
   const href = (patch: Parameters<typeof shopQuery>[1]) => `/shop${shopQuery(params, patch)}`;
+
+  const crumbs = [
+    { name: "Home", url: absoluteUrl("/") },
+    { name: "Shop", url: absoluteUrl("/shop") },
+    ...(params.cat ? [{ name: sectionLabel(params.cat), url: absoluteUrl(`/shop?cat=${params.cat}`) }] : []),
+  ];
 
   return (
     <>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: c.url })) }} />
       <section className="content-wrap flex flex-wrap items-end justify-between gap-5 pb-7 pt-10 md:pt-14">
         <div className="flex flex-col gap-3">
           <nav aria-label={t("Breadcrumb")} className="label-caps text-muted tracking-[0.16em]">
@@ -137,6 +151,9 @@ async function ShopContent({ searchParams }: { searchParams: PageProps<"/[lang]/
             </>
           ) : (
             <div className="flex flex-col items-center gap-4 py-16 text-center">
+              <span aria-hidden="true" className="flex h-16 w-16 items-center justify-center rounded-full bg-sand text-brown">
+                <SearchX size={28} strokeWidth={1.3} />
+              </span>
               <span className="font-display text-[30px]">{t("No pieces match")}</span>
               <p className="m-0 text-[19px] font-light text-body">{t("Try removing a filter or searching for something else.")}</p>
               <Link href={`/shop${params.cat ? `?cat=${params.cat}` : ""}`} className="label-caps border border-brown px-7 py-4 text-brown no-underline">
@@ -159,7 +176,7 @@ export default async function ShopPage(props: PageProps<"/[lang]/shop">) {
         <Suspense
           fallback={
             <div className="content-wrap">
-              <LogoLoader label={t("Loading products")} className="min-h-[70vh]" />
+              <LogoLoader label={t("Loading products")} className="min-h-[calc(100svh-190px)]" />
             </div>
           }
         >
