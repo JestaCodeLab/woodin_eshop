@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ACCESS_COOKIE, ACCESS_TTL, REFRESH_COOKIE, REFRESH_MAX_AGE, cookieBase, describeDevice, signAccess, verifyAccess } from "@/lib/auth-tokens";
 import { refreshSession } from "@/lib/auth-wp";
+import { PREVIEW_COOKIE, hasPreviewAccess, isPreviewKey, maintenanceOn, previewCookie } from "@/lib/maintenance";
 
 /**
  * Silent sign-in renewal. The access cookie lasts 15 minutes. When it has run out but the refresh cookie is still
@@ -11,7 +12,38 @@ import { refreshSession } from "@/lib/auth-wp";
  * Several requests can arrive together with the same expired cookie (a page and its prefetches). WordPress accepts
  * the previous token for a few seconds so that race does not sign anyone out.
  */
+/**
+ * Maintenance gate (see lib/maintenance.ts). Returns a response when the visitor must not pass, or null to carry on.
+ * The preview link ?preview=<key> sets a cookie and redirects to the same page without the key.
+ */
+function maintenanceGate(req: NextRequest): NextResponse | null {
+  if (!maintenanceOn()) return null;
+  const path = req.nextUrl.pathname;
+  if (path === "/maintenance" || path.startsWith("/maintenance/")) return null;
+
+  const offered = req.nextUrl.searchParams.get("preview");
+  if (offered !== null && isPreviewKey(offered)) {
+    const cookie = previewCookie();
+    const clean = req.nextUrl.clone();
+    clean.searchParams.delete("preview");
+    const res = NextResponse.redirect(clean);
+    if (cookie) res.cookies.set(PREVIEW_COOKIE, cookie.value, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: cookie.maxAge });
+    res.headers.set("Cache-Control", "no-store");
+    return res;
+  }
+  if (hasPreviewAccess(req.cookies.get(PREVIEW_COOKIE)?.value)) return null;
+
+  const headers = { "Retry-After": "3600", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" };
+  if (path.startsWith("/api/")) return NextResponse.json({ error: "maintenance", message: "The shop is being updated. Please try again soon." }, { status: 503, headers });
+  const res = NextResponse.rewrite(new URL("/maintenance", req.url), { status: 503 });
+  for (const [k, v] of Object.entries(headers)) res.headers.set(k, v);
+  return res;
+}
+
 export async function proxy(req: NextRequest) {
+  const blocked = maintenanceGate(req);
+  if (blocked) return blocked;
+
   const refreshToken = req.cookies.get(REFRESH_COOKIE)?.value;
   if (!refreshToken) return NextResponse.next();
 
