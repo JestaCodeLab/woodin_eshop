@@ -39,7 +39,7 @@ export function ShopFilters({ params, types, fabricTypes, sectionCounts, allCoun
           {SHOP_SECTIONS.filter((s) => !hidden.includes(s.key)).map((s) => (
             <li key={s.key}>
               <Link
-                href={`/shop${shopQuery({ ...params, cat: s.key }, { type: undefined, page: 1 })}`}
+                href={`/shop${shopQuery({ ...params, cat: s.key }, { type: undefined, ft: undefined, page: 1 })}`}
                 aria-current={params.cat === s.key ? "true" : undefined}
                 className={link(params.cat === s.key)}
               >
@@ -79,13 +79,28 @@ export function ShopFilters({ params, types, fabricTypes, sectionCounts, allCoun
           <span id={`${idPrefix}-fabric-type`} className={heading}>
             Types
           </span>
-          {/* Not linked yet: shown with counts from the CMS product tags. */}
           <ul aria-labelledby={`${idPrefix}-fabric-type`} className="m-0 flex list-none flex-col p-0">
-            {fabricTypes.map((f) => (
-              <li key={f.key} className="flex min-h-8 items-center justify-between gap-3 text-[17px] font-light text-ink">
-                {f.label} <span className="text-[13px] text-muted">{f.count}</span>
-              </li>
-            ))}
+            {fabricTypes.map((f) => {
+              const active = params.ft === f.key;
+              return (
+                <li key={f.key}>
+                  {f.count === 0 && !active ? (
+                    // Nothing in this type yet: shown, but not a dead link.
+                    <span className="flex min-h-8 items-center justify-between gap-3 text-[17px] font-light text-muted">
+                      {f.label} <span className="text-[13px]">0</span>
+                    </span>
+                  ) : (
+                    <Link
+                      href={`/shop${shopQuery(params, { ft: active ? undefined : f.key, page: 1 })}`}
+                      aria-current={active ? "true" : undefined}
+                      className={link(active)}
+                    >
+                      {f.label} <span className="text-[13px] text-muted">{f.count}</span>
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
       ) : null}
@@ -93,6 +108,7 @@ export function ShopFilters({ params, types, fabricTypes, sectionCounts, allCoun
       <form action="/shop" method="get" className="flex flex-col">
         {params.cat ? <input type="hidden" name="cat" value={params.cat} /> : null}
         {params.type ? <input type="hidden" name="type" value={params.type} /> : null}
+        {params.ft ? <input type="hidden" name="ft" value={params.ft} /> : null}
         {params.sort !== "featured" ? <input type="hidden" name="sort" value={params.sort} /> : null}
 
         <div className={block}>

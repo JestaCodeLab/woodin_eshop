@@ -36,8 +36,8 @@ export async function generateMetadata({ searchParams }: PageProps<"/shop">): Pr
   const seo = p.cat ? SECTION_SEO[p.cat as keyof typeof SECTION_SEO] : undefined;
   const title = seo?.title ?? "Shop all";
   const description = seo?.description ?? "Shop all Woodin wax-print ready-to-wear and fabrics. Pay with MTN MoMo, Telecel Cash, AT Money or card.";
-  const filtered = Boolean(p.q || p.type || p.min !== undefined || p.max !== undefined || p.stock || p.sort !== "featured");
-  const canonical = `/shop${shopQuery(p, { type: undefined, q: undefined, min: undefined, max: undefined, stock: undefined, sort: undefined })}`;
+  const filtered = Boolean(p.q || p.type || p.ft || p.min !== undefined || p.max !== undefined || p.stock || p.sort !== "featured");
+  const canonical = `/shop${shopQuery(p, { type: undefined, ft: undefined, q: undefined, min: undefined, max: undefined, stock: undefined, sort: undefined })}`;
 
   return {
     title: p.page > 1 ? `${title} (page ${p.page})` : title,
@@ -61,7 +61,7 @@ async function ShopContent({ searchParams }: { searchParams: PageProps<"/shop">[
   const params = parseShopParams(await searchParams);
   const hidden = await getHiddenMenu();
   // A link to a section staff have hidden (an old bookmark, a banner) lands on the whole shop instead.
-  if (params.cat && hidden.includes(params.cat)) redirect(`/shop${shopQuery(params, { cat: undefined, type: undefined, page: 1 })}`);
+  if (params.cat && hidden.includes(params.cat)) redirect(`/shop${shopQuery(params, { cat: undefined, type: undefined, ft: undefined, page: 1 })}`);
   const [all, categories, men, women, tshirts] = await Promise.all([
     getSectionProducts(params.cat),
     getCategories(),
