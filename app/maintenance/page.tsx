@@ -2,25 +2,37 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Countdown } from "@/components/maintenance/Countdown";
 import { LOGO } from "@/lib/images";
 import { SOCIAL_LINKS } from "@/lib/social";
 
 export const metadata: Metadata = {
   title: "Back soon",
-  description: "The Woodin shop is being updated. We will be back very soon.",
+  description: "The Woodin website is being updated. We will be back very soon.",
   robots: { index: false, follow: false },
 };
 
-/** Optional extra line from MAINTENANCE_BACK, read per request so it can be changed without a rebuild. */
-async function BackLine() {
+/**
+ * What comes under the text, read per request so it can change without a rebuild: a live countdown when MAINTENANCE_UNTIL is a
+ * future date and time (e.g. 2026-12-20T09:00:00Z), otherwise the MAINTENANCE_BACK line, otherwise a plain "back soon".
+ */
+async function BackIn() {
   await connection();
-  const line = process.env.MAINTENANCE_BACK?.trim();
-  return <p className="m-0 mt-2 text-[17px] font-medium text-[#e9c77f]">{line || "We will be back very soon."}</p>;
+  const until = process.env.MAINTENANCE_UNTIL?.trim();
+  if (until && Number.isFinite(new Date(until).getTime()) && new Date(until).getTime() > Date.now()) {
+    return (
+      <div className="flex flex-col items-center gap-3.5">
+        <span className="label-caps tracking-[0.26em] text-[#e9c77f]">We will be back in</span>
+        <Countdown until={new Date(until).toISOString()} />
+      </div>
+    );
+  }
+  return <p className="m-0 text-[17px] font-medium text-[#e9c77f]">{process.env.MAINTENANCE_BACK?.trim() || "We will be back very soon."}</p>;
 }
 
 /**
  * Shown to every visitor while MAINTENANCE_MODE is on (see proxy.ts). A full-screen layer, so the site's footer and bars
- * underneath never show through.
+ * underneath never show through. The wording speaks to people who only know the regular Woodin website.
  */
 export default function MaintenancePage() {
   return (
@@ -32,16 +44,16 @@ export default function MaintenancePage() {
 
       <div className="relative flex max-w-[560px] flex-col items-center gap-6">
         <Image src={LOGO.wordmarkWhite.src} width={LOGO.wordmarkWhite.width} height={LOGO.wordmarkWhite.height} alt="Woodin" priority className="h-auto w-[200px] md:w-[250px]" />
-        <span className="label-caps tracking-[0.3em] text-[#e9c77f]">Shop update</span>
+        <span className="label-caps tracking-[0.3em] text-[#e9c77f]">Website update</span>
         <h1 className="m-0 font-display text-[clamp(38px,7vw,64px)] font-normal leading-[1.03]">
-          We are giving the shop <span className="italic text-[#e9c77f]">a fresh look</span>
+          We are making some <span className="italic text-[#e9c77f]">improvements</span>
         </h1>
         <p className="m-0 max-w-[460px] text-[18px] font-light leading-[1.7] text-[#e9ded0]">
-          Woodin wax prints and ready-to-wear are getting ready for you. Thank you for your patience while we put the finishing touches on.
+          The Woodin website is getting an upgrade so we can serve you better. Thank you for your patience. We will be back very soon.
         </p>
-        <div>
-          <Suspense fallback={<p className="m-0 mt-2 text-[17px] font-medium text-[#e9c77f]">We will be back very soon.</p>}>
-            <BackLine />
+        <div className="mt-2">
+          <Suspense fallback={<div aria-hidden="true" className="h-[112px]" />}>
+            <BackIn />
           </Suspense>
         </div>
         {SOCIAL_LINKS.length > 0 ? (
