@@ -11,7 +11,7 @@ import { PICKUP_ZONE_LABEL } from "@/lib/checkout-config";
 import { addOrderNote, createOrder, getOrder, updateOrder, type NewOrder } from "@/lib/orders";
 import { notifyOrder } from "@/lib/sms/orders";
 import { initializeTransaction, verifyTransaction } from "@/lib/paystack";
-import { isLivePaystackKey, paystackChannels } from "@/lib/payments-config";
+import { isLivePaystackKey, paystackChannels, paystackFeeBearer, paystackSubaccount } from "@/lib/payments-config";
 import { SITE_URL } from "@/lib/site";
 import { getStores } from "@/lib/stores";
 import { REFERENCE_PATTERN } from "./reference";
@@ -170,6 +170,8 @@ export async function startCheckout(input: StartCheckoutInput): Promise<StartRes
       callbackUrl: `${SITE_URL}/checkout/confirmation?reference=${reference}`,
       channels: paystackChannels(),
       metadata: { order_id: created.id, order_number: created.number },
+      subaccount: paystackSubaccount(),
+      bearer: paystackFeeBearer(),
     });
   } catch (e) {
     await updateOrder(created.id, { status: "cancelled" }).catch(() => undefined);
