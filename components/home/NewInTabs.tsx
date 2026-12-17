@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { ProductCarousel } from "@/components/home/ProductCarousel";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import type { ProductCardData } from "@/lib/types";
@@ -13,7 +14,7 @@ export interface NewInTab {
 }
 
 /**
- * "New in" with tabs on the far right (Fabrics first, then Ready to wear).
+ * "New in" with tabs on the far right (Ready to wear first, then Fabrics). Each tab is a sideways carousel of products.
  * Standard tab pattern: arrow keys move between tabs, only the active panel is shown.
  */
 export function NewInTabs({ tabs }: { tabs: NewInTab[] }) {
@@ -68,11 +69,11 @@ export function NewInTabs({ tabs }: { tabs: NewInTab[] }) {
 
       {tabs.map((tab, i) => (
         <div key={tab.id} role="tabpanel" id={`${uid}-panel-${tab.id}`} aria-labelledby={`${uid}-tab-${tab.id}`} hidden={i !== active}>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-5 lg:grid-cols-4">
+          <ProductCarousel active={i === active} label={tab.label}>
             {tab.products.map((p, j) => (
-              <ProductCard key={p.slug} product={p} priority={i === 0 && j < 2} />
+              <ProductCard key={p.slug} product={p} priority={i === 0 && j < 4} />
             ))}
-          </div>
+          </ProductCarousel>
         </div>
       ))}
     </section>

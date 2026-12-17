@@ -29,7 +29,7 @@ function shuffled<T>(list: T[]): T[] {
 }
 
 /**
- * "New in": four products per tab, picked at random from the newest ones and shuffled again on every page load.
+ * "New in": a carousel per tab of the newest products, shuffled again on every page load (four show at a time, the arrows reveal the rest).
  * The pool is the 6 newest fabrics (the fabrics row further down starts at the 7th, so nothing repeats) and the 8 newest garments.
  * `connection()` makes just this section render per request (the product data underneath stays cached for 5 minutes).
  */
@@ -41,8 +41,8 @@ export async function NewInSection() {
     hidden.includes("fabrics") ? null : safely(() => getProducts({ category: "fabrics", perPage: 6 })),
     safely(() => getProducts({ category: "ready-to-wear", perPage: 8 })),
   ]);
-  const fabrics = fabricsPool && { items: shuffled(fabricsPool.items).slice(0, 4) };
-  const rtw = rtwPool && { items: shuffled(rtwPool.items).slice(0, 4) };
+  const fabrics = fabricsPool && { items: shuffled(fabricsPool.items) };
+  const rtw = rtwPool && { items: shuffled(rtwPool.items) };
   // Ready to wear is the default (first) tab. If one list fails to load, show the other alone.
   const tabs = [
     rtw?.items.length && {
