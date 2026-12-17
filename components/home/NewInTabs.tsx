@@ -39,7 +39,20 @@ export function NewInTabs({ tabs }: { tabs: NewInTab[] }) {
           <h2 className="m-0 font-display text-[clamp(36px,5vw,58px)] font-normal leading-none">{t("New in")}</h2>
         </div>
 
-        <div role="tablist" aria-label={t("New in categories")} className="ml-auto flex gap-2">
+        {/* Phones: one button that offers the other tab (Ready to wear shows, the button says Fabrics, and the other way round). */}
+        {tabs.length > 1 ? (
+          <button
+            type="button"
+            onClick={() => setActive((active + 1) % tabs.length)}
+            aria-controls={`${uid}-panel-${tabs[(active + 1) % tabs.length].id}`}
+            aria-label={t("Show {name}", { name: tabs[(active + 1) % tabs.length].label })}
+            className="label-caps ml-auto h-11 border border-brown bg-transparent px-5 tracking-[0.16em] text-brown transition-colors hover:bg-brown hover:text-ivory md:hidden"
+          >
+            {tabs[(active + 1) % tabs.length].label}
+          </button>
+        ) : null}
+
+        <div role="tablist" aria-label={t("New in categories")} className="ml-auto hidden gap-2 md:flex">
           {tabs.map((tab, i) => {
             const on = i === active;
             return (

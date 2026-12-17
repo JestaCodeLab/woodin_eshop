@@ -739,6 +739,7 @@
     "This item cannot be ordered online right now. Please check again soon.": "Cet article ne peut pas être commandé en ligne pour le moment. Revenez bientôt.",
     "Code applied.": "Code appliqué.",
     "Previous products": "Produits précédents",
-    "Next products": "Produits suivants"
+    "Next products": "Produits suivants",
+    "Show {name}": "Afficher {name}"
   }
 }

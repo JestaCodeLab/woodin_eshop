@@ -78,7 +78,7 @@ export async function FeaturedLooks() {
           <h2 className="m-0 font-display text-[clamp(36px,5vw,58px)] font-normal leading-none">{section.heading}</h2>
         </div>
         {section.button ? (
-          <Button href={section.button.href} variant="gold">
+          <Button href={section.button.href} variant="gold" className="max-md:hidden!">
             {section.button.label}
           </Button>
         ) : null}
