@@ -35,3 +35,37 @@ export async function fetchWoodinRoute(route: string): Promise<unknown | null> {
   }
   return null;
 }
+
+const sizesSchema = z.array(
+  z.object({
+    media_details: z.object({
+      sizes: z.record(z.string(), z.object({ width: z.number(), height: z.number(), filesize: z.number().optional(), source_url: z.string().url() })),
+    }),
+  }),
+);
+
+/**
+ * The lightest of WordPress's own resized copies of a photo that still fills a box of `minWidth` x `minHeight` (cover-fit, so both
+ * sides must reach it). Photos in the media library are often the full camera file (700 KB and up); WordPress already made smaller
+ * copies when it was uploaded. Returns the original address when there is no suitable copy or the lookup fails.
+ */
+export async function lighterCopy(url: string, minWidth: number, minHeight: number): Promise<string> {
+  try {
+    const file = new URL(url).pathname.split("/").pop() ?? "";
+    const slug = file.replace(/\.[a-z0-9]+$/i, "").replace(/-scaled$/, "");
+    if (!slug) return url;
+    const root = getStoreUrl();
+    for (const endpoint of [`${root}/wp-json/wp/v2/media?slug=${encodeURIComponent(slug)}&_fields=media_details`, `${root}/?rest_route=/wp/v2/media&slug=${encodeURIComponent(slug)}&_fields=media_details`]) {
+      const res = await fetch(endpoint, { headers: { Accept: "application/json", "User-Agent": "woodin-storefront" }, signal: AbortSignal.timeout(10_000) }).catch(() => null);
+      if (!res?.ok) continue;
+      const parsed = sizesSchema.safeParse(await res.json().catch(() => null));
+      if (!parsed.success || !parsed.data[0]) return url;
+      const fits = Object.values(parsed.data[0].media_details.sizes).filter((s) => s.width >= minWidth && s.height >= minHeight && s.filesize);
+      fits.sort((a, b) => (a.filesize ?? 0) - (b.filesize ?? 0));
+      return fits[0]?.source_url && isStoreUpload(fits[0].source_url) ? fits[0].source_url : url;
+    }
+  } catch {
+    // keep the original
+  }
+  return url;
+}

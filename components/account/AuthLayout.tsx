@@ -7,7 +7,7 @@ import type { AuthPhoto } from "@/lib/account-images";
 import { LoginForm, type AuthMode } from "./LoginForm";
 
 /** Photo used for a page that has none set up in WordPress (Shop > Sign in & register). */
-const STANDARD_PHOTO: AuthPhoto = { src: "/images/women-pink-dress-green-blouse.jpg", alt: "", pos: "50% 25%" };
+const STANDARD_PHOTO: AuthPhoto = { src: "/images/auth-standard.jpg", alt: "", pos: "50% 25%" };
 
 /**
  * The sign-in / register screen: a photo on the left (large screens only) and the form on the right. Switching between Sign in and
