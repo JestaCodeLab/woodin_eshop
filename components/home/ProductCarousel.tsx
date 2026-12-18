@@ -9,11 +9,19 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
  * phones and tablets, four on large screens, same gaps. Arrows move a whole screenful and disappear at either end; touch scrolling,
  * swiping and the keyboard (Tab to a card, then scroll) all work because it is an ordinary scrolling row. `active` says whether the row
  * is on screen (a hidden tab has no size), so the arrows are worked out again when its tab is opened.
+ *
+ * `autoplay` (milliseconds) moves it along by one card on its own, and loops back to the start after the last one. It waits while the
+ * pointer is over it, a finger is on it or something inside has focus, after any arrow tap or swipe it holds for a few seconds first,
+ * and it never runs for people who asked their device for less motion, while the tab is in the background or while off screen.
  */
-export function ProductCarousel({ children, active = true, label }: { children: React.ReactNode[]; active?: boolean; label: string }) {
+export function ProductCarousel({ children, active = true, label, autoplay = 0 }: { children: React.ReactNode[]; active?: boolean; label: string; autoplay?: number }) {
   const { t } = useI18n();
   const track = useRef<HTMLUListElement>(null);
   const [edge, setEdge] = useState({ start: true, end: true });
+  /** Autoplay stays quiet until this time (a person just used it), and while the pointer, a finger or focus is on it. */
+  const quietUntil = useRef(0);
+  const holding = useRef(false);
+  const onScreen = useRef(true);
 
   const measure = useCallback(() => {
     const el = track.current;
@@ -35,9 +43,39 @@ export function ProductCarousel({ children, active = true, label }: { children: 
     };
   }, [active, measure, children.length]);
 
+  useEffect(() => {
+    const el = track.current;
+    if (!el || !active || autoplay <= 0 || children.length < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // A batch can hold several readings (it was out of view, then in): the last one is the current state.
+    const seen = new IntersectionObserver((entries) => (onScreen.current = entries[entries.length - 1].isIntersecting), { threshold: 0.35 });
+    seen.observe(el);
+    const hold = () => (holding.current = true);
+    const release = () => (holding.current = false);
+    // A swipe or scroll by hand counts as using it: leave it alone for a while afterwards.
+    const touched = () => (quietUntil.current = Date.now() + 6000);
+    const events: [string, () => void][] = [["pointerenter", hold], ["pointerleave", release], ["focusin", hold], ["focusout", release], ["touchstart", () => { hold(); touched(); }], ["touchend", () => { release(); touched(); }], ["wheel", touched]];
+    events.forEach(([name, fn]) => el.parentElement?.addEventListener(name, fn, { passive: true }));
+    const timer = setInterval(() => {
+      if (holding.current || !onScreen.current || document.hidden || Date.now() < quietUntil.current) return;
+      const first = el.children[0] as HTMLElement | undefined;
+      const second = el.children[1] as HTMLElement | undefined;
+      if (!first || !second) return;
+      const step = second.offsetLeft - first.offsetLeft; // one card plus its gap
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+      el.scrollTo({ left: atEnd ? 0 : el.scrollLeft + step, behavior: "smooth" });
+    }, autoplay);
+    return () => {
+      clearInterval(timer);
+      seen.disconnect();
+      events.forEach(([name, fn]) => el.parentElement?.removeEventListener(name, fn));
+    };
+  }, [active, autoplay, children.length]);
+
   function go(direction: 1 | -1) {
     const el = track.current;
     if (!el) return;
+    quietUntil.current = Date.now() + 6000;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollBy({ left: direction * el.clientWidth, behavior: reduced ? "auto" : "smooth" });
   }

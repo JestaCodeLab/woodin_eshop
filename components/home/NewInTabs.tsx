@@ -82,7 +82,7 @@ export function NewInTabs({ tabs }: { tabs: NewInTab[] }) {
 
       {tabs.map((tab, i) => (
         <div key={tab.id} role="tabpanel" id={`${uid}-panel-${tab.id}`} aria-labelledby={`${uid}-tab-${tab.id}`} hidden={i !== active}>
-          <ProductCarousel active={i === active} label={tab.label}>
+          <ProductCarousel active={i === active} label={tab.label} autoplay={3500}>
             {tab.products.map((p, j) => (
               <ProductCard key={p.slug} product={p} priority={i === 0 && j < 4} />
             ))}
