@@ -16,7 +16,7 @@ import { LOCALES, OG_LOCALE } from "@/lib/i18n/config";
 import { getI18n, getFrenchDict } from "@/lib/i18n/server";
 import { turnstileSiteKey } from "@/lib/turnstile";
 import { SOCIAL_LINKS } from "@/lib/social";
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, OG_IMAGES, SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
 import "../globals.css";
 
 // Display face: DM Serif Display (single weight, regular + italic). Swap for the licensed
@@ -50,8 +50,9 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: "Woodin Shop",
     // Pages set their own canonical URL. Title/description for link previews flow in from each page.
     appleWebApp: { capable: true, title: "Woodin", statusBarStyle: "default" },
-    openGraph: { type: "website", siteName: SITE_NAME, locale: OG_LOCALE[locale] },
-    twitter: { card: "summary_large_image" },
+    // The link preview picture. Pages that set their own openGraph also pass OG_IMAGES (lib/site.ts), since that replaces this whole object.
+    openGraph: { type: "website", siteName: SITE_NAME, locale: OG_LOCALE[locale], images: OG_IMAGES },
+    twitter: { card: "summary_large_image", images: OG_IMAGES.map((i) => i.url) },
     formatDetection: { telephone: false },
     verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
   };

@@ -11,6 +11,11 @@ export const SITE_URL = (
 
 export const SITE_NAME = "Woodin";
 
+/** The picture shown when a page is shared (WhatsApp, Facebook, X, iMessage…): app/opengraph-image.jpg, 1200 x 630. */
+export const OG_IMAGES = [
+  { url: "/opengraph-image.jpg", width: 1200, height: 630, alt: "Woodin: prints, ready-to-wear and fabrics. Three models in bold Woodin prints against a red and gold backdrop." },
+];
+
 export const DEFAULT_TITLE = "Woodin Shop | Prints, ready-to-wear & fabrics";
 
 export const DEFAULT_DESCRIPTION =
