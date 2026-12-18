@@ -49,18 +49,18 @@ export function WelcomeModal({ dicts }: { dicts: Record<Locale, Dict> }) {
       onClose={() => {
         if (!document.cookie.includes(`${LOCALE_COOKIE}=`)) rememberLocale(locale);
       }}
-      className="fixed inset-0 m-auto h-fit w-[min(94vw,720px)] max-w-none bg-white p-0 text-ink outline-none backdrop:bg-ink/70"
+      className="fixed inset-0 m-auto h-fit w-[min(92vw,540px)] max-w-none bg-white p-0 text-ink outline-none backdrop:bg-ink/70"
     >
-      <div className="relative flex flex-col items-center gap-5 px-6 py-14 text-center sm:px-12 sm:py-20">
+      <div className="relative flex flex-col items-center gap-3 px-6 py-10 text-center sm:px-10 sm:py-12">
         <button type="button" aria-label={t("Close")} onClick={() => dialog.current?.close()} className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center">
           <X size={20} strokeWidth={1.5} aria-hidden="true" />
         </button>
-        <h2 id="welcome-title" className="m-0 font-display text-[clamp(32px,6vw,52px)] font-normal leading-[1.05] text-brown">
+        <h2 id="welcome-title" className="m-0 font-display text-[clamp(28px,5.5vw,40px)] font-normal leading-[1.05] text-brown">
           {t("Welcome to Woodin")}
         </h2>
-        <p className="m-0 max-w-[340px] text-[18px] font-light leading-relaxed">{t("Select your language.")}</p>
+        <p className="m-0 max-w-[340px] text-[16px] font-light leading-snug">{t("Select your language.")}</p>
 
-        <div className="mt-6 flex w-full max-w-[390px] flex-col gap-3">
+        <div className="mt-3 flex w-full max-w-[360px] flex-col gap-3">
           <div className="relative">
             <label htmlFor="welcome-lang" className="absolute -top-2 left-4 bg-white px-2 text-[13px] leading-none text-muted">
               {t("Language")}
@@ -69,14 +69,14 @@ export function WelcomeModal({ dicts }: { dicts: Record<Locale, Dict> }) {
               id="welcome-lang"
               value={choice}
               onChange={(e) => setChoice(e.target.value === "fr" ? "fr" : "en")}
-              className="h-[60px] w-full appearance-none border border-line-strong bg-transparent px-5 text-left text-[17px]"
+              className="h-[52px] w-full appearance-none border border-line-strong bg-transparent px-5 text-left text-[17px]"
             >
               <option value="en">English</option>
               <option value="fr">Français</option>
             </select>
             <ChevronDown size={18} aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2" />
           </div>
-          <button type="button" onClick={save} className="label-caps h-[60px] border-0 bg-brown tracking-[0.18em] text-ivory transition-colors hover:bg-[#3a1307]">
+          <button type="button" onClick={save} className="label-caps h-[52px] border-0 bg-brown tracking-[0.18em] text-ivory transition-colors hover:bg-[#3a1307]">
             {t("Save preferences")}
           </button>
         </div>
