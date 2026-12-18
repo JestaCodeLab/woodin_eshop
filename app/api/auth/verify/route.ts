@@ -34,6 +34,7 @@ export async function POST(req: Request) {
     return json({ error: r.reason, message: MESSAGES[r.reason] }, 401);
   }
 
+  let step = "looking up the customer";
   try {
     let customerId = await findCustomer(email);
     let isNew = false;
@@ -42,10 +43,12 @@ export async function POST(req: Request) {
       if (mode !== "register") return json({ error: "expired", message: MESSAGES.expired }, 401);
       const d = registerDetails.safeParse({ name: parsed.data.name, phone: parsed.data.phone });
       if (!d.success) return json({ error: "invalid_request", message: d.error.issues[0]?.message ?? "Check your details and try again." }, 400);
+      step = "creating the customer";
       customerId = await createCustomer(email, d.data);
       isNew = true;
     }
 
+    step = "starting the session";
     if (!(await startSession(req, customerId, email, { welcome: isNew }))) return json(FAILED, 502);
 
     // The bag is a nicety: never block sign-in on it.
@@ -56,7 +59,7 @@ export async function POST(req: Request) {
   } catch (e) {
     // Same wording for a staff address as for any failure: do not reveal that it belongs to staff.
     if (e instanceof NotACustomerError) console.error("[auth] refused: the email belongs to a non-customer WordPress user");
-    else console.error("[auth] sign-in failed after a valid code:", e instanceof Error ? e.message : e);
+    else console.error(`[auth] sign-in failed after a valid code, while ${step}:`, e instanceof Error ? e.message : e);
     return json(FAILED, 502);
   }
 }

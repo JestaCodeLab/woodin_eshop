@@ -81,7 +81,11 @@ export async function verifyPhoneCode(customerId: number, phone: string, code: s
 
 export async function createSession(input: { customerId: number; uaKey: string; uaLabel: string; ip: string; welcome?: boolean }): Promise<{ sid: string; refresh: string } | null> {
   const r = await call("session-create", { customer_id: input.customerId, ua_coarse: input.uaKey, ua_label: input.uaLabel, ip: input.ip, notify: true, welcome: input.welcome === true });
-  if (!r?.data?.ok || typeof r.data.sid !== "string" || typeof r.data.refresh !== "string") return null;
+  if (!r?.data?.ok || typeof r.data.sid !== "string" || typeof r.data.refresh !== "string") {
+    // The reason WordPress gave (not_customer, busy…), so a failed sign-in can be traced from the host's logs.
+    console.error(`[auth] session-create refused for customer ${input.customerId}: ${r ? `${r.status} ${String(r.data?.reason ?? "no reason given")}` : "no answer from WordPress"}`);
+    return null;
+  }
   return { sid: r.data.sid, refresh: r.data.refresh };
 }
 
