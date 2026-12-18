@@ -8,6 +8,7 @@ import { FavoritesProvider } from "@/components/account/FavoritesProvider";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
 import { WelcomeModal } from "@/components/i18n/WelcomeModal";
+import { BottomNav } from "@/components/layout/BottomNav";
 import { Footer } from "@/components/layout/Footer";
 import { PageLoader } from "@/components/layout/PageLoader";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -106,6 +107,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             <FavoritesProvider authEnabled={accountsEnabled()} siteKey={turnstileSiteKey()}>
               <div className="flex-1">{children}</div>
               <Footer />
+              <BottomNav />
               <Suspense fallback={null}>
                 <PwaPrompts />
               </Suspense>
