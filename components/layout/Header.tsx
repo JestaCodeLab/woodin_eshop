@@ -70,9 +70,12 @@ export async function Header({ variant = "solid" }: HeaderProps) {
           </Link>
 
           <div className="flex items-center justify-end gap-0.5">
-            {/* Phones keep only the bag here: search and account live in the menu drawer. */}
+            {/* Phones: the language menu here (the bag is the Bag tab at the bottom); search and account live in the menu drawer. */}
+            <LanguageSwitcher className="md:hidden" align="right" />
             <HeaderSearch className={`${iconBtn} max-md:hidden`} />
-            <BagLink />
+            <div className="max-md:hidden">
+              <BagLink />
+            </div>
             {/* After the bag: the profile menu. Desktop only; phones have My account in the menu drawer. */}
             {accounts ? (
               <div className="max-md:hidden">

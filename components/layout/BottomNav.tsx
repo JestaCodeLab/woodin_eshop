@@ -7,8 +7,8 @@ import Link from "@/components/i18n/Link";
 import { useI18n, usePath } from "@/components/i18n/I18nProvider";
 import { BagIcon, HomeIcon, StoreIcon, UserIcon } from "@/components/ui/icons";
 
-/** Pages where the bottom bar steps aside: the product page has its own add-to-bag bar, and the bag and checkout end in a button. */
-const HIDDEN = /^\/(product|cart|checkout|maintenance)(\/|$)/;
+/** Pages where the bottom bar steps aside: the product page has its own add-to-bag bar, and checkout ends in a button. The bag keeps it. */
+const HIDDEN = /^\/(product|checkout|maintenance)(\/|$)/;
 
 /**
  * Phone navigation, fixed to the bottom of the screen like an app: Home, Shop, Bag (with a count) and Account. Desktop and tablet keep
@@ -33,7 +33,7 @@ export function BottomNav() {
   const items = [
     { key: "home", href: "/", label: t("Home"), Icon: HomeIcon, active: path === "/" },
     { key: "shop", href: "/shop", label: t("Shop"), Icon: StoreIcon, active: path === "/shop" || path.startsWith("/insights") },
-    { key: "bag", href: "/cart", label: t("Bag"), Icon: BagIcon, active: false, badge: count },
+    { key: "bag", href: "/cart", label: t("Bag"), Icon: BagIcon, active: path === "/cart", badge: count },
     { key: "account", href: "/account", label: signedIn ? t("Account") : t("Sign in"), Icon: UserIcon, active: path.startsWith("/account") || path === "/login" },
   ];
 

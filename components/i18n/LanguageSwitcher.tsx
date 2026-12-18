@@ -21,9 +21,9 @@ function Flag({ locale, size }: { locale: Locale; size: number }) {
 
 /**
  * Language menu: a small button (flag + "ENG") that opens a list with each language's flag and full name. Used in the header, the
- * phone menu and the footer; `placement="up"` opens it above the button for the footer. Hidden while French is switched off.
+ * phone menu and the footer; `placement="up"` opens it above the button for the footer, and `align="right"` lines its edge up with a button at the right of the screen. Hidden while French is switched off.
  */
-export function LanguageSwitcher({ className = "", placement = "down" }: { className?: string; placement?: "down" | "up" }) {
+export function LanguageSwitcher({ className = "", placement = "down", align = "left" }: { className?: string; placement?: "down" | "up"; align?: "left" | "right" }) {
   const { locale, french, t } = useI18n();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -72,7 +72,7 @@ export function LanguageSwitcher({ className = "", placement = "down" }: { class
           id={id}
           role="menu"
           translate="no"
-          className={`absolute left-0 z-50 m-0 min-w-[190px] list-none border border-line bg-ivory p-1 text-ink shadow-[0_12px_32px_rgba(0,0,0,0.2)] ${placement === "up" ? "bottom-full mb-1" : "top-full mt-1"}`}
+          className={`absolute ${align === "right" ? "right-0" : "left-0"} z-50 m-0 min-w-[190px] list-none border border-line bg-ivory p-1 text-ink shadow-[0_12px_32px_rgba(0,0,0,0.2)] ${placement === "up" ? "bottom-full mb-1" : "top-full mt-1"}`}
         >
           {LOCALES.map((l) => (
             <li key={l} role="none">
