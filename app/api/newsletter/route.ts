@@ -21,14 +21,22 @@ export async function POST(req: Request) {
   if (raw && typeof raw === "object" && typeof (raw as { website?: unknown }).website === "string" && (raw as { website: string }).website.length > 0) return json({ ok: true });
 
   const parsed = schema.safeParse(raw);
+  if (!parsed.success) {
+    console.warn("[newsletter] rejected: " + (parsed.error.issues[0]?.message ?? "invalid"));
+  }
   if (!parsed.success) return json({ error: "invalid", message: parsed.error.issues[0]?.message ?? "Check your details and try again." }, 400);
-  if (!newsletterConfigured()) return json({ error: "unavailable", message: "Sign-ups are not open yet. Please try again soon." }, 503);
+  if (!newsletterConfigured()) {
+    console.error(`[newsletter] not configured: BREVO_API_KEY is ${process.env.BREVO_API_KEY?.trim() ? "set" : "MISSING"}, BREVO_LIST_ID is ${Number(process.env.BREVO_LIST_ID) > 0 ? "set" : "MISSING or not a number"}`);
+    return json({ error: "unavailable", message: "Sign-ups are not open yet. Please try again soon." }, 503);
+  }
 
   try {
     const result = await subscribe(parsed.data.email, parsed.data.name);
     return json({ ok: true, confirm: result === "confirm" });
   } catch (e) {
-    console.error("[newsletter]", e instanceof BrevoError ? `${e.status} ${e.message}` : e instanceof Error ? e.message : e);
+    // The key's shape (never its value): a Brevo key starts with "xkeysib-"; anything else is the wrong kind of key.
+    const key = process.env.BREVO_API_KEY?.trim() ?? "";
+    console.error("[newsletter] sign-up failed:", e instanceof BrevoError ? `Brevo answered ${e.status} ${e.message}` : e instanceof Error ? e.message : e, `| key looks like a Brevo key: ${key.startsWith("xkeysib-")} (length ${key.length})`);
     return json({ error: "unavailable", message: "We could not sign you up right now. Please try again." }, 502);
   }
 }

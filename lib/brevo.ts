@@ -42,8 +42,8 @@ async function call(path: string, body: unknown): Promise<Response> {
       cache: "no-store",
       signal: AbortSignal.timeout(15_000),
     });
-  } catch {
-    throw new BrevoError(502, "Could not reach Brevo");
+  } catch (e) {
+    throw new BrevoError(502, `Could not reach Brevo at ${BASE}: ${e instanceof Error ? e.message : e}`);
   }
 }
 
@@ -57,13 +57,19 @@ export async function subscribe(email: string, name: string): Promise<"added" | 
   if (doi > 0) {
     const redirectionUrl = process.env.BREVO_DOI_REDIRECT_URL?.trim() || process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://woodinfashion.com";
     const res = await call("/contacts/doubleOptinConfirmation", { email, attributes, includeListIds: [listId], templateId: doi, redirectionUrl });
-    if (res.ok) return "confirm";
-    throw new BrevoError(res.status, await failureText(res));
+    if (res.ok) {
+      console.log(`[newsletter] double opt-in email requested from Brevo (template ${doi}, list ${listId})`);
+      return "confirm";
+    }
+    throw new BrevoError(res.status, `${await failureText(res)} (double opt-in, template ${doi}, list ${listId})`);
   }
 
   const res = await call("/contacts", { email, attributes, listIds: [listId], updateEnabled: true });
-  if (res.ok) return "added"; // 201 created, 204 updated
-  throw new BrevoError(res.status, await failureText(res));
+  if (res.ok) {
+    console.log(`[newsletter] added to Brevo list ${listId} (${res.status === 201 ? "new contact" : "existing contact updated"})`);
+    return "added"; // 201 created, 204 updated
+  }
+  throw new BrevoError(res.status, `${await failureText(res)} (adding to list ${listId})`);
 }
 
 async function failureText(res: Response): Promise<string> {
