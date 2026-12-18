@@ -577,11 +577,11 @@ export function CheckoutFlow({
             <button
               type="submit"
               disabled={submitting}
-              className="label-caps h-16 border-0 bg-brown tracking-[0.2em] text-ivory transition-colors hover:bg-[#3a1307] disabled:bg-[#a99e90]"
+              className="label-caps h-16 border-0 bg-brown tracking-[0.2em] text-ivory transition-colors hover:bg-[#3a1307] disabled:bg-[#a99e90] md:w-[360px] md:max-w-full md:self-start"
             >
               {submitting ? t("Preparing your order…") : payments ? t("Pay {total}", { total: money(total) }) : t("Pay {total} with {method}", { total: money(total), method: t(method.short) })}
             </button>
-            <p className="m-0 text-center text-xs text-muted">
+            <p className="m-0 text-center text-xs text-muted md:w-[360px] md:max-w-full">
               {t("Secured by Paystack")}{payments ? "" : ` · ${t("This demo runs in test mode")}`}{fee === null ? ` · ${t("Delivery fee to be confirmed")}` : ""}
             </p>
           </fieldset>
