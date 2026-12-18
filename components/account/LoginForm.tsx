@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Notice } from "@/components/account/Notice";
+import Link from "@/components/i18n/Link";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { TurnstileWidget } from "@/components/account/TurnstileWidget";
 import { Button } from "@/components/ui/Button";
@@ -72,6 +73,7 @@ export function LoginForm({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [token, setToken] = useState<string | null>(null);
   const [captchaKey, setCaptchaKey] = useState(0);
   const [askCaptcha, setAskCaptcha] = useState(false); // resend needs a fresh check
@@ -111,7 +113,7 @@ export function LoginForm({
   async function sendCode(captcha: string | null) {
     setBusy(true);
     setError(null);
-    const r = await post("/api/auth/request", { mode, email, name: register ? name : undefined, phone: register ? phone : undefined, turnstile: captcha });
+    const r = await post("/api/auth/request", { mode, email, name: register ? name : undefined, phone: register ? phone : undefined, turnstile: captcha, acceptTerms: register ? agreed : undefined });
     setBusy(false);
     // A token is single-use: whatever happened, get a new one for the next try.
     setToken(null);
@@ -126,6 +128,7 @@ export function LoginForm({
 
   function submitDetails(ev: React.FormEvent) {
     ev.preventDefault();
+    if (register && !agreed) return setError(t("Please agree to the Terms & Conditions and Privacy Policy to create an account."));
     if (needsCaptcha && !token) return setError(t("Please complete the check below the form first."));
     void sendCode(token);
   }
@@ -208,9 +211,27 @@ export function LoginForm({
             </div>
           ) : null}
 
+          {register ? (
+            <label className="flex cursor-pointer items-start gap-3 text-[14px] font-light leading-snug text-body">
+              <input
+                type="checkbox"
+                name="acceptTerms"
+                required
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-[var(--color-brown)]"
+              />
+              <span>
+                {t("I agree to the")}{" "}
+                <Link href="/terms" target="_blank" rel="noopener" className="text-brown underline">{t("Terms & Conditions")}</Link> {t("and")}{" "}
+                <Link href="/privacy" target="_blank" rel="noopener" className="text-brown underline">{t("Privacy Policy")}</Link>.
+              </span>
+            </label>
+          ) : null}
+
           {needsCaptcha ? <TurnstileWidget siteKey={siteKey} onToken={setToken} resetKey={captchaKey} /> : null}
 
-          <Button type="submit" size="lg" disabled={busy || !email || (needsCaptcha && !token)}>
+          <Button type="submit" size="lg" disabled={busy || !email || (register && !agreed) || (needsCaptcha && !token)}>
             {t(busy ? "Sending your code…" : register ? "Create account" : "Email me a code")}
           </Button>
           {error ? <Notice>{t(error)}</Notice> : null}

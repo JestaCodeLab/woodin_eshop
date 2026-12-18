@@ -15,6 +15,8 @@ export const requestSchema = z.object({
   name: z.string().optional(),
   phone: z.string().optional(),
   turnstile: z.string().optional(),
+  /** Registering means agreeing to the Terms and Privacy Policy: the form's box, checked again here. */
+  acceptTerms: z.boolean().optional(),
 });
 
 export const verifySchema = z.object({

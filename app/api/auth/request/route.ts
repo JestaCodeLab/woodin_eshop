@@ -23,6 +23,7 @@ export async function POST(req: Request) {
   const { mode, email, turnstile } = parsed.data;
 
   if (mode === "register") {
+    if (parsed.data.acceptTerms !== true) return json({ error: "terms", message: "Please agree to the Terms & Conditions and Privacy Policy to create an account." }, 400);
     const d = registerDetails.safeParse({ name: parsed.data.name, phone: parsed.data.phone });
     if (!d.success) return json({ error: "invalid_request", message: d.error.issues[0]?.message ?? "Check your details and try again." }, 400);
   }
