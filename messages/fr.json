@@ -743,6 +743,14 @@
     "Show {name}": "Afficher {name}",
     "Please agree to the Terms & Conditions and Privacy Policy to create an account.": "Veuillez accepter les Conditions générales et la Politique de confidentialité pour créer un compte.",
     "I agree to the": "J’accepte les",
-    "and": "et"
+    "and": "et",
+    "Your name": "Votre nom",
+    "Subscribing…": "Inscription…",
+    "Almost there{name}. We sent you an email: click the link in it to confirm.": "Presque terminé{name}. Nous vous avons envoyé un e-mail : cliquez sur le lien pour confirmer.",
+    "Welcome to the Woodin Nation{name}. You are on the list.": "Bienvenue dans la Woodin Nation{name}. Vous êtes inscrit(e).",
+    "Please enter your name.": "Veuillez saisir votre nom.",
+    "That name is too long.": "Ce nom est trop long.",
+    "Sign-ups are not open yet. Please try again soon.": "Les inscriptions ne sont pas encore ouvertes. Veuillez réessayer bientôt.",
+    "We could not sign you up right now. Please try again.": "Impossible de vous inscrire pour le moment. Veuillez réessayer."
   }
 }
