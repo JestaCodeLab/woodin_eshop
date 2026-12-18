@@ -107,7 +107,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             <FavoritesProvider authEnabled={accountsEnabled()} siteKey={turnstileSiteKey()}>
               <div className="flex-1">{children}</div>
               <Footer />
-              <BottomNav />
+              {/* Reads the address (usePathname), which is only known per request: it needs its own Suspense boundary, like PwaPrompts. */}
+              <Suspense fallback={null}>
+                <BottomNav />
+              </Suspense>
               <Suspense fallback={null}>
                 <PwaPrompts />
               </Suspense>
