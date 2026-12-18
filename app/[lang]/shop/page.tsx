@@ -9,6 +9,7 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { AppliedFilters } from "@/components/shop/AppliedFilters";
 import { ShopBanner } from "@/components/shop/ShopBanner";
 import { getShopBanners } from "@/lib/banners";
+import { FilterDrawer } from "@/components/shop/FilterDrawer";
 import { ShopFilters } from "@/components/shop/ShopFilters";
 import { SortSelect } from "@/components/shop/SortSelect";
 import { LogoLoader } from "@/components/ui/LogoLoader";
@@ -91,6 +92,8 @@ async function ShopContent({ searchParams }: { searchParams: PageProps<"/[lang]/
     categories.find((c) => c.slug === "ready-to-wear")?.count ?? 0,
   );
 
+  // How many filters are on, for the badge on the phone button (the section, type, fabric type, price, stock and search each count).
+  const activeFilters = [params.cat, params.type, params.ft, params.q, params.min !== undefined, params.max !== undefined, params.stock].filter(Boolean).length;
   const filtersProps = { params, types: result.types, fabricTypes: result.fabricTypes, sectionCounts, allCount, hidden };
   const href = (patch: Parameters<typeof shopQuery>[1]) => `/shop${shopQuery(params, patch)}`;
 
@@ -112,7 +115,7 @@ async function ShopContent({ searchParams }: { searchParams: PageProps<"/[lang]/
             {t(sectionLabel(params.cat))}
           </h1>
         </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] max-lg:hidden">
           <span className="text-muted">
             {t(result.total === 1 ? "{n} piece" : "{n} pieces", { n: result.total })}
           </span>
@@ -127,12 +130,16 @@ async function ShopContent({ searchParams }: { searchParams: PageProps<"/[lang]/
 
       <section className="content-wrap flex flex-wrap items-start gap-x-10 gap-y-6 pb-20">
         <aside aria-label={t("Filters")} className="w-full lg:w-[250px] lg:flex-none">
-          <details className="lg:hidden [&[open]>summary]:mb-4">
-            <summary className="label-caps flex h-12 cursor-pointer list-none items-center justify-between border border-line-strong bg-white px-4 tracking-[0.18em]">
-              {t("Filters")} <span aria-hidden="true">+</span>
-            </summary>
-            <ShopFilters {...filtersProps} idPrefix="m" />
-          </details>
+          {/* Phones and tablets: one line with the Filters button (opens a drawer from the right), the number of pieces and Sort. */}
+          <div className="flex items-center gap-3 lg:hidden">
+            <FilterDrawer key={shopQuery(params, {})} count={activeFilters} total={result.total} clearHref={`/shop${params.cat ? `?cat=${params.cat}` : ""}`}>
+              <ShopFilters {...filtersProps} idPrefix="m" />
+            </FilterDrawer>
+            <span className="shrink-0 text-[13px] text-muted">{t(result.total === 1 ? "{n} piece" : "{n} pieces", { n: result.total })}</span>
+            <div className="min-w-0 flex-1">
+              <SortSelect id="shop-sort-m" compact value={params.sort} options={SORTS.map((s) => ({ ...s, label: t(s.label), href: href({ sort: s.value, page: 1 }) }))} />
+            </div>
+          </div>
           <div className="hidden lg:block">
             <ShopFilters {...filtersProps} idPrefix="d" />
           </div>

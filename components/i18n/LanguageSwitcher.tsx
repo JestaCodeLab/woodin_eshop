@@ -36,6 +36,13 @@ export function LanguageSwitcher({ className = "", placement = "down", align = "
     return () => document.removeEventListener("pointerdown", away);
   }, [open]);
 
+  // Coming back to this page with the Back button must not find the menu still open.
+  useEffect(() => {
+    const restored = (e: PageTransitionEvent) => e.persisted && setOpen(false);
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, []);
+
   if (!french) return null;
   const current = OPTIONS[locale];
 
@@ -81,7 +88,10 @@ export function LanguageSwitcher({ className = "", placement = "down", align = "
                 role="menuitem"
                 lang={l}
                 aria-current={l === locale ? "true" : undefined}
-                onClick={() => (l === locale ? setOpen(false) : switchLocale(l))}
+                onClick={() => {
+                  setOpen(false);
+                  if (l !== locale) switchLocale(l);
+                }}
                 className={`flex w-full items-center gap-3 border-0 bg-transparent px-3 py-2.5 text-start text-[15px] normal-case tracking-normal hover:bg-sand focus:bg-sand focus:outline-none ${l === locale ? "font-semibold" : "font-light"}`}
               >
                 <Flag locale={l} size={22} />

@@ -753,6 +753,10 @@
     "Sign-ups are not open yet. Please try again soon.": "Les inscriptions ne sont pas encore ouvertes. Veuillez réessayer bientôt.",
     "We could not sign you up right now. Please try again.": "Impossible de vous inscrire pour le moment. Veuillez réessayer.",
     "Added · View bag": "Ajouté · Voir le panier",
-    "Account": "Compte"
+    "Account": "Compte",
+    "{n} applied": "{n} appliqué(s)",
+    "Clear all": "Tout effacer",
+    "Show {n} piece": "Voir {n} article",
+    "Show {n} pieces": "Voir {n} articles"
   }
 }

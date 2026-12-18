@@ -7,6 +7,7 @@ import { PwaPrompts } from "@/components/pwa/PwaPrompts";
 import { FavoritesProvider } from "@/components/account/FavoritesProvider";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
+import { LanguageSync } from "@/components/i18n/LanguageSync";
 import { WelcomeModal } from "@/components/i18n/WelcomeModal";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Footer } from "@/components/layout/Footer";
@@ -103,6 +104,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <Script src="https://www.siterada.com/t.js" data-site="woodin-fashion-online-shop" strategy="afterInteractive" />
         <I18nProvider locale={locale} dict={dict} french={settings.french}>
           <PageLoader />
+          <LanguageSync />
           <CartProvider>
             <FavoritesProvider authEnabled={accountsEnabled()} siteKey={turnstileSiteKey()}>
               <div className="flex-1">{children}</div>

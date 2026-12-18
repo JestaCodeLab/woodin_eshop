@@ -291,3 +291,13 @@ dialog.woodin-drawer[open]::backdrop {
   height: 100%;
   border: 0;
 }
+
+/* The shop filters drawer slides in from the right (components/shop/FilterDrawer.tsx). */
+@keyframes woodin-filters-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
