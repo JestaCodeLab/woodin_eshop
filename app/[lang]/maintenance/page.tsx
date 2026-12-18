@@ -38,14 +38,14 @@ async function BackIn() {
 export default async function MaintenancePage() {
   const { t } = await getI18n();
   return (
-    <main className="fixed inset-0 z-[80] flex flex-col items-center justify-center overflow-y-auto bg-brown px-6 py-12 text-center text-ivory">
+    <main data-maintenance="true" className="fixed inset-0 z-[80] flex flex-col items-center justify-center overflow-y-auto bg-brown px-6 py-12 text-center text-ivory">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gold-btn" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-24 h-[420px] w-[420px] rounded-full border border-ivory/10" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -right-40 h-[620px] w-[620px] rounded-full border border-ivory/10" />
       <div aria-hidden="true" className="pointer-events-none absolute -left-28 -top-28 h-[380px] w-[380px] rounded-full border border-ivory/10" />
 
       <div className="relative flex max-w-[560px] flex-col items-center gap-6">
-        <Image src={LOGO.wordmarkWhite.src} width={LOGO.wordmarkWhite.width} height={LOGO.wordmarkWhite.height} alt="Woodin" priority className="h-auto w-[200px] md:w-[250px]" />
+        <Image src={LOGO.wordmarkWhite.src} width={LOGO.wordmarkWhite.width} height={LOGO.wordmarkWhite.height} alt="Woodin" priority unoptimized className="h-auto w-[200px] md:w-[250px]" />
         <span className="label-caps tracking-[0.3em] text-[#e9c77f]">{t("Website update")}</span>
         <h1 className="m-0 font-display text-[clamp(38px,7vw,64px)] font-normal leading-[1.03]">
           {t("We are making some")} <span className="italic text-[#e9c77f]">{t("improvements")}</span>

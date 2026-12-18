@@ -21,7 +21,8 @@ export function WelcomeModal({ dicts }: { dicts: Record<Locale, Dict> }) {
   const t = translator(dicts[choice]);
 
   useEffect(() => {
-    if (!french || document.cookie.split("; ").some((c) => c.startsWith(`${LOCALE_COOKIE}=`))) return;
+    // Not on the maintenance page: it is a closed door, and a language question over it would suggest the shop is open.
+    if (!french || document.querySelector("[data-maintenance]") || document.cookie.split("; ").some((c) => c.startsWith(`${LOCALE_COOKIE}=`))) return;
     const timer = setTimeout(() => {
       dialog.current?.showModal();
       // Otherwise the browser starts on the × button and draws a focus box around it.

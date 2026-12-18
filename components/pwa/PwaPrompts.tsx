@@ -114,7 +114,9 @@ export function PwaPrompts() {
   }, []);
 
   // Right after paying, anywhere. Otherwise: a return visit, a few pages in, away from the pages that have their own bar.
-  const eligible = paidMoment || (visits >= 2 && pages >= 3 && !QUIET.test(path));
+  // Never over the maintenance page.
+  const maintenance = typeof document !== "undefined" && !!document.querySelector("[data-maintenance]");
+  const eligible = !maintenance && (paidMoment || (visits >= 2 && pages >= 3 && !QUIET.test(path)));
   if (hidden || !eligible) return null;
   const standalone = isStandaloneSafe();
   const showInstall = !standalone && (installEvent !== null || ios) && !dismissedRecently("woodin_install_no", 14);
