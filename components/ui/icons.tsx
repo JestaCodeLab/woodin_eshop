@@ -47,6 +47,13 @@ export const BagIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const HomeIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 11l8-7 8 7" />
+    <path d="M6 10v10h4v-6h4v6h4V10" />
+  </Icon>
+);
+
 export const ChevronLeftIcon = (p: IconProps) => (
   <Icon size={18} {...p}>
     <path d="M15 5l-7 7 7 7" />

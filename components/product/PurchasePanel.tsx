@@ -271,14 +271,20 @@ export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, th
             <span className="block truncate font-display text-[17px]">{title}</span>
             <span className="text-[13px] text-muted">{shownPrice}{option ? ` · ${option.label}` : picked ? ` · ${picked.label}` : ""}</span>
           </div>
-          <button
-            type="button"
-            onClick={stickyAction}
-            disabled={busy}
-            className="label-caps h-12 shrink-0 border-0 bg-brown px-6 tracking-[0.16em] text-ivory disabled:opacity-60"
-          >
-            {busy ? t("Adding…") : canAdd ? t("Add to bag") : needsOption ? t("Choose {option}", { option: optionTitle.toLowerCase() }) : t("Select size")}
-          </button>
+          {addedMsg ? (
+            <Link href="/cart" className="label-caps flex h-12 shrink-0 items-center border-0 bg-brown px-6 tracking-[0.16em] text-ivory no-underline">
+              {t("Added · View bag")}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={stickyAction}
+              disabled={busy}
+              className="label-caps h-12 shrink-0 border-0 bg-brown px-6 tracking-[0.16em] text-ivory disabled:opacity-60"
+            >
+              {busy ? t("Adding…") : canAdd ? t("Add to bag") : needsOption ? t("Choose {option}", { option: optionTitle.toLowerCase() }) : t("Select size")}
+            </button>
+          )}
         </div>
       ) : null}
     </div>
