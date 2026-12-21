@@ -83,7 +83,7 @@ function woodin_tracking_box($post_or_order)
     // What the box held when the page was opened. The eshop can fill the number in while the page is open (ShaQ dispatch),
     // and saving a stale blank box must not wipe it: see the save handler below.
     printf('<input type="hidden" name="woodin_tracking_original" value="%s" />', esc_attr($order->get_meta('woodin_tracking_number')));
-    echo '<p class="description">Filled in automatically when you set the order to <em>Ready to ship</em> (the eshop creates the ShaQ Express package). It moves to <em>Shipped</em> and <em>Completed</em> by itself as ShaQ reports progress. You can also type a number by hand and set <em>Shipped</em> yourself.</p>';
+    echo '<p class="description">Filled in automatically when you set the order to <em>Ready to ship</em> (the eshop creates the ShaQ Express package). Then set <em>Shipped</em> once ShaQ has collected the parcel and <em>Completed</em> once it is delivered: the customer is texted and emailed at each step. You can also type a number by hand and set <em>Shipped</em> yourself.</p>';
 }
 
 add_action('woocommerce_process_shop_order_meta', function ($order_id) {

@@ -107,7 +107,7 @@ export async function dispatchOrder(order: WCOrder): Promise<DispatchResult> {
     }
 
     await saveShipment(order, pkg);
-    await addOrderNote(order.id, `ShaQ Express package ${how === "created" ? "created" : "found"}. Tracking number ${pkg.trackingNumber}. The order moves to Shipped when ShaQ collects it.`).catch(() => undefined);
+    await addOrderNote(order.id, `ShaQ Express package ${how === "created" ? "created" : "found"}. Tracking number ${pkg.trackingNumber}. Set the order to Shipped yourself once ShaQ has collected it, and Completed once it is delivered (check the ShaQ dashboard).`).catch(() => undefined);
     return { done: how };
   } catch (e) {
     const msg = e instanceof Error ? e.message : "unknown error";
