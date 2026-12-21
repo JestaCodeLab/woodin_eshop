@@ -1,5 +1,9 @@
 import { z } from "zod";
+import { GHANA_REGIONS } from "../regions";
 import { REFERENCE_PATTERN } from "./reference";
+
+const region = z.enum(GHANA_REGIONS);
+const city = z.string().trim().min(2).max(80);
 
 export const ghPhone = z
   .string()
@@ -17,6 +21,8 @@ export const startCheckoutSchema = z
     delivery: z.object({
       zone: z.string().trim().regex(/^[a-z0-9-]{1,40}$/),
       address: z.string().trim().max(240).optional(),
+      region: region.optional(),
+      city: city.optional(),
       area: z.string().trim().max(160).optional(),
       storeId: z.string().trim().max(60).optional(),
       /**
@@ -28,6 +34,8 @@ export const startCheckoutSchema = z
           name: z.string().trim().min(2).max(120),
           phone: ghPhone,
           address: z.string().trim().min(3).max(240),
+          region,
+          city,
           area: z.string().trim().max(160).optional(),
         })
         .optional(),
@@ -36,6 +44,10 @@ export const startCheckoutSchema = z
   .refine((v) => v.delivery.zone === "store" || (v.delivery.address ?? "").length >= 3, {
     path: ["delivery", "address"],
     message: "Address is required for delivery",
+  })
+  .refine((v) => v.delivery.zone === "store" || (!!v.delivery.region && !!v.delivery.city), {
+    path: ["delivery", "region"],
+    message: "Region and town are required for delivery",
   })
   .refine((v) => v.delivery.zone !== "store" || !!v.delivery.storeId, {
     path: ["delivery", "storeId"],

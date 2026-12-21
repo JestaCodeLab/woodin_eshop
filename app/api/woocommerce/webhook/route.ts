@@ -1,5 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { after } from "next/server";
 import { orderMeta, type WCOrder } from "@/lib/orders";
+import { dispatchOrder } from "@/lib/shaq-dispatch";
 import { notifyOrder } from "@/lib/sms/orders";
 
 /**
@@ -43,6 +45,11 @@ export async function POST(req: Request) {
 
   // Only orders placed through the eshop.
   if (orderMeta(order, "woodin_eshop") !== "1") return Response.json({ ok: true, ignored: "not an eshop order" });
+
+  // "Ready to ship": hand the parcel to ShaQ Express (creates the package, saves the tracking number). It runs after the
+  // answer is sent: ShaQ can take 20 s+ and WooCommerce disables webhooks whose deliveries time out. Failures become an
+  // order note for staff (dispatchOrder never throws).
+  if (order.status === "ready-to-ship") after(() => dispatchOrder(order));
 
   // "paid" is sent by checkout; everything else follows what the shop manager did in WordPress.
   const result = await notifyOrder(order, ["shipped", "ready", "delivered", "refund", "cancelled"]);
