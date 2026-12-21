@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Woodin order tracking
- * Description: Adds "Shipped" and "Ready for collection" order statuses and a courier tracking number box to WooCommerce orders. Used by the Woodin eshop (the /track page and SMS updates).
+ * Description: Adds "Ready to ship", "Shipped" and "Ready for collection" order statuses and a courier tracking number box to WooCommerce orders. Used by the Woodin eshop (the /track page and SMS updates).
  * Version: 1.0.0
  *
  * INSTALL: upload this file to wp-content/mu-plugins/ (create the folder if it does not exist).
@@ -15,8 +15,18 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-/** 1. Two extra order statuses. */
+/** 1. Three extra order statuses. */
 add_action('init', function () {
+    // Setting an order to this status makes the eshop create the ShaQ Express package (via the Order updated webhook).
+    register_post_status('wc-ready-to-ship', [
+        'label'                     => 'Ready to ship',
+        'public'                    => true,
+        'exclude_from_search'       => false,
+        'show_in_admin_all_list'    => true,
+        'show_in_admin_status_list' => true,
+        /* translators: %s: number of orders */
+        'label_count'               => _n_noop('Ready to ship <span class="count">(%s)</span>', 'Ready to ship <span class="count">(%s)</span>'),
+    ]);
     register_post_status('wc-shipped', [
         'label'                     => 'Shipped',
         'public'                    => true,
@@ -38,6 +48,7 @@ add_action('init', function () {
 });
 
 add_filter('wc_order_statuses', function ($statuses) {
+    $statuses['wc-ready-to-ship']    = 'Ready to ship';
     $statuses['wc-shipped']          = 'Shipped';
     $statuses['wc-ready-collection'] = 'Ready for collection';
     return $statuses;
@@ -45,6 +56,7 @@ add_filter('wc_order_statuses', function ($statuses) {
 
 // Treat both as "paid" statuses, so reports and stock behave as they do for Processing.
 add_filter('woocommerce_order_is_paid_statuses', function ($statuses) {
+    $statuses[] = 'ready-to-ship';
     $statuses[] = 'shipped';
     $statuses[] = 'ready-collection';
     return $statuses;
@@ -68,7 +80,10 @@ function woodin_tracking_box($post_or_order)
         '<input type="text" id="woodin_tracking_number" name="woodin_tracking_number" value="%s" style="width:100%%" autocomplete="off" />',
         esc_attr($order->get_meta('woodin_tracking_number'))
     );
-    echo '<p class="description">Shown to the customer on the eshop /track page and sent by SMS. Set the order status to <em>Shipped</em> and click Update.</p>';
+    // What the box held when the page was opened. The eshop can fill the number in while the page is open (ShaQ dispatch),
+    // and saving a stale blank box must not wipe it: see the save handler below.
+    printf('<input type="hidden" name="woodin_tracking_original" value="%s" />', esc_attr($order->get_meta('woodin_tracking_number')));
+    echo '<p class="description">Filled in automatically when you set the order to <em>Ready to ship</em> (the eshop creates the ShaQ Express package). It moves to <em>Shipped</em> and <em>Completed</em> by itself as ShaQ reports progress. You can also type a number by hand and set <em>Shipped</em> yourself.</p>';
 }
 
 add_action('woocommerce_process_shop_order_meta', function ($order_id) {
@@ -83,7 +98,12 @@ add_action('woocommerce_process_shop_order_meta', function ($order_id) {
     if (!$order) {
         return;
     }
-    $number = isset($_POST['woodin_tracking_number']) ? sanitize_text_field(wp_unslash($_POST['woodin_tracking_number'])) : '';
+    $number   = isset($_POST['woodin_tracking_number']) ? sanitize_text_field(wp_unslash($_POST['woodin_tracking_number'])) : '';
+    $original = isset($_POST['woodin_tracking_original']) ? sanitize_text_field(wp_unslash($_POST['woodin_tracking_original'])) : null;
+    // Untouched box (same as when the page opened): leave whatever is stored now, which may be a number the eshop added since.
+    if ($original !== null && $number === $original) {
+        return;
+    }
     $order->update_meta_data('woodin_tracking_number', $number);
     $order->save();
 }, 10, 1);
@@ -144,7 +164,7 @@ function woodin_send_status_email($order_id, $kind)
         if ($code !== '') {
             $plain[] = "Courier tracking number: $code";
         }
-        $facts  += ['Carrier' => 'Courier', 'Tracking number' => $code, 'Delivery' => $deliv, 'Order total' => $total];
+        $facts  += ['Carrier' => $order->get_meta('woodin_shaq_ref') ? 'ShaQ Express' : 'Courier', 'Tracking number' => $code, 'Delivery' => $deliv, 'Order total' => $total];
         $mail    = [
             'preheader' => "Order #$number is on its way with our courier.",
             'eyebrow'   => 'On its way',

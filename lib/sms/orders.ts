@@ -32,7 +32,7 @@ export function dueEvents(order: WCOrder, only?: SmsEvent["type"][]): { key: str
   const pickup = isPickup(order);
   const add = (key: string, event: SmsEvent) => (!only || only.includes(event.type)) && due.push({ key, event });
 
-  if (order.status === "processing" || order.status === "shipped" || order.status === "completed") {
+  if (order.status === "processing" || order.status === "ready-to-ship" || order.status === "shipped" || order.status === "completed") {
     add("paid", { type: "paid", first: order.billing?.first_name ?? "", order: n, total: Number(order.total).toFixed(2) });
   }
   if (!pickup && order.status === "shipped") {

@@ -106,14 +106,16 @@ export async function startCheckout(input: StartCheckoutInput): Promise<StartRes
   const [first, ...rest] = input.contact.name.split(" ");
   const normPhone = (p: string) => p.replace(/^0/, "+233").replace(/^233/, "+233");
   const phone = normPhone(input.contact.phone);
-  const address = store ? { address_1: `Collect from: ${store.name}`, address_2: store.address } : { address_1: input.delivery.address ?? "", address_2: input.delivery.area ?? "" };
+  const address: Record<string, string> = store
+    ? { address_1: `Collect from: ${store.name}`, address_2: store.address }
+    : { address_1: input.delivery.address ?? "", address_2: input.delivery.area ?? "", city: input.delivery.city ?? "", state: input.delivery.region ?? "" };
   const person = { first_name: first, last_name: rest.join(" "), country: "GH", ...address };
   // Billing is always the customer. Shipping is the same unless they gave a different recipient/address
   // (never for store pickup, which has no delivery address).
   const shipTo = store ? undefined : input.delivery.shipTo;
   const [shipFirst = "", ...shipRest] = (shipTo?.name ?? "").split(" ");
   const shipping = shipTo
-    ? { first_name: shipFirst, last_name: shipRest.join(" "), country: "GH", address_1: shipTo.address, address_2: shipTo.area ?? "", phone: normPhone(shipTo.phone) }
+    ? { first_name: shipFirst, last_name: shipRest.join(" "), country: "GH", address_1: shipTo.address, address_2: shipTo.area ?? "", city: shipTo.city, state: shipTo.region, phone: normPhone(shipTo.phone) }
     : person;
   const nonce = randomBytes(12).toString("hex"); // 96 bits: the reference is the only secret guarding the confirm endpoint
 

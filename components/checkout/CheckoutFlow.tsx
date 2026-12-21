@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { LogoLoader } from "@/components/ui/LogoLoader";
 import { formatMoney, variationText } from "@/lib/format";
 import { IMG, LOGO } from "@/lib/images";
+import { GHANA_REGIONS } from "@/lib/regions";
 import { METHODS, type MethodId, type ZoneId } from "@/lib/checkout-config";
 
 /**
@@ -23,7 +24,7 @@ import { METHODS, type MethodId, type ZoneId } from "@/lib/checkout-config";
  */
 
 type Step = "form" | "paying" | "done";
-type Errors = Partial<Record<"name" | "phone" | "email" | "address" | "store" | "shipName" | "shipPhone" | "shipAddress", string>>;
+type Errors = Partial<Record<"name" | "phone" | "email" | "address" | "region" | "city" | "store" | "shipName" | "shipPhone" | "shipAddress" | "shipRegion" | "shipCity", string>>;
 
 export interface SavedAddress {
   id: string;
@@ -127,8 +128,8 @@ export function CheckoutFlow({
   const [errors, setErrors] = useState<Errors>({});
   // Shipping address: by default the billing address is used. Unticking shows a separate recipient + address.
   const [sameAsBilling, setSameAsBilling] = useState(true);
-  const [ship, setShip] = useState({ name: "", phone: "", address: "", area: "" });
-  const setShipField = (k: keyof typeof ship) => (e: React.ChangeEvent<HTMLInputElement>) => setShip((s) => ({ ...s, [k]: e.target.value }));
+  const [ship, setShip] = useState({ name: "", phone: "", address: "", area: "", region: "", city: "" });
+  const setShipField = (k: keyof typeof ship) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setShip((s) => ({ ...s, [k]: e.target.value }));
   const [phone, setPhone] = useState("");
   const [receipt, setReceipt] = useState<{ total: string; zone: string; method: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -161,11 +162,15 @@ export function CheckoutFlow({
     if (!/^(\+?233|0)\d{9}$/.test(get("phone").replace(/[\s-]/g, ""))) e.phone = t("Enter a Ghana mobile number, for example 024 000 0000.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(get("email"))) e.email = t("Enter an email address for your receipt.");
     if (zoneId !== "store" && get("address").length < 3) e.address = t("Enter your address or GhanaPostGPS code.");
+    if (zoneId !== "store" && !get("region")) e.region = t("Choose your region.");
+    if (zoneId !== "store" && get("city").length < 2) e.city = t("Enter your town or city.");
     if (zoneId === "store" && !get("store")) e.store = t("Choose a store to collect from.");
     if (zoneId !== "store" && !sameAsBilling) {
       if (ship.name.trim().length < 2) e.shipName = t("Enter the recipient's full name.");
       if (!GH_PHONE.test(ship.phone.replace(/[\s-]/g, ""))) e.shipPhone = t("Enter a Ghana mobile number for the courier.");
       if (ship.address.trim().length < 3) e.shipAddress = t("Enter the delivery address or GhanaPostGPS code.");
+      if (!ship.region) e.shipRegion = t("Choose the recipient's region.");
+      if (ship.city.trim().length < 2) e.shipCity = t("Enter the recipient's town or city.");
     }
     return e;
   }
@@ -221,9 +226,11 @@ export function CheckoutFlow({
           delivery: {
             zone: zoneId,
             address: get("address") || undefined,
+            region: get("region") || undefined,
+            city: get("city") || undefined,
             area: get("area") || undefined,
             storeId: get("store") || undefined,
-            shipTo: zoneId !== "store" && !sameAsBilling ? { name: ship.name.trim(), phone: ship.phone.trim(), address: ship.address.trim(), area: ship.area.trim() || undefined } : undefined,
+            shipTo: zoneId !== "store" && !sameAsBilling ? { name: ship.name.trim(), phone: ship.phone.trim(), address: ship.address.trim(), region: ship.region, city: ship.city.trim(), area: ship.area.trim() || undefined } : undefined,
           },
         }),
       });
@@ -457,6 +464,17 @@ export function CheckoutFlow({
                 <Field id="co-addr" label={t("Address or GhanaPostGPS")} error={errors.address}>
                   <input id="co-addr" name="address" defaultValue={saved?.address ?? prefill?.address} type="text" autoComplete="street-address" placeholder={t("e.g. GA-123-4567")} aria-invalid={!!errors.address} aria-describedby={errors.address ? "co-addr-err" : undefined} className={inputCls} />
                 </Field>
+                <Field id="co-region" label={t("Region")} error={errors.region}>
+                  <select id="co-region" name="region" defaultValue={saved?.region ?? ""} autoComplete="address-level1" aria-invalid={!!errors.region} aria-describedby={errors.region ? "co-region-err" : undefined} className={`${inputCls} px-3.5`}>
+                    <option value="">{t("Choose a region…")}</option>
+                    {GHANA_REGIONS.map((r) => (
+                      <option key={r} value={r}>{r}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field id="co-city" label={t("Town / city")} error={errors.city}>
+                  <input id="co-city" name="city" defaultValue={saved?.city} type="text" autoComplete="address-level2" placeholder={t("e.g. Accra")} aria-invalid={!!errors.city} aria-describedby={errors.city ? "co-city-err" : undefined} className={inputCls} />
+                </Field>
                 <Field id="co-area" label={t("Area / landmark")}>
                   <input id="co-area" name="area" defaultValue={saved?.area ?? prefill?.area} type="text" placeholder={t("e.g. Near Osu Castle")} className={inputCls} />
                 </Field>
@@ -498,7 +516,7 @@ export function CheckoutFlow({
                           defaultValue=""
                           onChange={(e) => {
                             const a = savedAddresses.find((x) => x.id === e.target.value);
-                            if (a) setShip({ name: a.name, phone: a.phone, address: a.address, area: a.area });
+                            if (a) setShip({ name: a.name, phone: a.phone, address: a.address, area: a.area, region: "", city: "" });
                           }}
                           className={`${inputCls} px-3.5`}
                         >
@@ -518,6 +536,17 @@ export function CheckoutFlow({
                       </Field>
                       <Field id="co-ship-addr" label={t("Address or GhanaPostGPS")} error={errors.shipAddress}>
                         <input id="co-ship-addr" value={ship.address} onChange={setShipField("address")} type="text" autoComplete="shipping street-address" placeholder={t("e.g. GA-123-4567")} aria-invalid={!!errors.shipAddress} aria-describedby={errors.shipAddress ? "co-ship-addr-err" : undefined} className={inputCls} />
+                      </Field>
+                      <Field id="co-ship-region" label={t("Region")} error={errors.shipRegion}>
+                        <select id="co-ship-region" value={ship.region} onChange={setShipField("region")} aria-invalid={!!errors.shipRegion} aria-describedby={errors.shipRegion ? "co-ship-region-err" : undefined} className={`${inputCls} px-3.5`}>
+                          <option value="">{t("Choose a region…")}</option>
+                          {GHANA_REGIONS.map((r) => (
+                            <option key={r} value={r}>{r}</option>
+                          ))}
+                        </select>
+                      </Field>
+                      <Field id="co-ship-city" label={t("Town / city")} error={errors.shipCity}>
+                        <input id="co-ship-city" value={ship.city} onChange={setShipField("city")} type="text" placeholder={t("e.g. Kumasi")} aria-invalid={!!errors.shipCity} aria-describedby={errors.shipCity ? "co-ship-city-err" : undefined} className={inputCls} />
                       </Field>
                       <Field id="co-ship-area" label={t("Area / landmark")}>
                         <input id="co-ship-area" value={ship.area} onChange={setShipField("area")} type="text" placeholder={t("e.g. Near Osu Castle")} className={inputCls} />

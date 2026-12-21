@@ -4,10 +4,10 @@ import { getOrder, orderMeta, type WCOrder } from "./orders";
 
 /**
  * Customer-facing order tracking. Orders live in WooCommerce; shop managers update them by hand
- * (status + the "Woodin tracking" number). Shipped parcels go by courier.
+ * (status + the "Woodin tracking" number). Shipped parcels go by ShaQ Express (lib/shaq*.ts creates the package when an order is set to Ready to ship).
  *
  * WooCommerce statuses used: pending, on-hold, processing, shipped*, ready-collection*, completed,
- * cancelled, failed, refunded.   (* = added by wordpress/woodin-order-tracking.php)
+ * cancelled, failed, refunded.   (* = added by wordpress/woodin-order-tracking.php; also ready-to-ship*)
  */
 
 export interface TrackingStep {
@@ -39,7 +39,8 @@ const same = (a: string, b: string) => {
 };
 
 /** Tracking link template with {number}, e.g. from the courier. Unset = show the number only. */
-function trackingUrl(number: string): string | null {
+function trackingUrl(number: string, saved?: string): string | null {
+  if (saved && /^https:\/\//.test(saved)) return saved;
   const tpl = process.env.TRACKING_URL_TEMPLATE?.trim();
   if (!tpl || !/^https:\/\//.test(tpl)) return null;
   return tpl.replace("{number}", encodeURIComponent(number));
@@ -58,6 +59,7 @@ export function buildTrackingView(order: WCOrder): TrackingView {
   // shipped / ready-collection -> + processing | completed / refunded -> everything.
   let done = 1;
   if (status === "processing") done = 2;
+  else if (status === "ready-to-ship") done = 3; // packed: waiting for the courier to collect it
   else if (status === "shipped" || status === "ready-collection") done = 3;
   else if (status === "completed" || status === "refunded") done = 5;
 
@@ -74,6 +76,7 @@ export function buildTrackingView(order: WCOrder): TrackingView {
     pending: ["Awaiting payment", "We have not received your payment yet."],
     "on-hold": ["Being reviewed", "We are checking your order and will be in touch shortly."],
     processing: ["Order processing", pickup ? "We are getting your order ready for collection." : "We are packing your order for dispatch."],
+    "ready-to-ship": ["Ready to ship", pickup ? "We are getting your order ready for collection." : "Your order is packed and waiting for our courier to collect it."],
     shipped: ["On its way", "Your parcel has been handed to our courier."],
     "ready-collection": ["Ready for collection", "Your order is ready. Bring your order number when you collect."],
     completed: [pickup ? "Collected" : "Delivered", pickup ? "Thank you for collecting your order." : "Your order has been delivered. Thank you for shopping with Woodin."],
@@ -96,7 +99,7 @@ export function buildTrackingView(order: WCOrder): TrackingView {
     currency: order.currency,
     refunded: refundedTotal > 0 ? refundedTotal.toFixed(2) : null,
     cancelled,
-    tracking: number && !pickup ? { carrier: "Courier", number, url: trackingUrl(number) } : null,
+    tracking: number && !pickup ? { carrier: orderMeta(order, "woodin_shaq_ref") ? "ShaQ Express" : "Courier", number, url: trackingUrl(number, orderMeta(order, "woodin_tracking_url")) } : null,
   };
 }
 
