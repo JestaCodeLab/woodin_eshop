@@ -80,18 +80,17 @@ export async function FabricsProductsSection() {
   );
 }
 
-/** Men's wear, without repeating the pieces already shown in "New in" above it. */
+/**
+ * Men's wear: the newest products filed under Men's Wear. It does not skip pieces that "New in" also shows: the newest garments
+ * are usually men's shirts, and hiding them here left this section empty.
+ */
 export async function MenSection() {
   if ((await getHiddenMenu()).includes("men")) return null;
   const { t } = await getI18n();
-  const [newIn, men] = await Promise.all([
-    safely(() => getProducts({ category: "ready-to-wear", perPage: 4 })),
-    safely(() => getProducts({ category: "mens-wear", perPage: 16 })),
-  ]);
+  const men = await safely(() => getProducts({ category: "mens-wear", perPage: 16 }));
   if (!men) return null;
-  const shown = new Set((newIn?.items ?? []).map((p) => p.id));
   // WooCommerce files some products under both Men's and Ladies wear: keep the ones meant for men (unisex included).
-  const items = men.items.filter((p) => !shown.has(p.id) && p.audience !== "women").slice(0, 8);
+  const items = men.items.filter((p) => p.audience !== "women").slice(0, 8);
   if (items.length === 0) return null;
   return (
     <NewIn
