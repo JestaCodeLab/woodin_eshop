@@ -12,12 +12,14 @@ import { WelcomeModal } from "@/components/i18n/WelcomeModal";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Footer } from "@/components/layout/Footer";
 import { PageLoader } from "@/components/layout/PageLoader";
+import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { accountsEnabled } from "@/lib/auth";
 import { LOCALES, OG_LOCALE } from "@/lib/i18n/config";
 import { getI18n, getFrenchDict } from "@/lib/i18n/server";
 import { turnstileSiteKey } from "@/lib/turnstile";
 import { SOCIAL_LINKS } from "@/lib/social";
+import { whatsappMessage, whatsappNumber } from "@/lib/whatsapp";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, OG_IMAGES, SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
 import "../globals.css";
 
@@ -113,6 +115,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
               <Suspense fallback={null}>
                 <BottomNav />
               </Suspense>
+              {whatsappNumber() ? (
+                <Suspense fallback={null}>
+                  <WhatsAppButton number={whatsappNumber()!} message={whatsappMessage()} />
+                </Suspense>
+              ) : null}
               <Suspense fallback={null}>
                 <PwaPrompts />
               </Suspense>
