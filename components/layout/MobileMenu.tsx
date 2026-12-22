@@ -28,7 +28,7 @@ const ACCOUNT_LINK = { key: "account", label: "My account / Sign in", href: "/ac
  * "Find a store". Built on the native <dialog> element, so the browser provides the focus trap,
  * Esc to close, and makes the page behind inert. Hidden from md up (the desktop nav takes over).
  */
-export function MobileMenu({ note, accounts = false, hidden = [] }: { note: string; accounts?: boolean; hidden?: MenuKey[] }) {
+export function MobileMenu({ accounts = false, hidden = [] }: { accounts?: boolean; hidden?: MenuKey[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const pathname = usePath();
@@ -114,9 +114,6 @@ export function MobileMenu({ note, accounts = false, hidden = [] }: { note: stri
           </nav>
 
           <LanguageSwitcher className="-ml-1.5 mt-auto pt-6" placement="up" />
-
-          {/* The announcement bar is hidden on phones; its message lives here instead. */}
-          <p className="m-0 pt-3 text-xs leading-relaxed tracking-[0.06em] text-muted">{note}</p>
         </div>
       </dialog>
     </div>

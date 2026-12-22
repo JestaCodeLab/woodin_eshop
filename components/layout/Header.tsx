@@ -5,7 +5,6 @@ import { BagLink } from "@/components/cart/BagLink";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { accountsEnabled } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n/server";
-import { freeDeliveryLabel } from "@/lib/config";
 import { getHiddenMenu } from "@/lib/shop-menu";
 import { LOGO } from "@/lib/images";
 import { MenuIcon } from "@/components/ui/icons";
@@ -28,14 +27,9 @@ export async function Header({ variant = "solid" }: HeaderProps) {
   const accounts = accountsEnabled();
   const { t } = await getI18n();
   const hidden = await getHiddenMenu();
-  const announcement = t("Free Accra delivery over {amount} · Pay with Mobile Money", { amount: freeDeliveryLabel() });
 
   return (
     <header className={overlay ? "w-full text-white" : "w-full bg-ivory text-ink"}>
-      <div className="hidden border-b-2 border-gold-btn bg-brown px-6 py-[11px] text-center text-xs uppercase tracking-[0.16em] text-ivory md:block">
-        {announcement}
-      </div>
-
       <div className={`border-b ${overlay ? "border-white/30" : "border-line"}`}>
         <div className="content-wrap grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2 md:gap-4 md:pb-1 md:pt-4">
           <div className="flex items-center">
@@ -47,7 +41,7 @@ export async function Header({ variant = "solid" }: HeaderProps) {
                 </span>
               }
             >
-              <MobileMenu note={announcement} accounts={accounts} hidden={hidden} />
+              <MobileMenu accounts={accounts} hidden={hidden} />
             </Suspense>
             {/* Far left on desktop, beside "Track your order". Phones have it in the menu drawer. */}
             <LanguageSwitcher className="mr-3 max-md:hidden" />
