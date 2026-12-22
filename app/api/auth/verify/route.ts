@@ -1,9 +1,11 @@
+import { after } from "next/server";
 import { accountsEnabled, startSession } from "@/lib/auth";
 import { verifyLoginCode } from "@/lib/auth-wp";
 import { registerDetails, verifySchema } from "@/lib/auth-schemas";
 import { mergeSavedCart } from "@/lib/cart/demo";
 import { guardBrowserPost, json } from "@/lib/checkout/http";
 import { createCustomer, findCustomer, getSavedCart, NotACustomerError } from "@/lib/customers";
+import { sendWelcomeIfDue } from "@/lib/sms/welcome";
 
 const MESSAGES = {
   wrong: "That code is not right. Check it and try again.",
@@ -50,6 +52,11 @@ export async function POST(req: Request) {
 
     step = "starting the session";
     if (!(await startSession(req, customerId, email, { welcome: isNew }))) return json(FAILED, 502);
+    // A new account already has a phone number from the sign-up form: send the one-time welcome text.
+    if (isNew) {
+      const id = customerId;
+      after(() => sendWelcomeIfDue(id));
+    }
 
     // The bag is a nicety: never block sign-in on it.
     await getSavedCart(customerId)
