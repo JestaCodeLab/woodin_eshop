@@ -1,7 +1,7 @@
 import "server-only";
 import { markWelcomeSent, welcomeDue } from "@/lib/customers";
 import { sendSms } from "./index";
-import { smsText } from "./messages";
+import { smsText, welcomeTemplate } from "./messages";
 
 const inFlight = new Set<number>(); // same-instance guard against two saves racing
 
@@ -11,6 +11,7 @@ const inFlight = new Set<number>(); // same-instance guard against two saves rac
  * 14 days qualify. Never throws: a text must not break saving a profile or placing an order.
  */
 export async function sendWelcomeIfDue(customerId: number): Promise<void> {
+  if (!welcomeTemplate()) return; // SMS_WELCOME_MESSAGE empty or off: no welcome text, and nothing is marked as sent
   if (inFlight.has(customerId)) return;
   inFlight.add(customerId);
   try {

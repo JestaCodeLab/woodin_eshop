@@ -17,6 +17,26 @@ export type SmsEvent =
 
 const clean = (s: string) => s.replace(/[^\x20-\x7E]/g, "").replace(/\s+/g, " ").trim();
 
+/**
+ * The welcome text comes from the SMS_WELCOME_MESSAGE env var. Missing, empty, only spaces or "off" means NO welcome
+ * text is sent. {name} becomes the customer's first name and {site} the shop address without https://
+ * (e.g. "Akwaaba {name}! {site}/shop" -> "Akwaaba Ama! woodinfashion.com/shop").
+ */
+export function welcomeTemplate(): string | null {
+  const t = (process.env.SMS_WELCOME_MESSAGE ?? "").trim();
+  return !t || /^(off|false|0|none)$/i.test(t) ? null : t;
+}
+
+function renderWelcome(template: string, first: string): string {
+  const name = clean(first);
+  return template
+    .replace(/\{name\}/gi, name)
+    .replace(/\{site\}/gi, SITE_URL.replace(/^https?:\/\//, "").replace(/\/$/, ""))
+    .replace(/\s+([!,.?])/g, "$1") // no name given: "Welcome !" -> "Welcome!"
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 export function smsText(e: SmsEvent): string {
   switch (e.type) {
     case "paid":
@@ -30,7 +50,7 @@ export function smsText(e: SmsEvent): string {
     case "refund":
       return `Woodin: A refund of GHS ${e.amount} for order #${e.order} has been processed. Contact us if you have any questions.`;
     case "welcome":
-      return `Woodin: Welcome${clean(e.first) ? `, ${clean(e.first)}` : ""}! Shop Men, Women and Fabrics at ${SITE_URL}. Track your orders at ${SITE_URL}/track`;
+      return renderWelcome(welcomeTemplate() ?? "", e.first);
     case "verify":
       return `Woodin: ${e.code} is your code to confirm your new phone number. It expires in 10 minutes. Never share it with anyone.`;
     case "cancelled":
