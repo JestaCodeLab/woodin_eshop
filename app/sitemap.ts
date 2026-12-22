@@ -28,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .map((k) => ({ url: absoluteUrl(shopHref(k)), changeFrequency: "daily" as const, priority: 0.8 })),
     ...(hidden.includes("insights") ? [] : [{ url: absoluteUrl("/insights"), changeFrequency: "weekly" as const, priority: 0.6 }]),
     ...(hidden.includes("stores") ? [] : [{ url: absoluteUrl("/stores"), changeFrequency: "monthly" as const, priority: 0.5 }]),
+    { url: absoluteUrl("/faqs"), changeFrequency: "yearly" as const, priority: 0.3 },
     { url: absoluteUrl("/returns"), changeFrequency: "yearly" as const, priority: 0.3 },
     { url: absoluteUrl("/about"), changeFrequency: "yearly" as const, priority: 0.5 },
     { url: absoluteUrl("/terms"), changeFrequency: "yearly" as const, priority: 0.2 },

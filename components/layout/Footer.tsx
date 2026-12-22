@@ -25,7 +25,10 @@ const COLUMNS: { title: string; links: { label: string; href: string; key?: Menu
     links: [
       { label: "Track your order", href: "/track" },
       { label: "Returns policy", href: "/returns" },
-      { label: "FAQs", href: "#" },
+      { label: "FAQs", href: "/faqs" },
+      { label: "Product enquiries", href: "https://tsgcsms.gtpfashion.com/submit-enquiry" },
+      { label: "Feedback", href: "https://tsgcsms.gtpfashion.com/submit-feedback" },
+      { label: "Complaint form", href: "https://tsgcsms.gtpfashion.com/submit-complaint" },
     ],
   },
   {
@@ -33,7 +36,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; key?: Menu
     links: [
       { label: "Store locator", href: "/stores", key: "stores" },
       { label: "About Woodin", href: "/about" },
-      { label: "Wholesale enquiries", href: "#" },
+      { label: "Wholesale enquiries", href: "https://tsgcsms.gtpfashion.com/submit-enquiry" },
     ],
   },
 ];
@@ -111,7 +114,7 @@ export async function Footer() {
             {col.links.map((l) => {
               const cls = "inline-block py-0.5 text-[#e9ded0] no-underline hover:text-gold-light hover:underline";
               return isExternal(l.href) ? (
-                <a key={l.label} href={l.href} className={cls}>
+                <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className={cls}>
                   {t(l.label)}
                 </a>
               ) : (
