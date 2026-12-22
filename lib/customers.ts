@@ -116,26 +116,31 @@ export async function saveProfile(
   });
 }
 
-// --- Phone verification ----------------------------------------------------
+// --- Phone + welcome text --------------------------------------------------
 
-/**
- * The phone on the account and whether the customer has proved it is theirs. Verification is tied to the
- * NUMBER: change the phone and it is unverified again, because the verified number no longer matches.
- */
-export function phoneState(c: WCCustomer): { display: string; e164: string | null; verified: boolean } {
+/** The phone on the account, as typed and as a Ghana E.164 number (null when it is not a valid Ghana mobile). */
+export function phoneState(c: WCCustomer): { display: string; e164: string | null } {
   const display = (c.billing?.phone ?? "").trim();
-  const e164 = toE164(display);
-  const verifiedFor = metaValue(c, "woodin_phone_verified_number");
-  return { display, e164, verified: e164 !== null && verifiedFor === e164 };
+  return { display, e164: toE164(display) };
 }
 
-export async function setPhoneVerified(id: number, e164: string): Promise<void> {
-  await wc("PUT", `/customers/${id}`, {
-    meta_data: [
-      { key: "woodin_phone_verified_number", value: e164 },
-      { key: "woodin_phone_verified_at", value: new Date().toISOString() },
-    ],
-  });
+const WELCOME_KEY = "woodin_welcome_sms_sent_at";
+/** Only accounts this young get a welcome text, so existing customers are not welcomed when they next save their details. */
+const WELCOME_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
+
+/** Read straight from WooCommerce (not the per-request cache) so a phone saved a moment ago is seen. Null = nothing to send. */
+export async function welcomeDue(id: number): Promise<{ to: string; first: string } | null> {
+  const c = await wc<WCCustomer>("GET", `/customers/${id}`);
+  if (metaValue(c, WELCOME_KEY)) return null;
+  const to = phoneState(c).e164;
+  if (!to) return null;
+  const created = c.date_created_gmt ? Date.parse(`${c.date_created_gmt}Z`) : NaN;
+  if (!(Date.now() - created < WELCOME_WINDOW_MS)) return null;
+  return { to, first: customerNames(c).first };
+}
+
+export async function markWelcomeSent(id: number): Promise<void> {
+  await wc("PUT", `/customers/${id}`, { meta_data: [{ key: WELCOME_KEY, value: new Date().toISOString() }] });
 }
 
 // --- Favorites -------------------------------------------------------------

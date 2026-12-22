@@ -10,6 +10,7 @@ import { getDeliveryOptions, type DeliveryOption } from "@/lib/delivery";
 import { PICKUP_ZONE_LABEL } from "@/lib/checkout-config";
 import { addOrderNote, createOrder, getOrder, orderMeta, updateOrder, type NewOrder } from "@/lib/orders";
 import { notifyOrder } from "@/lib/sms/orders";
+import { sendWelcomeIfDue } from "@/lib/sms/welcome";
 import { initializeTransaction, verifyTransaction } from "@/lib/paystack";
 import { isLivePaystackKey, paystackChannels, paystackFeeBearer, paystackSubaccount } from "@/lib/payments-config";
 import { SITE_URL } from "@/lib/site";
@@ -159,7 +160,7 @@ export async function startCheckout(input: StartCheckoutInput): Promise<StartRes
   const created = await createOrder(order);
   if (session) {
     // Remember the details for next time (best effort: never blocks the payment).
-    after(() => saveProfile(session.customerId, { firstName: first, lastName: rest.join(" "), phone, address: store ? undefined : input.delivery.address, area: store ? undefined : input.delivery.area }).catch(() => undefined));
+    after(() => saveProfile(session.customerId, { firstName: first, lastName: rest.join(" "), phone, address: store ? undefined : input.delivery.address, area: store ? undefined : input.delivery.area }).then(() => sendWelcomeIfDue(session.customerId)).catch(() => undefined));
   }
   const reference = `WD-${created.id}-${nonce}`;
 

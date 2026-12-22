@@ -1,7 +1,9 @@
+import { after } from "next/server";
 import { getSession } from "@/lib/auth";
 import { profileInput } from "@/lib/account-schemas";
 import { guardBrowserPost, json } from "@/lib/checkout/http";
 import { updateProfile } from "@/lib/customers";
+import { sendWelcomeIfDue } from "@/lib/sms/welcome";
 
 /** POST /api/account/profile: name and phone. The email is how they sign in, so it cannot be changed here. */
 export async function POST(req: Request) {
@@ -15,6 +17,7 @@ export async function POST(req: Request) {
 
   try {
     await updateProfile(session.customerId, parsed.data);
+    after(() => sendWelcomeIfDue(session.customerId));
     return json({ ok: true });
   } catch (e) {
     console.error("[profile] failed:", e instanceof Error ? e.message : e);

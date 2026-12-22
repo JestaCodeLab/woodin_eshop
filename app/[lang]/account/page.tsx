@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/Button";
 import { requireSession } from "@/lib/account";
 import { toAccountOrder } from "@/lib/account-orders";
 import { PushToggle } from "@/components/pwa/PushToggle";
-import { PhoneVerification } from "@/components/account/PhoneVerification";
 import { getI18n } from "@/lib/i18n/server";
 import { getAddresses, getCustomer, getFavorites, listOrders, phoneState } from "@/lib/customers";
 
@@ -29,15 +28,11 @@ export default async function AccountOverview() {
 
   return (
     <>
-      {phone && !phone.verified ? (
-        phone.e164 ? (
-          <PhoneVerification phone={phone.display} verified={false} variant="banner" />
-        ) : (
-          <section aria-label={t("Add your phone")} className="flex flex-wrap items-center justify-between gap-4 border border-line bg-sand px-5 py-5 sm:px-7">
-            <p className="m-0 max-w-[560px] text-[15px] font-light leading-relaxed text-body">{t("Add a Ghana mobile number so we can send you order updates by text, and so delivery runs smoothly.")}</p>
-            <Link href="/account/details" className="label-caps flex h-12 shrink-0 items-center bg-brown px-6 tracking-[0.16em] text-ivory no-underline">{t("Add my number")}</Link>
-          </section>
-        )
+      {phone && !phone.e164 ? (
+        <section aria-label={t("Add your phone")} className="flex flex-wrap items-center justify-between gap-4 border border-line bg-sand px-5 py-5 sm:px-7">
+          <p className="m-0 max-w-[560px] text-[15px] font-light leading-relaxed text-body">{t("Add a Ghana mobile number so we can send you order updates by text, and so delivery runs smoothly.")}</p>
+          <Link href="/account/details" className="label-caps flex h-12 shrink-0 items-center bg-brown px-6 tracking-[0.16em] text-ivory no-underline">{t("Add my number")}</Link>
+        </section>
       ) : null}
       {latest ? (
         <LatestOrder order={latest} />
