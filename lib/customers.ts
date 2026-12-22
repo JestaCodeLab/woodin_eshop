@@ -106,12 +106,14 @@ export async function saveProfile(
   p: { firstName: string; lastName: string; phone: string; address?: string; area?: string },
 ): Promise<void> {
   // Once the customer manages an address book in their account, checkout must not rewrite it.
-  const hasBook = hasAddressBook(await getCustomer(id));
+  const current = await wc<WCCustomer>("GET", `/customers/${id}`);
+  const hasBook = hasAddressBook(current);
+  const phone = lockedPhone(current, p.phone).phone; // checkout never swaps the saved number; changing it needs a code
   const place = p.address && !hasBook ? { address_1: p.address, address_2: p.area ?? "" } : {};
   await wc("PUT", `/customers/${id}`, {
     first_name: p.firstName,
     last_name: p.lastName,
-    billing: { first_name: p.firstName, last_name: p.lastName, phone: p.phone, country: "GH", ...place },
+    billing: { first_name: p.firstName, last_name: p.lastName, phone, country: "GH", ...place },
     shipping: { first_name: p.firstName, last_name: p.lastName, country: "GH", ...place },
   });
 }
@@ -227,12 +229,30 @@ export async function saveAddresses(id: number, list: Address[]): Promise<Addres
   return clean;
 }
 
-export async function updateProfile(id: number, p: { firstName: string; lastName: string; phone: string }): Promise<void> {
+/**
+ * Saves name and phone. Once the account has a valid Ghana number, a DIFFERENT number is not saved here: it only
+ * changes after the customer confirms a text code (see lib/phone-verify.ts). Returns true when the phone was held back.
+ */
+export async function updateProfile(id: number, p: { firstName: string; lastName: string; phone: string }): Promise<{ phoneHeld: boolean }> {
+  const { phone, held } = lockedPhone(await wc<WCCustomer>("GET", `/customers/${id}`), p.phone);
   await wc("PUT", `/customers/${id}`, {
     first_name: p.firstName,
     last_name: p.lastName,
-    billing: { first_name: p.firstName, last_name: p.lastName, phone: p.phone, country: "GH" },
+    billing: { first_name: p.firstName, last_name: p.lastName, phone, country: "GH" },
   });
+  return { phoneHeld: held };
+}
+
+/** The number to store: the saved one if it is valid and the request names a different number. */
+function lockedPhone(c: WCCustomer, requested: string): { phone: string; held: boolean } {
+  const saved = phoneState(c);
+  if (saved.e164 && toE164(requested) !== saved.e164) return { phone: saved.display, held: true };
+  return { phone: requested, held: false };
+}
+
+/** Writes a new phone number once it has been confirmed by code. */
+export async function setPhone(id: number, phone: string): Promise<void> {
+  await wc("PUT", `/customers/${id}`, { billing: { phone, country: "GH" } });
 }
 
 export async function setFavorites(id: number, ids: number[]): Promise<void> {

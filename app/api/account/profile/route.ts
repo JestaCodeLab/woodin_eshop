@@ -16,9 +16,10 @@ export async function POST(req: Request) {
   if (!parsed.success) return json({ error: "invalid_request", message: parsed.error.issues[0]?.message ?? "Check the details and try again." }, 400);
 
   try {
-    await updateProfile(session.customerId, parsed.data);
+    const { phoneHeld } = await updateProfile(session.customerId, parsed.data);
     after(() => sendWelcomeIfDue(session.customerId));
-    return json({ ok: true });
+    // phoneHeld: the account already has a number and a different one was typed; the form now asks for a text code.
+    return json({ ok: true, phoneHeld });
   } catch (e) {
     console.error("[profile] failed:", e instanceof Error ? e.message : e);
     return json({ error: "unavailable", message: "We could not save that. Please try again." }, 502);

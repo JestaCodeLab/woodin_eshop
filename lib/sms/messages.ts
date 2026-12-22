@@ -12,7 +12,8 @@ export type SmsEvent =
   | { type: "delivered"; order: string; pickup: boolean }
   | { type: "refund"; order: string; amount: string }
   | { type: "cancelled"; order: string }
-  | { type: "welcome"; first: string };
+  | { type: "welcome"; first: string }
+  | { type: "verify"; code: string };
 
 const clean = (s: string) => s.replace(/[^\x20-\x7E]/g, "").replace(/\s+/g, " ").trim();
 
@@ -30,6 +31,8 @@ export function smsText(e: SmsEvent): string {
       return `Woodin: A refund of GHS ${e.amount} for order #${e.order} has been processed. Contact us if you have any questions.`;
     case "welcome":
       return `Woodin: Welcome${clean(e.first) ? `, ${clean(e.first)}` : ""}! Shop Men, Women and Fabrics at ${SITE_URL}. Track your orders at ${SITE_URL}/track`;
+    case "verify":
+      return `Woodin: ${e.code} is your code to confirm your new phone number. It expires in 10 minutes. Never share it with anyone.`;
     case "cancelled":
       return `Woodin: Order #${e.order} has been cancelled. If you did not ask for this, please contact us.`;
   }
