@@ -12,37 +12,52 @@ import type { Dict } from "./translate";
  * Env: VERBVO_KEY (a vb_sk_ key), VERBVO_API_URL (optional: http://localhost:3200 while developing).
  */
 
-let client: Verbvo | null | undefined;
+/** The last translation seen for each sentence, used only when Verbvo can't be reached. */
+const lastGood = new Map<string, string>();
 
-/** The Verbvo client, or null when no key is set. */
-export function verbvo(): Verbvo | null {
-  if (client !== undefined) return client;
+/**
+ * A Verbvo client, or null when no key is set. A new one every time on purpose: the SDK remembers translations for as
+ * long as a client lives, which would hide edits made in the dashboard. Next's cache (5 minutes) does the saving.
+ */
+function verbvo(onError: (e: Error) => void): Verbvo | null {
   const key = process.env.VERBVO_KEY?.trim();
-  if (!key) return (client = null);
+  if (!key) return null;
   const baseUrl = process.env.VERBVO_API_URL?.trim() || undefined;
   try {
-    client = new Verbvo({ apiKey: key, baseUrl, timeoutMs: 10_000, retries: 1, onError: (e) => console.error("[verbvo]", e.message) });
+    return new Verbvo({ apiKey: key, baseUrl, timeoutMs: 10_000, retries: 1, onError });
   } catch (e) {
     console.error("[verbvo] VERBVO_KEY is not a valid secret key:", e instanceof Error ? e.message : e);
-    client = null;
+    return null;
   }
-  return client;
 }
 
-/** Translates sentences into `lang`. Not cached here beyond the SDK's own memory: use the cached helpers below for pages. */
+/** Translates sentences into `lang`. Nothing is cached here: use the cached helpers for pages. */
 export async function translateMany(strings: string[], lang: Locale, page?: string): Promise<string[]> {
-  const v = verbvo();
-  if (!v || lang === DEFAULT_LOCALE) return strings;
+  if (lang === DEFAULT_LOCALE) return strings;
+  let failed = false;
+  const v = verbvo((e) => {
+    failed = true;
+    console.error("[verbvo]", e.message);
+  });
+  if (!v) return strings;
+  let out: string[];
   try {
-    return await v.translateMany(strings, lang, page ? { page } : undefined);
+    out = await v.translateMany(strings, lang, page ? { page } : undefined);
   } catch {
-    return strings;
+    failed = true;
+    out = strings;
   }
+  return strings.map((source, i) => {
+    const key = `${lang}\n${source}`;
+    if (out[i] !== source) lastGood.set(key, out[i]);
+    else if (!failed) lastGood.delete(key);
+    return out[i] !== source ? out[i] : (lastGood.get(key) ?? source);
+  });
 }
 
 /**
  * The whole catalogue of fixed shop text for one language, as { English: translation }. Cached for 5 minutes, so a translation
- * approved in the Verbvo dashboard appears on the site within about that time. Only sentences that differ are kept, so the map stays small.
+ * edited or approved in the Verbvo dashboard appears on the site within about that time. Only sentences that differ are kept, so the map stays small.
  */
 export async function getUiStrings(lang: Locale): Promise<Dict> {
   "use cache";
