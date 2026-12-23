@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { DEFAULT_LOCALE, type Locale } from "./i18n/config";
 import { decodeEntities, sanitizePostHtml, stripTags } from "./journal-html";
 import { clip } from "./site";
 import { getStoreUrl, WooError } from "./woocommerce";
@@ -75,7 +76,15 @@ interface WPPost {
 
 const FIELDS = "id,slug,date,title,excerpt,content,categories,featured_media,_embedded,_links";
 
-async function wp<T>(path: string, query: Record<string, string | number | undefined>): Promise<{ data: T; total: number }> {
+/** In another language the Verbvo plugin translates the answer. If that fails or is slow, the English is used. */
+async function wp<T>(path: string, query: Record<string, string | number | undefined>, locale: Locale = DEFAULT_LOCALE): Promise<{ data: T; total: number }> {
+  if (locale !== DEFAULT_LOCALE) {
+    try {
+      return await wp<T>(path, { ...query, vbv_lang: locale });
+    } catch {
+      // fall through to English
+    }
+  }
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(query)) if (v !== undefined && v !== "") qs.set(k, String(v));
   const url = `${getStoreUrl()}/wp-json/wp/v2${path}?${qs}`;
@@ -90,16 +99,16 @@ async function wp<T>(path: string, query: Record<string, string | number | undef
 }
 
 /** Cached: topics that have at least one post. */
-async function fetchTopicsRaw(): Promise<Topic[]> {
+async function fetchTopicsRaw(locale: Locale): Promise<Topic[]> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 300, expire: 86400 });
   cacheTag("journal");
-  const { data } = await wp<Topic[]>("/categories", { per_page: 100, hide_empty: "true", exclude: UNCATEGORIZED, orderby: "count", order: "desc", _fields: "id,slug,name" });
+  const { data } = await wp<Topic[]>("/categories", { per_page: 100, hide_empty: "true", exclude: UNCATEGORIZED, orderby: "count", order: "desc", _fields: "id,slug,name" }, locale);
   return data.map((c) => ({ id: c.id, slug: c.slug, name: decodeEntities(c.name) }));
 }
 
 /** Cached: one raw page of posts (newest first). `topicId` 0 means all topics. */
-async function fetchPostsRaw(topicId: number, offset: number, perPage: number) {
+async function fetchPostsRaw(topicId: number, offset: number, perPage: number, locale: Locale) {
   "use cache";
   cacheLife({ stale: 300, revalidate: 300, expire: 86400 });
   cacheTag("journal");
@@ -112,16 +121,16 @@ async function fetchPostsRaw(topicId: number, offset: number, perPage: number) {
     order: "desc",
     _embed: "wp:featuredmedia,wp:term",
     _fields: FIELDS,
-  });
+  }, locale);
   return { data, total };
 }
 
 /** Cached: one raw post by slug. */
-async function fetchPostRaw(slug: string): Promise<WPPost | null> {
+async function fetchPostRaw(slug: string, locale: Locale): Promise<WPPost | null> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 300, expire: 86400 });
   cacheTag("journal", `post:${slug}`);
-  const { data } = await wp<WPPost[]>("/posts", { slug, _embed: "wp:featuredmedia,wp:term", _fields: FIELDS });
+  const { data } = await wp<WPPost[]>("/posts", { slug, _embed: "wp:featuredmedia,wp:term", _fields: FIELDS }, locale);
   return data[0] ?? null;
 }
 
@@ -161,7 +170,13 @@ function dekOf(p: WPPost, cleanHtml: string): string {
   return firstPara ? clip(firstPara, 170) : "";
 }
 
-function toCard(p: WPPost): PostDetail {
+/** The topic names that come with a post are always English, so the translated ones are looked up by id. */
+async function topicNames(locale: Locale): Promise<Map<number, string>> {
+  if (locale === DEFAULT_LOCALE) return new Map();
+  return new Map((await fetchTopicsRaw(locale).catch(() => [])).map((t) => [t.id, t.name]));
+}
+
+function toCard(p: WPPost, names: Map<number, string>): PostDetail {
   const html = sanitizePostHtml(p.content.rendered, getStoreUrl());
   const words = stripTags(html).split(/\s+/).filter(Boolean).length;
   const topic = topicOf(p);
@@ -172,7 +187,7 @@ function toCard(p: WPPost): PostDetail {
     date: p.date.slice(0, 10),
     dateLabel: formatPostDate(p.date),
     dek: dekOf(p, html),
-    topic: topic ? decodeEntities(topic.name) : null,
+    topic: topic ? (names.get(topic.id) ?? decodeEntities(topic.name)) : null,
     topicSlug: topic?.slug ?? null,
     image: imageOf(p),
     readMins: Math.max(1, Math.round(words / 200)),
@@ -183,7 +198,7 @@ function toCard(p: WPPost): PostDetail {
 /** Card data only: the article body is dropped so it never travels to the client in a list. */
 const toListItem = ({ html: _html, topicSlug: _t, ...card }: PostDetail): PostCardData => card;
 
-export const getTopics = (): Promise<Topic[]> => fetchTopicsRaw();
+export const getTopics = (locale: Locale = DEFAULT_LOCALE): Promise<Topic[]> => fetchTopicsRaw(locale);
 
 export interface PostsPage {
   /** The lead story: page 1 only. */
@@ -194,8 +209,8 @@ export interface PostsPage {
   page: number;
 }
 
-export async function getPosts({ topic, page = 1 }: { topic?: string; page?: number }): Promise<PostsPage> {
-  const topics = await getTopics();
+export async function getPosts({ topic, page = 1, locale = DEFAULT_LOCALE }: { topic?: string; page?: number; locale?: Locale }): Promise<PostsPage> {
+  const topics = await getTopics(locale);
   const match = topic ? topics.find((t) => t.slug === topic) : undefined;
   const p = Math.max(1, Math.floor(page));
   // An unknown topic is an empty list, not "all posts".
@@ -203,8 +218,9 @@ export async function getPosts({ topic, page = 1 }: { topic?: string; page?: num
 
   const perPage = p === 1 ? FIRST_PAGE : GRID_SIZE;
   const offset = p === 1 ? 0 : FIRST_PAGE + (p - 2) * GRID_SIZE;
-  const { data, total } = await fetchPostsRaw(match?.id ?? 0, offset, perPage);
-  const cards = data.map((d) => toListItem(toCard(d)));
+  const { data, total } = await fetchPostsRaw(match?.id ?? 0, offset, perPage, locale);
+  const names = await topicNames(locale);
+  const cards = data.map((d) => toListItem(toCard(d, names)));
   const featured = p === 1 ? (cards[0] ?? null) : null;
   const items = p === 1 ? cards.slice(1) : cards;
 
@@ -217,22 +233,23 @@ export async function getPosts({ topic, page = 1 }: { topic?: string; page?: num
   };
 }
 
-export async function getPost(slug: string): Promise<PostDetail | null> {
-  const raw = await fetchPostRaw(slug);
-  return raw ? toCard(raw) : null;
+export async function getPost(slug: string, locale: Locale = DEFAULT_LOCALE): Promise<PostDetail | null> {
+  const raw = await fetchPostRaw(slug, locale);
+  return raw ? toCard(raw, await topicNames(locale)) : null;
 }
 
 /** Latest posts other than `slug`, for "More from Insights". */
-export async function getMorePosts(slug: string, limit = 3): Promise<PostCardData[]> {
-  const { data } = await fetchPostsRaw(0, 0, limit + 1);
+export async function getMorePosts(slug: string, limit = 3, locale: Locale = DEFAULT_LOCALE): Promise<PostCardData[]> {
+  const { data } = await fetchPostsRaw(0, 0, limit + 1, locale);
+  const names = await topicNames(locale);
   return data
     .filter((d) => d.slug !== slug)
     .slice(0, limit)
-    .map((d) => toListItem(toCard(d)));
+    .map((d) => toListItem(toCard(d, names)));
 }
 
 /** Every post for the sitemap (slug and date only). */
 export async function getAllPostSlugs(): Promise<{ slug: string; date: string }[]> {
-  const { data } = await fetchPostsRaw(0, 0, 100);
+  const { data } = await fetchPostsRaw(0, 0, 100, DEFAULT_LOCALE);
   return data.map((d) => ({ slug: d.slug, date: d.date.slice(0, 10) }));
 }

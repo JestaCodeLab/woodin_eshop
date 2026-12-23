@@ -56,8 +56,8 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 async function InsightsContent({ searchParams }: { searchParams: SearchParams }) {
   if ((await getHiddenMenu()).includes("insights")) redirect("/");
   const { topic, page } = parse(await searchParams);
-  const { t } = await getI18n();
-  const [topics, data] = await Promise.all([safely(() => getTopics()), safely(() => getPosts({ topic, page }))]);
+  const { t, locale } = await getI18n();
+  const [topics, data] = await Promise.all([safely(() => getTopics(locale)), safely(() => getPosts({ topic, page, locale }))]);
 
   return (
     <>

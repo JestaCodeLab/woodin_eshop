@@ -15,6 +15,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { defaultFabricYards, freeDeliveryLabel, freeDeliveryThreshold, yardsLabel } from "@/lib/config";
 import { sizeOptionsFor } from "@/lib/demo-stock";
 import { OG_LOCALE, alternatesFor, localizeHref } from "@/lib/i18n/config";
+import { localizeProduct, localizeProducts } from "@/lib/i18n/products";
 import { getI18n } from "@/lib/i18n/server";
 import { translateLabel, type Translate } from "@/lib/i18n/translate";
 import { shopHref, type ShopSectionKey } from "@/lib/links";
@@ -27,7 +28,8 @@ import { getProduct, getRelatedProducts } from "@/lib/woocommerce";
 export async function generateMetadata({ params }: PageProps<"/[lang]/product/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const { locale, t } = await getI18n();
-  const product = await safely(() => getProduct(slug));
+  const found = await safely(() => getProduct(slug));
+  const product = found && (await localizeProduct(found, locale));
   if (!product) return { title: t("Product not found"), robots: { index: false } };
 
   // A real price in the snippet lifts clicks; demo prices are placeholders and are never published.
@@ -75,8 +77,8 @@ function panelsFor(p: Product, t: Translate): AccordionItem[] {
 }
 
 async function Related({ product }: { product: Product }) {
-  const { t } = await getI18n();
-  const related = await safely(() => getRelatedProducts(product, 4));
+  const { t, locale } = await getI18n();
+  const related = await safely(async () => localizeProducts(await getRelatedProducts(product, 4), locale));
   if (!related || related.length === 0) return null;
   return (
     <section className="content-standard pb-24 pt-20 md:pt-[88px]">
@@ -121,8 +123,9 @@ function offerFor(p: Product, url: string) {
 async function ProductContent({ params }: { params: PageProps<"/[lang]/product/[slug]">["params"] }) {
   const { slug } = await params;
   const { locale, t } = await getI18n();
-  const product = await getProduct(slug);
-  if (!product) notFound();
+  const found = await getProduct(slug);
+  if (!found) notFound();
+  const product = await localizeProduct(found, locale);
   const freeOver = freeDeliveryThreshold() !== null ? freeDeliveryLabel() : undefined;
   const yards = product.yards ?? defaultFabricYards();
 

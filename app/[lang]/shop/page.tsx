@@ -15,6 +15,7 @@ import { SortSelect } from "@/components/shop/SortSelect";
 import { LogoLoader } from "@/components/ui/LogoLoader";
 import { Pagination } from "@/components/ui/Pagination";
 import { OG_LOCALE, alternatesFor } from "@/lib/i18n/config";
+import { localizeProducts } from "@/lib/i18n/products";
 import { getI18n } from "@/lib/i18n/server";
 import { SORTS, filterShop, getSectionProducts, parseShopParams, sectionLabel, shopQuery } from "@/lib/catalogue";
 import { SHOP_SECTIONS } from "@/lib/links";
@@ -62,7 +63,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/[lang]/shop
 }
 
 async function ShopContent({ searchParams }: { searchParams: PageProps<"/[lang]/shop">["searchParams"] }) {
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
   const params = parseShopParams(await searchParams);
   const hidden = await getHiddenMenu();
   // A link to a section staff have hidden (an old bookmark, a banner) lands on the whole shop instead.
@@ -75,10 +76,12 @@ async function ShopContent({ searchParams }: { searchParams: PageProps<"/[lang]/
     getSectionProducts("tshirts"),
   ]);
   const result = filterShop(all, params);
+  // Only the page of products being shown is translated.
+  const shown = await localizeProducts(result.items, locale);
 
   // Banner slides for Men / Women / Fabrics, first page of the plain section view only.
   // A WordPress outage or no banners set up simply means no banner.
-  const banners = params.cat && params.cat !== "tshirts" && params.page === 1 && !params.q ? await getShopBanners(params.cat).catch(() => []) : [];
+  const banners = params.cat && params.cat !== "tshirts" && params.page === 1 && !params.q ? await getShopBanners(params.cat, locale).catch(() => []) : [];
 
   // Men / Women counts come from the audience-filtered lists so they match what is listed.
   const sectionCounts: Record<string, number> = Object.fromEntries(
@@ -150,7 +153,7 @@ async function ShopContent({ searchParams }: { searchParams: PageProps<"/[lang]/
           {result.items.length > 0 ? (
             <>
               <div className="grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-5 lg:grid-cols-3 min-[1700px]:grid-cols-4">
-                {result.items.map((p, i) => (
+                {shown.map((p, i) => (
                   <ProductCard key={p.id} product={toCardData(p)} sizes="(min-width: 1024px) 28vw, 50vw" priority={i < 3} />
                 ))}
               </div>

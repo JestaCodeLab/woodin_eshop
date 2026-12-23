@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/Button";
 import { CoverImage } from "@/components/ui/CoverImage";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { getHomeFeatured } from "@/lib/home-featured";
+import { getLocale } from "@/lib/i18n/server";
 import { SHOP_SECTIONS, shopHref } from "@/lib/links";
 import { getHiddenMenu } from "@/lib/shop-menu";
 import type { FeaturedTile } from "./featured-types";
@@ -64,7 +65,7 @@ function LookTile({ tile, kind, className = "", sizes }: { tile: FeaturedTile; k
  * A tile that links to a section hidden under Shop > Menus is left out and the rest fill the grid.
  */
 export async function FeaturedLooks() {
-  const [{ section, tiles: all }, hidden] = await Promise.all([getHomeFeatured(), getHiddenMenu()]);
+  const [{ section, tiles: all }, hidden] = await Promise.all([getHomeFeatured(await getLocale()), getHiddenMenu()]);
   const hiddenHrefs = SHOP_SECTIONS.filter((s) => hidden.includes(s.key)).map((s) => shopHref(s.key));
   const tiles = all.filter((t) => !t.href || !hiddenHrefs.includes(t.href));
   if (tiles.length === 0) return null;

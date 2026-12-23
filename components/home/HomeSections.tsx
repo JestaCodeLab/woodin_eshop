@@ -6,6 +6,7 @@ import { NewInTabs, type NewInTab } from "@/components/home/NewInTabs";
 import { ShopTheLook } from "@/components/home/ShopTheLook";
 import { SHOP_THE_LOOK_SKUS } from "@/data/home";
 import { DEFAULT_FABRICS_CONTENT, getHomeFabrics } from "@/lib/home-fabrics";
+import { localizeProducts } from "@/lib/i18n/products";
 import { getI18n } from "@/lib/i18n/server";
 import { shopHref } from "@/lib/links";
 import { toCardData } from "@/lib/normalize";
@@ -35,14 +36,14 @@ function shuffled<T>(list: T[]): T[] {
  */
 export async function NewInSection() {
   await connection();
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
   const hidden = await getHiddenMenu();
   const [fabricsPool, rtwPool] = await Promise.all([
     hidden.includes("fabrics") ? null : safely(() => getProducts({ category: "fabrics", perPage: 6 })),
     safely(() => getProducts({ category: "ready-to-wear", perPage: 8 })),
   ]);
   const fabrics = fabricsPool && { items: shuffled(fabricsPool.items) };
-  const rtw = rtwPool && { items: shuffled(rtwPool.items) };
+  const rtw = rtwPool && { items: shuffled(await localizeProducts(rtwPool.items, locale)) };
   // Ready to wear is the default (first) tab. If one list fails to load, show the other alone.
   const tabs = [
     rtw?.items.length && {
@@ -86,11 +87,11 @@ export async function FabricsProductsSection() {
  */
 export async function MenSection() {
   if ((await getHiddenMenu()).includes("men")) return null;
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
   const men = await safely(() => getProducts({ category: "mens-wear", perPage: 16 }));
   if (!men) return null;
   // WooCommerce files some products under both Men's and Ladies wear: keep the ones meant for men (unisex included).
-  const items = men.items.filter((p) => p.audience !== "women").slice(0, 8);
+  const items = await localizeProducts(men.items.filter((p) => p.audience !== "women").slice(0, 8), locale);
   if (items.length === 0) return null;
   return (
     <NewIn
@@ -107,7 +108,8 @@ export async function MenSection() {
 export async function ShopTheLookSection() {
   if ((await getHiddenMenu()).includes("men")) return null; // the look is men's polos
   const found = await safely(() => Promise.all(SHOP_THE_LOOK_SKUS.map((sku) => getProductBySku(sku))));
-  const items = (found ?? []).filter((p) => p !== null).map((p) => ({
+  const { locale } = await getI18n();
+  const items = (await localizeProducts((found ?? []).filter((p) => p !== null), locale)).map((p) => ({
     id: p.id,
     slug: p.slug,
     title: p.title,
@@ -122,8 +124,8 @@ export async function ShopTheLookSection() {
 
 export async function FabricsSection() {
   if ((await getHiddenMenu()).includes("fabrics")) return null;
-  const { t } = await getI18n();
-  const wp = await safely(() => getHomeFabrics());
+  const { t, locale } = await getI18n();
+  const wp = await safely(() => getHomeFabrics(locale));
   let tiles: FabricTile[] = wp?.tiles ?? [];
   if (tiles.length === 0) {
     // No tiles set up in WordPress: show two fabrics from the catalogue.

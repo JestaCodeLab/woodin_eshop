@@ -68,9 +68,9 @@ const SLIDES: HeroSlide[] = [
 
 /** Home banner: a slider with the overlay Header layered on top. Slides come from WordPress, else the built-in ones. */
 export async function Hero() {
-  const custom = await safely(() => getHomeSlides());
+  const { t, locale } = await getI18n();
+  const custom = await safely(() => getHomeSlides(locale));
   const hidden = await getHiddenMenu();
-  const { t } = await getI18n();
   // Built-in slides link to Men, Women and Fabrics: leave out the ones staff have hidden. (Slides made in WordPress are
   // left as written; a link to a hidden section still lands on the whole shop.)
   const builtIn = SLIDES.map((s) =>

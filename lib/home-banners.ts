@@ -2,7 +2,9 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 import type { HeroSlide } from "@/components/home/hero-types";
+import { DEFAULT_LOCALE, type Locale } from "./i18n/config";
 import { getStoreUrl } from "./woocommerce";
+import { fetchWoodinRoute } from "./wp-image";
 
 /**
  * Home banner slides, managed in WordPress under "Home banners" (wordpress/woodin-home-banners.php) and read from
@@ -19,7 +21,7 @@ const safeHref = z
 
 const image = z.object({ url: z.string().url(), width: z.number().int().positive(), height: z.number().int().positive(), alt: z.string().default("") });
 const focus = z.string().regex(/^\d{1,3}% \d{1,3}%$/).catch("50% 35%");
-const text = (max: number) => z.string().trim().max(max).default("");
+const text = (max: number) => z.string().trim().max(max * 2).default("");
 
 const centered = z.object({
   id: z.number(),
@@ -27,8 +29,8 @@ const centered = z.object({
   image,
   focus,
   eyebrow: text(60),
-  heading: z.string().trim().min(1).max(80),
-  links: z.array(z.object({ label: z.string().trim().min(1).max(40), url: safeHref })).max(4).default([]),
+  heading: z.string().trim().min(1).max(160),
+  links: z.array(z.object({ label: z.string().trim().min(1).max(80), url: safeHref })).max(4).default([]),
 });
 const caption = z.object({
   id: z.number(),
@@ -36,9 +38,9 @@ const caption = z.object({
   image,
   focus,
   eyebrow: text(60),
-  heading: z.string().trim().min(1).max(80),
+  heading: z.string().trim().min(1).max(160),
   text: text(240),
-  links: z.array(z.object({ label: z.string().trim().min(1).max(40), url: safeHref })).max(1).default([]),
+  links: z.array(z.object({ label: z.string().trim().min(1).max(80), url: safeHref })).max(1).default([]),
 });
 const panel = z.object({
   image,
@@ -52,29 +54,18 @@ const split = z.object({ id: z.number(), layout: z.literal("split"), panels: z.t
 const slideSchema = z.discriminatedUnion("layout", [centered, caption, split]);
 
 /** Cached: the raw published slides. Tag `home-banners`. */
-async function fetchRaw(): Promise<unknown[]> {
+async function fetchRaw(locale: Locale): Promise<unknown[]> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 300, expire: 86400 });
   cacheTag("home-banners");
 
-  const root = getStoreUrl();
-  // The pretty URL first; `?rest_route=` works on sites where /wp-json/ routing is off.
-  for (const url of [`${root}/wp-json/woodin/v1/home-banners`, `${root}/?rest_route=/woodin/v1/home-banners`]) {
-    try {
-      const res = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "woodin-storefront" }, signal: AbortSignal.timeout(15_000) });
-      if (!res.ok) continue;
-      const data = await res.json();
-      if (Array.isArray(data)) return data;
-    } catch {
-      // try the next form
-    }
-  }
-  return [];
+  const data = await fetchWoodinRoute("home-banners", locale);
+  return Array.isArray(data) ? data : [];
 }
 
 /** The slides set up in WordPress, ready for the slider. Empty when there are none (use the built-in slides). */
-export async function getHomeSlides(): Promise<HeroSlide[]> {
-  const raw = await fetchRaw();
+export async function getHomeSlides(locale: Locale = DEFAULT_LOCALE): Promise<HeroSlide[]> {
+  const raw = await fetchRaw(locale);
   // next/image only optimises images from the store's own /wp-content/uploads/ (see next.config.ts).
   const host = new URL(getStoreUrl()).host;
   const ours = (u: string) => {

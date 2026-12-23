@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 import type { FabricTile, FabricsContent } from "@/components/home/fabrics-types";
+import { DEFAULT_LOCALE, type Locale } from "./i18n/config";
 import { fetchWoodinRoute, isStoreUpload, safeHref, wpImage } from "./wp-image";
 
 /**
@@ -18,7 +19,7 @@ export const DEFAULT_FABRICS_CONTENT: FabricsContent = {
   button: { label: "Shop fabrics", href: "/shop?cat=fabrics" },
 };
 
-const text = (max: number) => z.string().trim().max(max).default("");
+const text = (max: number) => z.string().trim().max(max * 2).default("");
 const schema = z.object({
   eyebrow: text(60),
   heading: text(100),
@@ -33,16 +34,16 @@ const schema = z.object({
 });
 
 /** Cached: the raw section. Tag `home-fabrics`. */
-async function fetchRaw(): Promise<unknown | null> {
+async function fetchRaw(locale: Locale): Promise<unknown | null> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 300, expire: 86400 });
   cacheTag("home-fabrics");
-  return fetchWoodinRoute("home-fabrics");
+  return fetchWoodinRoute("home-fabrics", locale);
 }
 
 /** The section as set up in WordPress, or null when WordPress has nothing to say (use the standard one). */
-export async function getHomeFabrics(): Promise<{ content: FabricsContent; tiles: FabricTile[] } | null> {
-  const parsed = schema.safeParse(await fetchRaw());
+export async function getHomeFabrics(locale: Locale = DEFAULT_LOCALE): Promise<{ content: FabricsContent; tiles: FabricTile[] } | null> {
+  const parsed = schema.safeParse(await fetchRaw(locale));
   if (!parsed.success) return null;
   const s = parsed.data;
   const d = DEFAULT_FABRICS_CONTENT;

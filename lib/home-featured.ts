@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { FeaturedSection, FeaturedTile } from "@/components/home/featured-types";
 import { IMG } from "./images";
 import { shopHref } from "./links";
+import { DEFAULT_LOCALE, type Locale } from "./i18n/config";
 import { fetchWoodinRoute, isStoreUpload, safeHref, wpImage } from "./wp-image";
 
 /**
@@ -22,7 +23,7 @@ export const DEFAULT_FEATURED_TILES: FeaturedTile[] = [
   { image: IMG.womanShorts, alt: "Woman in a white tee and yellow patchwork paperbag shorts", pos: "50% 30%", eyebrow: "Women", title: "Elegance", label: "Shop now", href: shopHref("women") },
 ];
 
-const text = (max: number) => z.string().trim().max(max).default("");
+const text = (max: number) => z.string().trim().max(max * 2).default("");
 const schema = z.object({
   eyebrow: text(60),
   heading: text(80),
@@ -44,15 +45,15 @@ const schema = z.object({
 });
 
 /** Cached: the raw section. Tag `home-featured`. */
-async function fetchRaw(): Promise<unknown | null> {
+async function fetchRaw(locale: Locale): Promise<unknown | null> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 300, expire: 86400 });
   cacheTag("home-featured");
-  return fetchWoodinRoute("home-featured");
+  return fetchWoodinRoute("home-featured", locale);
 }
 
-export async function getHomeFeatured(): Promise<{ section: FeaturedSection; tiles: FeaturedTile[] }> {
-  const parsed = schema.safeParse(await fetchRaw());
+export async function getHomeFeatured(locale: Locale = DEFAULT_LOCALE): Promise<{ section: FeaturedSection; tiles: FeaturedTile[] }> {
+  const parsed = schema.safeParse(await fetchRaw(locale));
   if (!parsed.success) return { section: DEFAULT_FEATURED_SECTION, tiles: DEFAULT_FEATURED_TILES };
   const s = parsed.data;
   const d = DEFAULT_FEATURED_SECTION;

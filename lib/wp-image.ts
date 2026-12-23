@@ -1,5 +1,7 @@
 import "server-only";
 import { z } from "zod";
+import { decodeEntities } from "./format";
+import { DEFAULT_LOCALE, type Locale } from "./i18n/config";
 import { getStoreUrl } from "./woocommerce";
 
 /** A photo from the WordPress media library, as the Woodin plugins describe it. */
@@ -22,18 +24,38 @@ export function isStoreUpload(url: string): boolean {
   }
 }
 
-/** The WordPress REST routes of the Woodin plugins. The pretty URL first; `?rest_route=` works where /wp-json/ routing is off. */
-export async function fetchWoodinRoute(route: string): Promise<unknown | null> {
+async function readRoute(route: string, query: string, timeoutMs: number): Promise<unknown | null> {
   const root = getStoreUrl();
-  for (const url of [`${root}/wp-json/woodin/v1/${route}`, `${root}/?rest_route=/woodin/v1/${route}`]) {
+  // The pretty URL first; `?rest_route=` works where /wp-json/ routing is off.
+  for (const url of [`${root}/wp-json/woodin/v1/${route}${query ? `?${query}` : ""}`, `${root}/?rest_route=/woodin/v1/${route}${query ? `&${query}` : ""}`]) {
     try {
-      const res = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "woodin-storefront" }, signal: AbortSignal.timeout(15_000) });
+      const res = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "woodin-storefront" }, signal: AbortSignal.timeout(timeoutMs) });
       if (res.ok) return await res.json();
     } catch {
       // try the next form
     }
   }
   return null;
+}
+
+/** Translated text comes back with HTML's codes ("&amp;"); these fields are shown as plain text. */
+function decodeAll(value: unknown): unknown {
+  if (typeof value === "string") return decodeEntities(value);
+  if (Array.isArray(value)) return value.map(decodeAll);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, decodeAll(v)]));
+  return value;
+}
+
+/**
+ * The WordPress REST routes of the Woodin plugins. In another language the Verbvo plugin translates the answer
+ * (wordpress/woodin-verbvo.php lists the fields); if that fails or is slow, the English is used.
+ */
+export async function fetchWoodinRoute(route: string, locale: Locale = DEFAULT_LOCALE): Promise<unknown | null> {
+  if (locale !== DEFAULT_LOCALE) {
+    const translated = await readRoute(route, `vbv_lang=${locale}`, 20_000);
+    if (translated !== null) return decodeAll(translated);
+  }
+  return readRoute(route, "", 15_000);
 }
 
 const sizesSchema = z.array(

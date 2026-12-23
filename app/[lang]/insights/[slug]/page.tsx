@@ -20,7 +20,7 @@ type Params = Promise<{ slug: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
   const { t, locale } = await getI18n();
-  const post = await safely(() => getPost(slug));
+  const post = await safely(() => getPost(slug, locale));
   if (!post) return { title: t("Story not found"), robots: { index: false } };
 
   const canonical = `/insights/${post.slug}`;
@@ -35,8 +35,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 async function More({ slug }: { slug: string }) {
-  const { t } = await getI18n();
-  const more = await safely(() => getMorePosts(slug, 3));
+  const { t, locale } = await getI18n();
+  const more = await safely(() => getMorePosts(slug, 3, locale));
   if (!more || more.length === 0) return null;
   return (
     <section className="content-wrap border-t border-line pb-20 pt-14">
@@ -57,9 +57,9 @@ async function More({ slug }: { slug: string }) {
 
 async function ArticleContent({ params }: { params: Params }) {
   const { slug } = await params;
-  const post = await getPost(slug);
-  if (!post) notFound();
   const { t, locale } = await getI18n();
+  const post = await getPost(slug, locale);
+  if (!post) notFound();
 
   return (
     <>
