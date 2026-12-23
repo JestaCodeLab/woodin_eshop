@@ -1,3 +1,4 @@
+import { OrderDisclosure } from "@/components/account/OrderDisclosure";
 import { SafeImage } from "@/components/ui/SafeImage";
 import Link from "@/components/i18n/Link";
 import { formatMoney } from "@/lib/format";
@@ -62,6 +63,18 @@ export async function OrderProgress({ steps }: { steps: TrackingStep[] }) {
   );
 }
 
+async function TrackingNumber({ view }: { view: AccountOrder["view"] }) {
+  const { t } = await getI18n();
+  if (!view.tracking) return null;
+  const { carrier, number, url } = view.tracking;
+  return (
+    <span className="text-[14px] font-light text-body">
+      {t("{carrier} tracking:", { carrier })}{" "}
+      {url ? <a href={url} target="_blank" rel="noopener noreferrer" className="text-brown underline">{number}</a> : number}
+    </span>
+  );
+}
+
 /** The big card at the top of the overview: where the most recent order is right now. */
 export async function LatestOrder({ order }: { order: AccountOrder }) {
   const v = order.view;
@@ -73,15 +86,9 @@ export async function LatestOrder({ order }: { order: AccountOrder }) {
           <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-gold">{t("Latest order")} · #{v.orderNumber}</span>
           <span className="font-display text-[clamp(26px,3vw,34px)] leading-[1.05]">{t(v.statusLabel)}</span>
           <span className="max-w-[520px] text-[15px] font-light text-body">{t(v.statusNote)}{v.delivery ? ` · ${t(v.delivery)}` : ""}</span>
-          {v.tracking ? (
-            <span className="text-[14px] font-light text-body">
-              {t("{carrier} tracking:", { carrier: v.tracking.carrier })}{" "}
-              {v.tracking.url ? <a href={v.tracking.url} target="_blank" rel="noopener noreferrer" className="text-brown underline">{v.tracking.number}</a> : v.tracking.number}
-            </span>
-          ) : null}
+          <TrackingNumber view={v} />
         </div>
         <div className="flex gap-2.5">
-          <Link href={`/track?order=${encodeURIComponent(v.orderNumber)}`} className="label-caps bg-brown px-6 py-4 tracking-[0.18em] text-ivory no-underline">{t("Track order")}</Link>
           <Link href="/account/orders" className="label-caps flex h-[50px] items-center border border-brown px-5 tracking-[0.18em] text-brown no-underline">{t("All orders")}</Link>
         </div>
       </div>
@@ -100,20 +107,27 @@ export async function OrderRow({ order }: { order: AccountOrder }) {
   const v = order.view;
   const { t, locale } = await getI18n();
   return (
-    <div className="flex flex-wrap items-center gap-5 border border-line bg-white px-5 py-6 sm:px-7">
-      <Thumbs urls={order.thumbs} size="sm" />
-      <div className="flex min-w-[200px] flex-1 flex-col gap-1">
-        <span className="font-display text-[21px]">#{v.orderNumber}</span>
-        <span className="text-[13px] font-light text-muted">{[orderDate(v.placedAt, locale), countLabel(t, order.itemCount), money(order)].filter(Boolean).join(" · ")}</span>
-        <span className="max-w-[460px] text-[13px] font-light text-body">{v.items.map((i) => `${i.name} × ${i.quantity}`).join(", ")}</span>
-        {v.tracking ? (
-          <span className="text-[13px] font-light text-body">
-            {v.tracking.carrier}: {v.tracking.url ? <a href={v.tracking.url} target="_blank" rel="noopener noreferrer" className="text-brown underline">{v.tracking.number}</a> : v.tracking.number}
-          </span>
-        ) : null}
+    <OrderDisclosure
+      summary={
+        <>
+          <Thumbs urls={order.thumbs} size="sm" />
+          <div className="flex min-w-[200px] flex-1 flex-col gap-1">
+            <span className="font-display text-[21px]">#{v.orderNumber}</span>
+            <span className="text-[13px] font-light text-muted">{[orderDate(v.placedAt, locale), countLabel(t, order.itemCount), money(order)].filter(Boolean).join(" · ")}</span>
+            <span className="max-w-[460px] text-[13px] font-light text-body">{v.items.map((i) => `${i.name} × ${i.quantity}`).join(", ")}</span>
+          </div>
+          <StatusChip order={order} />
+        </>
+      }
+    >
+      <OrderProgress steps={v.steps} />
+      <div className="flex flex-col gap-1.5 px-5 pb-7 pt-5 sm:px-8">
+        <p className="m-0 text-[15px] font-light text-body">
+          {t(v.statusNote)}
+          {v.delivery ? ` · ${t(v.delivery)}` : ""}
+        </p>
+        <TrackingNumber view={v} />
       </div>
-      <StatusChip order={order} />
-      <Link href={`/track?order=${encodeURIComponent(v.orderNumber)}`} className="label-caps border border-brown px-[18px] py-[13px] tracking-[0.16em] text-brown no-underline">{t("Track order")}</Link>
-    </div>
+    </OrderDisclosure>
   );
 }

@@ -16,7 +16,7 @@ import { useCart } from "./CartProvider";
  * or when a link inside it is followed.
  */
 export function BagLink() {
-  const { cart, status } = useCart();
+  const { cart, status, busy, error, remove } = useCart();
   const [open, setOpen] = useState(false);
   const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
@@ -83,11 +83,23 @@ export function BagLink() {
                         {item.quantity} × {money(item.unitPrice)}
                       </span>
                     </div>
-                    <span className="shrink-0 text-[14px]">{money(item.lineTotal)}</span>
+                    <div className="flex shrink-0 flex-col items-end justify-between gap-2">
+                      <span className="text-[14px]">{money(item.lineTotal)}</span>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void remove(item.key)}
+                        className="-mb-2 min-h-9 border-0 bg-transparent p-0 text-[12px] text-body underline disabled:opacity-50"
+                      >
+                        {t("Remove")}
+                        <span className="sr-only"> {item.name}</span>
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
               <div className="flex flex-col gap-4 p-5">
+                {error ? <p role="alert" className="m-0 text-[13px] text-lowstock">{t(error)}</p> : null}
                 <div className="flex items-baseline justify-between">
                   <span className="label-caps tracking-[0.16em]">{t("Subtotal")}</span>
                   <span className="font-display text-[22px]">{money(cart.subtotal)}</span>

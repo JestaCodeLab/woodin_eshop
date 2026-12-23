@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/Button";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { formatMoney, variationText } from "@/lib/format";
 import { useCart } from "./CartProvider";
-import { FreeDeliveryBar } from "./FreeDeliveryBar";
 
 function CartSkeleton() {
   const { t } = useI18n();
@@ -40,7 +39,7 @@ function EmptyBag() {
   );
 }
 
-export function CartView({ threshold }: { threshold: number | null }) {
+export function CartView() {
   const { cart, status, busy, error, setQuantity, remove, applyCoupon } = useCart();
   const [code, setCode] = useState("");
   const { t } = useI18n();
@@ -74,7 +73,6 @@ export function CartView({ threshold }: { threshold: number | null }) {
             </div>
           ) : (
             <>
-              <FreeDeliveryBar subtotal={cart?.subtotal ?? null} threshold={threshold} currency={currency} />
               {cart && cart.items.length > 0 ? (
                 <ul className="m-0 flex list-none flex-col border-t border-line p-0">
                   {cart.items.map((item) => (

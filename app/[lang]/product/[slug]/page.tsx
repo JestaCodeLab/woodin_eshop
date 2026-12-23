@@ -12,7 +12,7 @@ import { PurchasePanel } from "@/components/product/PurchasePanel";
 import { Accordion, type AccordionItem } from "@/components/ui/Accordion";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { defaultFabricYards, freeDeliveryLabel, freeDeliveryThreshold, yardsLabel } from "@/lib/config";
+import { defaultFabricYards, yardsLabel } from "@/lib/config";
 import { sizeOptionsFor } from "@/lib/demo-stock";
 import { OG_LOCALE, alternatesFor, localizeHref } from "@/lib/i18n/config";
 import { localizeProduct, localizeProducts } from "@/lib/i18n/products";
@@ -126,7 +126,6 @@ async function ProductContent({ params }: { params: PageProps<"/[lang]/product/[
   const found = await getProduct(slug);
   if (!found) notFound();
   const product = await localizeProduct(found, locale);
-  const freeOver = freeDeliveryThreshold() !== null ? freeDeliveryLabel() : undefined;
   const yards = product.yards ?? defaultFabricYards();
 
   const section = sectionOf(product);
@@ -204,13 +203,12 @@ async function ProductContent({ params }: { params: PageProps<"/[lang]/product/[
               inStock={product.inStock}
               sizes={sizes}
               sizesAreDemo
-              threshold={freeDeliveryThreshold()}
               yardsLabel={product.kind === "fabric" && !product.variable ? (yards ? yardsLabel(yards) : undefined) : undefined}
               variable={product.variable}
               options={product.variations.map((v) => ({ attribute: v.attribute, value: v.value, label: v.label, priceLabel: v.price.formatted, inStock: v.inStock }))}
             />
 
-            <InfoBlocks freeOver={freeOver} />
+            <InfoBlocks />
             <div id="size-guide">
               <Accordion items={panelsFor(product, t)} />
             </div>

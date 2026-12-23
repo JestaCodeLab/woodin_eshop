@@ -198,9 +198,7 @@
     "Select a size": "Choisissez une taille",
     "Add {n} to bag": "Ajouter {n} au panier",
     "Add to bag · {price}": "Ajouter au panier · {price}",
-    "Added to your bag. GH₵ [X] away from free delivery.": "Ajouté au panier. Plus que GH₵ [X] pour la livraison gratuite.",
-    "Added to your bag. {amount} away from free delivery.": "Ajouté au panier. Plus que {amount} pour la livraison gratuite.",
-    "Added to your bag. You have unlocked free delivery.": "Ajouté au panier. La livraison est offerte.",
+    "Added to your bag.": "Ajouté au panier.",
     "Size": "Taille",
     "select": "à choisir",
     "{size}, sold out": "{size}, épuisé",
@@ -259,10 +257,7 @@
     "Bag, {n} items": "Panier, {n} articles",
     "We could not load your bag right now.": "Impossible de charger votre panier pour le moment.",
     "Add a piece you love and it will show up here.": "Ajoutez un article que vous aimez et il apparaîtra ici.",
-    "Delivery is added at checkout.": "La livraison est ajoutée au paiement.",
-    "You have unlocked free Accra delivery.": "La livraison à Accra est offerte.",
-    "You are {amount} away from free Accra delivery.": "Plus que {amount} pour la livraison gratuite à Accra.",
-    "You are GH₵ [X] away from free Accra delivery.": "Plus que GH₵ [X] pour la livraison gratuite à Accra."
+    "Delivery is added at checkout.": "La livraison est ajoutée au paiement."
   },
   "Checkout": {
     "Checkout": "Paiement",
@@ -559,6 +554,7 @@
     "Order progress": "Avancement de la commande",
     "Latest order": "Dernière commande",
     "{carrier} tracking:": "Suivi {carrier} :",
+    "Hide tracking": "Masquer le suivi",
     "Track order": "Suivre la commande",
     "All orders": "Toutes les commandes",
     "These devices are signed in to your account. You sign in with an emailed code, so there is no password to protect. Sign out any device you do not recognise.": "Ces appareils sont connectés à votre compte. La connexion se fait par code e-mail, sans mot de passe. Déconnectez tout appareil que vous ne reconnaissez pas.",
@@ -680,7 +676,6 @@
     "Follow us for news": "Suivez-nous pour les nouvelles",
     "Follow your order from your home screen": "Suivez votre commande depuis votre écran d’accueil",
     "Follow your orders in a tap": "Suivez vos commandes d’un geste",
-    "Free delivery": "Livraison gratuite",
     "Get a message when your order ships and when new prints arrive.": "Recevez un message quand votre commande est expédiée et quand de nouveaux imprimés arrivent.",
     "Got it": "Compris",
     "Hours": "Heures",

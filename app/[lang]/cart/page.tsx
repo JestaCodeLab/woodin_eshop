@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { CartView } from "@/components/cart/CartView";
 import { Header } from "@/components/layout/Header";
 import { ProductCard } from "@/components/product/ProductCard";
-import { freeDeliveryThreshold } from "@/lib/config";
 import { localizeProducts } from "@/lib/i18n/products";
 import { getI18n } from "@/lib/i18n/server";
 import { toCardData } from "@/lib/normalize";
@@ -39,7 +38,7 @@ export default function CartPage() {
     <>
       <Header />
       <main>
-        <CartView threshold={freeDeliveryThreshold()} />
+        <CartView />
         <Suspense fallback={null}>
           <PairsWith />
         </Suspense>

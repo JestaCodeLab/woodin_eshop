@@ -7,7 +7,6 @@ import { useI18n } from "@/components/i18n/I18nProvider";
 import { useCart } from "@/components/cart/CartProvider";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { HeartIcon } from "@/components/ui/icons";
-import { formatMoney } from "@/lib/format";
 import type { SizeOption } from "@/lib/types";
 
 interface Props {
@@ -17,8 +16,6 @@ interface Props {
   inStock: boolean;
   /** Empty for products sold without sizes (fabrics). */
   sizes: SizeOption[];
-  /** Free-delivery threshold in GH₵, null when unconfigured. */
-  threshold: number | null;
   /** True while sizes/stock are demo data. */
   sizesAreDemo: boolean;
   /** Fabrics: "6 yards". Undefined hides the length. */
@@ -30,7 +27,7 @@ interface Props {
 }
 
 /** Size picker (in / low / sold-out), add to bag, wishlist heart and the "added" confirmation. */
-export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, threshold, sizesAreDemo, yardsLabel, options = [], variable = false }: Props) {
+export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, sizesAreDemo, yardsLabel, options = [], variable = false }: Props) {
   const { add, busy, error } = useCart();
   const { t } = useI18n();
   const { ids, toggle } = useFavorites();
@@ -100,14 +97,7 @@ export function PurchasePanel({ productId, title, priceLabel, inStock, sizes, th
       variation: option ? [{ attribute: option.attribute, value: option.value }] : needsSize && size ? [{ attribute: "Size", value: size }] : [],
     });
     if (!next) return;
-    const remaining = threshold !== null && next.subtotal !== null ? threshold - next.subtotal : null;
-    setAddedMsg(
-      remaining === null
-        ? t("Added to your bag. GH₵ [X] away from free delivery.")
-        : remaining > 0
-          ? t("Added to your bag. {amount} away from free delivery.", { amount: formatMoney(remaining, next.currency) })
-          : t("Added to your bag. You have unlocked free delivery."),
-    );
+    setAddedMsg(t("Added to your bag."));
   }
 
   return (
