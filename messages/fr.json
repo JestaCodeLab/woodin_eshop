@@ -260,6 +260,8 @@
     "Delivery is added at checkout.": "La livraison est ajoutée au paiement."
   },
   "Checkout": {
+    "Estimated delivery": "Livraison estimée",
+    "Delivery takes up to 3 business days. We do not deliver on Saturdays or Sundays.": "La livraison prend jusqu’à 3 jours ouvrés. Nous ne livrons pas le samedi ni le dimanche.",
     "Checkout": "Paiement",
     "Order confirmation": "Confirmation de commande",
     "Free": "Gratuit",

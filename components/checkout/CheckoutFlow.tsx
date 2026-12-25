@@ -6,6 +6,7 @@ import Link from "@/components/i18n/Link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
+import { DeliveryNotice } from "@/components/checkout/DeliveryNotice";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/Button";
 import { LogoLoader } from "@/components/ui/LogoLoader";
@@ -603,6 +604,7 @@ export function CheckoutFlow({
                 {payError}
               </p>
             ) : null}
+            {zoneId !== "store" ? <DeliveryNotice /> : null}
             <button
               type="submit"
               disabled={submitting}
@@ -641,6 +643,7 @@ export function CheckoutFlow({
             <span className="label-caps tracking-[0.18em]">{t("Total")}</span>
             <span className="font-display text-[32px]">{money(total)}</span>
           </div>
+          {zoneId !== "store" ? <DeliveryNotice /> : null}
           <Button href="/cart" variant="outline" size="lg" className="w-full">{t("Edit bag")}</Button>
         </aside>
       </section>
