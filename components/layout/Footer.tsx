@@ -24,6 +24,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; key?: Menu
     title: "Help",
     links: [
       { label: "Track your order", href: "/track" },
+      { label: "Shipping policy", href: "/shipping" },
       { label: "Returns policy", href: "/returns" },
       { label: "FAQs", href: "/faqs" },
       { label: "Product enquiries", href: "https://tsgcsms.gtpfashion.com/submit-enquiry" },

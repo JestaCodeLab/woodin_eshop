@@ -58,7 +58,11 @@ const GROUPS: { title: string; faqs: Faq[] }[] = [
       {
         q: "How is my order delivered?",
         text: "We deliver across Ghana with our courier, ShaQ Express. The delivery fee depends on your region and is shown at checkout before you pay.",
-        a: "We deliver across Ghana with our courier, ShaQ Express. The delivery fee depends on your region and is shown at checkout before you pay.",
+        a: (
+          <>
+            We deliver across Ghana with our courier, ShaQ Express. The delivery fee depends on your region and is shown at checkout before you pay. Read the <Link href="/shipping" className={ext}>shipping policy</Link>.
+          </>
+        ),
       },
       {
         q: "How do I track my order?",
