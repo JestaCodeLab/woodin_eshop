@@ -115,5 +115,5 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   // Everything except static files and the signed webhooks (they carry no cookies and must stay untouched).
-  matcher: ["/((?!_next/static|_next/image|brand/|images/|payments/|favicon.ico|icon|apple-icon|manifest.webmanifest|sw.js|badge.png|offline.html|robots.txt|sitemap.xml|opengraph-image|twitter-image|api/paystack|api/woocommerce|api/revalidate).*)"],
+  matcher: ["/((?!_next/static|_next/image|brand/|images/|payments/|favicon.ico|icon|apple-icon|manifest.webmanifest|sw.js|badge.png|offline.html|googlec351767c8c220719.html|robots.txt|sitemap.xml|opengraph-image|twitter-image|api/paystack|api/woocommerce|api/revalidate).*)"],
 };
