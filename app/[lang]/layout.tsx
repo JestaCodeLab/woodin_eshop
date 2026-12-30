@@ -103,7 +103,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           }}
         />
         {/* SiteRadar analytics. Loaded after the page is interactive so it never delays rendering. */}
-        <Script src="https://www.siterada.com/t.js" data-site="woodin-fashion-online-shop" strategy="afterInteractive" />
+        <Script src="https://www.siterada.com/t.js" data-site="woodin-fashion-online-shop-c1d83f19" strategy="afterInteractive" />
         <I18nProvider locale={locale} dict={dict} french={settings.french}>
           <PageLoader />
           <LanguageSync />
